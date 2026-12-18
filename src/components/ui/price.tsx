@@ -32,7 +32,7 @@ export function Price({
       <span className="flex items-baseline gap-2">
         <span
           className={cn(
-            'font-extrabold tabular-nums',
+            'font-semibold tabular-nums',
             t.main,
             size === 'sm' && 'text-body',
             size === 'md' && 'text-lead',

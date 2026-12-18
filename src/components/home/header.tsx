@@ -83,7 +83,7 @@ export async function HomeHeader({
   const news = [
     parishList ? `Delivering to ${parishList}` : 'Delivering in Jamaica',
     ...(cutoff
-      ? [`Order by ${formatClockTime(cutoff)} Jamaica time and we aim to deliver the same day`]
+      ? [`Order by ${formatClockTime(cutoff)} Jamaica time for same-day delivery`]
       : []),
     'Bought in Jamaica. Nothing is shipped',
     'A photo of the till receipt and a photo at the door',

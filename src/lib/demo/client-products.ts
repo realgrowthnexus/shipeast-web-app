@@ -8,12 +8,12 @@ import type { Product } from '@/lib/types'
  *
  * Prices are his Jamaican dollar shelf prices. They are not final: on most rows his price
  * still equals the store's. The shop stores US cents, so each one is converted at
- * `DEMO_JMD_PER_USD`, the same placeholder rate the demo settings use.
+ * `DEMO_JMD_PER_USD`, the rate Derion set on December 8, 2026 (admin will control it).
  *
  * The pictures are the store's catalogue shots that came inside his sheet, used on the owner's
  * decision of November 13, 2026 (see docs/BRAIN.md). They live in `public/products/`.
  */
-export const DEMO_JMD_PER_USD = 157
+export const DEMO_JMD_PER_USD = 160
 
 type ClientSeed = [
   slug: string,

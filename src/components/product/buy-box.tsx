@@ -83,7 +83,7 @@ export function BuyBox({
           <Clock className="mt-0.5 size-icon shrink-0 text-crimson" aria-hidden />
           <p>
             {cutoff
-              ? `Order by ${formatClockTime(cutoff)} Jamaica time and we aim to deliver the same day. Delivery times are estimates.`
+              ? `Order by ${formatClockTime(cutoff)} Jamaica time for same-day delivery, usually within 1 to 3 hours. Delivery times are estimates.`
               : 'Delivery is paused for now. Check back soon.'}
           </p>
         </li>

@@ -70,3 +70,42 @@ Facebook "Shipeast Couriers".
 
 Final prices and markup, exchange rate, delivery fees and cut-off times, basket contents, bank
 transfer details, TRN and registered address, business hours.
+
+## His answers of December 8, 2026 (email "question and answers")
+
+Applied in the December 18 update (migration `0015`, demo settings, About and delivery pages):
+
+- Exchange rate **J$160 = USD$1** for now; it moves daily with the Bank of Jamaica rate, so it
+  must become an admin setting.
+- Same-day cut-off **3:00 PM** (may change). Delivery is usually done within 1 to 3 hours. He
+  confirmed the wording "same-day delivery once the cut-off time is met".
+- Business hours **9:00 AM to 5:00 PM**. Sundays and public holidays are possible, not
+  guaranteed, with 24 hours' notice and prior approval.
+- Bank transfer: Scotiabank, New Kingston branch 50575; USD account 970077, JMD account
+  970075 (published on the bank transfer page, as he intends).
+- TRN 003-270-998; address Unit 40 Morant Bay Urban Centre, Morant Bay, St. Thomas.
+- Email shown to customers: info@shipeastja.com. Owner section on About: yes, no photo yet.
+- No Christmas Hamper this season. Facebook page: "Shipeast Couriers" (no link given yet).
+- SMS to the family: "Hello [Name], Someone special overseas is thinking of you! [Sender] has
+  purchased some items for you through ShipeastJA and our delivery representative will
+  contact you further for delivery instructions."
+
+Received, not built yet:
+
+- **St. Thomas delivery rates per community** (email "st thomas delivery rate", same day):
+  J$1,000 to J$3,000 from two bases, Morant Bay (27 communities) and Yallahs (18). Checkout
+  needs a community picker to charge them; Kingston rates are still to come.
+- Products: an Excel sheet with the rest (about 90 in all) and basket contents are to follow.
+- Policy and terms text for the website: to follow.
+
+**Needs the owner's call (scope and price beyond the USD$1,500 launch quote):**
+
+1. New top-level departments: Groceries & Essentials, Cooking Gas, Hardware & Building
+   Supplies, Pharmacy & Health, Food & Restaurants, Appliances & Electronics, Gifts &
+   Occasions, with 16 grocery sub-categories. "Food & Restaurants" clashes with the project
+   rule against restaurants and menus.
+2. People in Jamaica ordering too ("Book a delivery"), with a country chooser: Jamaica shows
+   J$ prices, every other country USD. He calls Jamaican delivery his core product.
+3. A special offers / discounts section.
+4. Sunday and holiday delivery requests that alert staff and admin.
+5. Driver sign-up that publishes the driver's photo and vehicle to the customer.

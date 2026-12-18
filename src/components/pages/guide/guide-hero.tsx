@@ -35,7 +35,7 @@ export function GuideHero({
       >
         <div className={cn('animate-rise', photo ? 'lg:col-span-7' : 'max-w-3xl')}>
           <p className="mb-4 eyebrow text-blush">{eyebrow}</p>
-          <h1 className="text-h1 text-balance sm:text-display">{title}</h1>
+          <h1 className="text-h1 text-balance">{title}</h1>
           <div className="mt-5 max-w-2xl text-lead text-on-crimson-muted">{lead}</div>
           {children && <div className="mt-8">{children}</div>}
         </div>
