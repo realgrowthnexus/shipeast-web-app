@@ -205,13 +205,13 @@ export default async function BasketPage({ params }: PageProps<'/baskets/[slug]'
                     </div>
                     <div className="flex flex-col gap-1 border-l border-line p-4">
                       <dt className="text-small text-ink-muted">This basket</dt>
-                      <dd className="text-body font-extrabold text-ink tabular-nums sm:text-lead">
+                      <dd className="text-body font-semibold text-ink tabular-nums sm:text-lead">
                         {formatUsd(basket.priceCents)}
                       </dd>
                     </div>
                     <div className="flex flex-col gap-1 border-l border-line bg-surface-muted p-4">
                       <dt className="text-small text-ink-muted">You save</dt>
-                      <dd className="text-body font-extrabold text-crimson tabular-nums sm:text-lead">
+                      <dd className="text-body font-semibold text-crimson tabular-nums sm:text-lead">
                         {formatUsd(saving)}
                       </dd>
                     </div>

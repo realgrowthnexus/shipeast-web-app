@@ -5,9 +5,11 @@ export const site = {
   url: 'https://shipeastja.com',
   email: 'info@shipeastja.com',
   description:
-    'Buy groceries, household, pharmacy and baby items for family in Jamaica. We shop locally and deliver the same day, with a photo of the receipt and a photo at the door.',
-  /** Tax registration number. Hidden until ShipEast provides it. */
-  trn: null as string | null,
-  /** Registered office address, lines separated by newlines. Hidden until ShipEast provides it. */
-  registeredAddress: null as string | null,
+    'Buy groceries, household, pharmacy and baby items for family in Jamaica. We shop locally and deliver the same day when you order before the cut-off, with a photo of the receipt and a photo at the door.',
+  /** Tax registration number (Derion, December 8, 2026). */
+  trn: '003-270-998' as string | null,
+  /** Registered office address, lines separated by newlines (Derion, December 8, 2026). */
+  registeredAddress: 'Unit 40 Morant Bay Urban Centre\nMorant Bay, St. Thomas\nJamaica' as
+    | string
+    | null,
 } as const

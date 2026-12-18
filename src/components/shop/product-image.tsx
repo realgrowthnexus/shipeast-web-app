@@ -18,8 +18,8 @@ export function hasProductPhoto(product: { imagePath: string | null; slug: strin
 
 /**
  * Product photo. An uploaded photo wins; otherwise a stock photo of that exact item (by slug);
- * otherwise a branded placeholder: a plain icon (`icon`), or a shelf tag with the department
- * icon, the name in heavy type and the size (`label`, the shop listing). We never use
+ * otherwise a branded placeholder: a plain icon (`icon`), or the department mark in a white disc
+ * with the size (`label`, the shop listing). We never use
  * PriceSmart's own images.
  */
 export function ProductImage({
@@ -30,7 +30,6 @@ export function ProductImage({
   className,
   sizes = '(min-width: 1024px) 25vw, 50vw',
   placeholder = 'icon',
-  name,
   size,
   eager = false,
   priority = false,
@@ -43,8 +42,9 @@ export function ProductImage({
   slug?: string
   className?: string
   sizes?: string
-  /** What shows when there is no photo. `label` needs `name` (and `size`). */
+  /** What shows when there is no photo. `label` shows the department mark and `size`. */
   placeholder?: 'icon' | 'label'
+  /** Kept for callers; the name is the card's link text, so the tile doesn't repeat it. */
   name?: string
   size?: string
   /** Load at once (the first row of a grid). */
@@ -70,20 +70,23 @@ export function ProductImage({
     )
   if (!src && placeholder === 'label')
     return (
-      // Decorative: the name is the card's link text right below.
+      // Decorative: the name is the card's link text right below, so it isn't repeated here.
+      // A quiet department mark in a white disc, on a soft well, so a product without its
+      // picture yet still looks deliberate next to the pack shots.
       <div
         aria-hidden
         className={cn(
-          'relative grid aspect-square place-items-center rounded-md bg-surface-muted p-4 text-center ring-1 ring-line ring-inset',
+          'relative grid aspect-square place-items-center overflow-hidden rounded-md bg-surface-muted',
           className,
         )}
       >
-        <Icon className="absolute top-3 left-3 size-icon-lg text-crimson" aria-hidden />
-        <span className="flex flex-col items-center">
-          <span className="line-clamp-3 text-body font-extrabold text-balance text-ink sm:text-h3 sm:font-extrabold">
-            {name}
+        <span className="flex flex-col items-center gap-3">
+          <span className="grid size-16 place-items-center rounded-full bg-surface ring-1 ring-line transition-transform duration-500 ease-hover group-hover:scale-105 motion-reduce:transition-none">
+            <Icon className="size-7 text-crimson" strokeWidth={1.75} aria-hidden />
           </span>
-          {size && <span className="mt-1 text-small font-semibold text-ink-muted">{size}</span>}
+          {size && (
+            <span className="max-w-[12ch] truncate text-xs font-medium text-ink-muted">{size}</span>
+          )}
         </span>
       </div>
     )

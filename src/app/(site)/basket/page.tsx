@@ -221,7 +221,7 @@ function BasketLineRow({ line, rate }: { line: PricedLine; rate: number }) {
           </div>
           {line.available ? (
             <span className="text-right leading-tight">
-              <span className="block font-extrabold text-ink tabular-nums">
+              <span className="block font-semibold text-ink tabular-nums">
                 {formatUsd(line.totalCents)}
               </span>
               <span className="block text-xs text-ink-muted tabular-nums">

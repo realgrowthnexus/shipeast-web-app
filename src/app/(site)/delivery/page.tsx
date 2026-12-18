@@ -125,7 +125,7 @@ export default async function DeliveryPage() {
           id="zones-h"
           eyebrow="Where we deliver"
           title="Fees and cut-off times"
-          lead="One fee per order, however many items are in the basket. Pay before the cut-off and the order arrives the same day."
+          lead="One fee per order, however many items are in the basket. Pay before the cut-off for same-day delivery, usually within 1 to 3 hours. Delivery times are estimates."
         />
         {active.length === 0 ? (
           <Alert tone="warn" title="We are not taking deliveries right now" className="mt-10">
@@ -148,7 +148,7 @@ export default async function DeliveryPage() {
                   </span>
                 </div>
                 <p className="mt-8 text-small text-ink-muted">Delivery fee</p>
-                <p className="text-numeral text-ink tabular-nums">{formatUsd(z.feeCents)}</p>
+                <p className="text-h2 text-ink tabular-nums">{formatUsd(z.feeCents)}</p>
                 <dl className="mt-8 grid grid-cols-2 gap-4 border-t border-line pt-6">
                   <div>
                     <dt className="text-small text-ink-muted">{speedRule[z.speed]}</dt>
@@ -166,6 +166,12 @@ export default async function DeliveryPage() {
               </StaggerItem>
             ))}
           </Stagger>
+        )}
+        {active.length > 0 && (
+          <Alert tone="info" title="Hours, Sundays and public holidays" className="mt-6">
+            We deliver from 9:00 AM to 5:00 PM. Sunday and public holiday delivery is possible but
+            not guaranteed: ask at least 24 hours ahead, and we confirm with you before the day.
+          </Alert>
         )}
       </Section>
 

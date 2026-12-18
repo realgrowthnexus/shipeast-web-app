@@ -7,7 +7,7 @@ import { site } from '@/lib/site'
 import type { SiteSettings } from '@/lib/types'
 
 /** The owner row stays hidden until Derion approves the wording. */
-const SHOW_OWNER = false
+const SHOW_OWNER = true
 
 const contactLink =
   'inline-flex min-h-control items-center gap-3 font-semibold break-all text-ink hover:text-crimson'

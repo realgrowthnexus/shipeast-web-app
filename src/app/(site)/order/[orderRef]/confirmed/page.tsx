@@ -85,7 +85,7 @@ async function Confirmed({ params, searchParams }: PageProps<'/order/[orderRef]/
         <ol className="mt-5 grid gap-5 sm:grid-cols-3">
           {steps.map(([title, body], i) => (
             <li key={title} className="flex flex-col gap-1">
-              <span className="text-h2 font-black text-blush">{i + 1}</span>
+              <span className="text-h2 font-semibold text-blush">{i + 1}</span>
               <span className="font-bold">{title}</span>
               <span className="text-on-crimson-muted">{body}</span>
             </li>

@@ -36,7 +36,7 @@ export function PriceBoard({ rows, jmdPerUsd }: { rows: BasketRow[]; jmdPerUsd: 
                 </span>
               </span>
               <span className="text-right">
-                <span className="block text-title font-extrabold tabular-nums">
+                <span className="block text-title font-semibold tabular-nums">
                   {formatUsd(basket.priceCents)}
                 </span>
                 <span className="block text-small text-on-crimson-muted tabular-nums">

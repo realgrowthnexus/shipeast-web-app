@@ -221,6 +221,16 @@ buy box, ask-first and softer same-day lines, oxblood proof panel, baskets that 
 site-wide photo audit (`docs/photos-v2/`) after the owner's November 14 verdict that the
 photos look dated and don't make sense: every slot is reviewed and replaced page by page.**
 
+**December 18, 2026 (the owner asked for a solid Friday report for Derion):** Derion's
+December 8 answers were found unread in Gmail and applied (J$160 rate, 3:00 PM cut-off,
+"same-day delivery when you order by 3:00 PM", hours and Sunday rule, Scotiabank details, TRN,
+address, owner row, no hamper). Migration `0015` loads his 58 products into the live database.
+Fixed: Next.js security upgrade (16.5.3; the build refused 16.4.3), the live basket and checkout
+crash (no `BASKET_SECRET` on Vercel; now falls back to a key derived from the service key), and
+the 404 page's double header. Polish: headings semibold site-wide, guide heroes capped at h1, a
+clean department mark for products without a picture. Scope questions from his answers wait on
+the owner: `docs/CLIENT-NOTES.md`, last section.
+
 **Done before this** (details in `docs/HANDOFF.md` and `docs/DESIGN-DECISIONS.md`): design
 system (#20), brain and skills (#21, #22), earlier home, header and footer (#23), `/shop`,
 `/baskets`, `/how-it-works`, `/about` (#24), light header, heroes and the shop listing

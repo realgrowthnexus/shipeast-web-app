@@ -158,32 +158,32 @@
   --text-h3: clamp(1.1875rem, 1.135rem + 0.221vw, 1.3125rem); /* 19 → 21px */
   --text-h3--line-height: 1.25;
   --text-h3--letter-spacing: -0.01em;
-  --text-h3--font-weight: 700;
+  --text-h3--font-weight: 600;
   --text-title: clamp(1.4375rem, 1.334rem + 0.442vw, 1.6875rem); /* 23 → 27px */
   --text-title--line-height: 1.15;
   --text-title--letter-spacing: -0.015em;
-  --text-title--font-weight: 800;
+  --text-title--font-weight: 600;
   --text-h2: clamp(1.75rem, 1.569rem + 0.773vw, 2.1875rem); /* 28 → 35px */
   --text-h2--line-height: 1.1;
   --text-h2--letter-spacing: -0.02em;
-  --text-h2--font-weight: 800;
+  --text-h2--font-weight: 600;
   --text-h1: clamp(2.0625rem, 1.726rem + 1.436vw, 2.875rem); /* 33 → 46px */
   --text-h1--line-height: 1.05;
   --text-h1--letter-spacing: -0.025em;
-  --text-h1--font-weight: 800;
+  --text-h1--font-weight: 600;
   --text-numeral: clamp(2.5rem, 2.008rem + 2.099vw, 3.6875rem); /* 40 → 59px */
   --text-numeral--line-height: 1;
   --text-numeral--letter-spacing: -0.03em;
-  --text-numeral--font-weight: 900;
+  --text-numeral--font-weight: 700;
   --text-display: clamp(3rem, 2.249rem + 3.204vw, 4.8125rem); /* 48 → 77px */
   --text-display--line-height: 0.95;
   --text-display--letter-spacing: -0.035em;
-  --text-display--font-weight: 900;
+  --text-display--font-weight: 700;
   /* Two modular steps above display (77 × 1.3² ≈ 130). One word per page: the About hero only. */
   --text-poster: clamp(4.5rem, 3.2rem + 5.5vw, 8.125rem); /* 72 → 130px */
   --text-poster--line-height: 0.85;
   --text-poster--letter-spacing: -0.045em;
-  --text-poster--font-weight: 900;
+  --text-poster--font-weight: 700;
 
   /*
    * Sizes. The 4px spacing grid is Tailwind's own (`p-4` = 16px). These name the sizes that

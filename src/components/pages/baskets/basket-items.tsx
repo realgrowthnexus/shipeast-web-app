@@ -72,7 +72,7 @@ export function BasketItems({ row }: { row: BasketRow }) {
             </td>
           </tr>
           {row.savingCents > 0 && (
-            <tr className="font-extrabold text-crimson">
+            <tr className="font-semibold text-crimson">
               <th scope="row" colSpan={2} className="pt-1">
                 You save
               </th>

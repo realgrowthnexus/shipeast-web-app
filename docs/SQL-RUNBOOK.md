@@ -31,6 +31,7 @@ for "Success" before moving to the next file.
 | 12  | `supabase/migrations/0012_accounts.sql`              | Sender accounts: link guest orders, email changes, address limit     |
 | 13  | `supabase/migrations/0013_product_aisles.sql`        | Aisles inside each department, for the shop's aisle filter           |
 | 14  | `supabase/migrations/0014_client_grocery_aisles.sql` | Five grocery aisles from ShipEast's own price list                   |
+| 15  | `supabase/migrations/0015_client_answers_and_products.sql` | Derion's 58 products, J$160 rate, 3:00 PM cut-off, bank details |
 
 ## After running them
 

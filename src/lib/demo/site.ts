@@ -1,26 +1,27 @@
 import type { DeliveryZone, Faq, SiteSettings } from '@/lib/types'
 
 /**
- * PLACEHOLDER settings, zones and FAQs. Fees, cut-offs, the exchange rate and contact numbers
- * are not confirmed by ShipEast yet (see docs/BRIEF.md, open items).
+ * Settings, zones and FAQs. The exchange rate (J$160), the 3:00 PM cut-off and the bank details
+ * come from Derion's answers of December 8, 2026. Parish fees in US dollars are still
+ * placeholders: his St. Thomas rates are per community, in J$ (see `stThomasRates`).
  */
 
 export const settings: SiteSettings = {
-  jmdPerUsd: 157,
+  jmdPerUsd: 160,
   // Derion's WhatsApp and phone (docs/CLIENT-NOTES.md). Links hide when a number is empty.
   whatsapp: '18767974301',
   phone: '18767974301',
   email: 'info@shipeastja.com',
   bankTransferHoursToPay: 48,
-  // Left empty: ShipEast hasn't confirmed the account. The bank transfer page says so.
+  // Derion, December 8, 2026. Senders pay in US dollars, so the USD account leads.
   bankTransfer: {
-    bankName: '',
-    accountName: '',
-    accountNumber: '',
-    branch: '',
-    accountType: '',
+    bankName: 'Bank of Nova Scotia (Scotiabank)',
+    accountName: 'ShipEast Couriers & Bearer Service Ltd',
+    accountNumber: '970077',
+    branch: 'New Kingston, branch 50575',
+    accountType: 'US dollar account',
     currency: 'USD',
-    notes: '',
+    notes: 'Paying in Jamaican dollars? Use the JMD account 970075 at the same branch.',
   },
   features: {
     monthly_orders: false,
@@ -60,7 +61,7 @@ export const zones: DeliveryZone[] = parishes.map(([parish, active, feeCents, sp
   active,
   feeCents,
   speed,
-  cutoffTime: '13:00',
+  cutoffTime: '15:00',
   minOrderCents: 2500,
   sort: i + 1,
 }))
@@ -71,7 +72,7 @@ export const faqs: Faq[] = [
     group: 'Ordering',
     question: 'Does anything get shipped from overseas?',
     answer:
-      'No. You pay online and our driver buys everything at a store in Jamaica, then delivers it to the door, and we aim to do that the same day. Only the money crosses the border.',
+      'No. You pay online and our driver buys everything at a store in Jamaica, then delivers it to the door, the same day when you order before the cut-off. Only the money crosses the border.',
     sort: 1,
   },
   {

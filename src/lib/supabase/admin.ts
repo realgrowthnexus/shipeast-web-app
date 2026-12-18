@@ -19,6 +19,7 @@ export function supabaseAdmin(): SupabaseClient {
 /** Public URL for a file in a public bucket (product and basket photos). */
 export function publicImageUrl(bucket: string, path: string | null): string | null {
   if (!path) return null
-  if (/^https?:\/\//.test(path)) return path
+  // Full URLs and files shipped with the site (public/products/...) are used as they are.
+  if (/^https?:\/\//.test(path) || path.startsWith('/')) return path
   return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${bucket}/${path}`
 }
