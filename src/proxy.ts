@@ -59,5 +59,6 @@ export const config = {
     '/signup',
     '/reset-password',
     '/verify-email',
+    '/admin/:path*',
   ],
 }

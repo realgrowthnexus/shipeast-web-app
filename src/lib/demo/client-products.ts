@@ -453,6 +453,7 @@ export const clientProducts: Product[] = seeds.map(
       : `${name}. Bought at a store in Jamaica on the day we deliver.`,
     categoryId: 'cat-groceries',
     priceCents: Math.round((jmd / DEMO_JMD_PER_USD) * 100),
+    priceJmd: jmd,
     status: 'visible',
     imagePath: `/products/${slug}.jpg`,
     priceCheckedAt: '2026-11-07T15:00:00Z',
