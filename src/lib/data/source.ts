@@ -54,6 +54,7 @@ export async function loadSettings(): Promise<SiteSettings> {
   const bank = get<Record<string, string>>('bank_transfer', {})
   return {
     jmdPerUsd: Number(get('exchange_rate', { jmd_per_usd: demo.settings.jmdPerUsd }).jmd_per_usd),
+    markupPercent: Number(get('pricing', { markup_percent: 0 }).markup_percent) || 0,
     email: contact.email || demo.settings.email,
     phone: contact.phone ?? '',
     whatsapp: contact.whatsapp ?? '',
@@ -152,6 +153,7 @@ export async function loadCatalogue(): Promise<CatalogueData> {
       description: string
       category_id: string
       price_cents: number
+      price_jmd?: number | null
       status: Product['status']
       image_path: string | null
       price_checked_at: string
@@ -192,6 +194,7 @@ export async function loadCatalogue(): Promise<CatalogueData> {
       description: p.description,
       categoryId: p.category_id,
       priceCents: p.price_cents,
+      priceJmd: p.price_jmd ?? null,
       status: p.status,
       imagePath: publicImageUrl('products', p.image_path),
       priceCheckedAt: p.price_checked_at,

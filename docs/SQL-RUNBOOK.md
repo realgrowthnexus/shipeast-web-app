@@ -32,6 +32,26 @@ for "Success" before moving to the next file.
 | 13  | `supabase/migrations/0013_product_aisles.sql`        | Aisles inside each department, for the shop's aisle filter           |
 | 14  | `supabase/migrations/0014_client_grocery_aisles.sql` | Five grocery aisles from ShipEast's own price list                   |
 | 15  | `supabase/migrations/0015_client_answers_and_products.sql` | Derion's 58 products, J$160 rate, 3:00 PM cut-off, bank details |
+| 16  | `supabase/migrations/0016_admin_prices.sql` | J$ price on each product and the markup setting, for the admin panel |
+
+## Applied to the live database
+
+On December 18, 2026, 0013, 0014, 0016 and the settings half of 0015 (rate, cut-off, bank,
+contact, hamper) were applied to the `shipeast-web-app` Supabase project through the Supabase
+connector. The products half of 0015 (Derion's 58 products) waits until the code that serves
+their pictures from `public/products/` is live; run it then, and run the J$ backfill in 0016
+again afterwards (it only fills rows that have no J$ price).
+
+## Admin accounts
+
+The admin panel (`/admin`) lets in a signed-in user whose profile role is `admin`. To give
+someone access, they sign up on the site first, then:
+
+```sql
+update public.profiles set role = 'admin' where email = 'their@email.com';
+```
+
+`info@shipeastja.com` is already an admin.
 
 ## After running them
 

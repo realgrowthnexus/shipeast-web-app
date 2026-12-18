@@ -231,6 +231,15 @@ the 404 page's double header. Polish: headings semibold site-wide, guide heroes 
 clean department mark for products without a picture. Scope questions from his answers wait on
 the owner: `docs/CLIENT-NOTES.md`, last section.
 
+**December 18, later: admin panel v1 (Phase 7 started).** `/admin` (sign in, overview,
+prices and stock, exchange rate and markup, delivery zones). Derion types J$ shelf prices; the
+USD price is worked out on the server from the rate and markup (`src/lib/admin/pricing.ts`);
+changing the rate reprices everything. Live writes go through the admin's own session, so RLS
+checks them. Tested end to end in the browser (sign in, change a price, the shop shows it,
+validation, rate, zones, sign out). Also fixed: department, policy and basket pages failed
+after a cache refresh (no Suspense boundary); each now has a `loading.tsx`. The Supabase
+project had been paused; it was restored and the migrations applied (`docs/SQL-RUNBOOK.md`).
+
 **Done before this** (details in `docs/HANDOFF.md` and `docs/DESIGN-DECISIONS.md`): design
 system (#20), brain and skills (#21, #22), earlier home, header and footer (#23), `/shop`,
 `/baskets`, `/how-it-works`, `/about` (#24), light header, heroes and the shop listing

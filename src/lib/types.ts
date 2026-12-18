@@ -57,6 +57,8 @@ export interface Product {
   description: string
   categoryId: string
   priceCents: number
+  /** ShipEast's J$ shelf price; the USD price is worked out from it (admin). Null on old rows. */
+  priceJmd?: number | null
   status: ProductStatus
   /** Storage path in the `products` bucket; null shows the branded placeholder. */
   imagePath: string | null
@@ -105,6 +107,8 @@ export interface Faq {
 
 export interface SiteSettings {
   jmdPerUsd: number
+  /** ShipEast's markup on the J$ shelf price, in percent. */
+  markupPercent: number
   whatsapp: string
   phone: string
   email: string
