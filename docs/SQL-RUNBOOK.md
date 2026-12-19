@@ -15,24 +15,25 @@ or overwrites edits made in the admin panel.
 Open each file on GitHub, copy all of it, paste it into a new query and press **Run**. Wait
 for "Success" before moving to the next file.
 
-| #   | File                                                 | What it does                                                         |
-| --- | ---------------------------------------------------- | -------------------------------------------------------------------- |
-| 1   | `supabase/migrations/0001_foundation.sql`            | Extensions, status types and helper functions                        |
-| 2   | `supabase/migrations/0002_profiles.sql`              | Profiles, roles, SE-CUS / SE-DRV ids, saved family addresses         |
-| 3   | `supabase/migrations/0003_catalogue.sql`             | Categories, products, baskets, delivery zones, promo codes           |
-| 4   | `supabase/migrations/0004_drivers.sql`               | Drivers and their online status                                      |
-| 5   | `supabase/migrations/0005_orders.sql`                | Orders, items, payments, proof photos, audit trail, step enforcement |
-| 6   | `supabase/migrations/0006_content_and_ops.sql`       | Settings, FAQs, legal pages, contact messages, alerts                |
-| 7   | `supabase/migrations/0007_functions.sql`             | Tracking-link lookup and driver actions                              |
-| 8   | `supabase/migrations/0008_row_level_security.sql`    | Who can read and change what                                         |
-| 9   | `supabase/migrations/0009_storage.sql`               | Photo buckets and their access rules                                 |
-| 10  | `supabase/migrations/0010_seed.sql`                  | Starting categories, parishes, settings and legal page slots         |
-| 11  | `supabase/migrations/0011_checkout.sql`              | Placing orders, recording payments, tracking-link and order lookup   |
-| 12  | `supabase/migrations/0012_accounts.sql`              | Sender accounts: link guest orders, email changes, address limit     |
-| 13  | `supabase/migrations/0013_product_aisles.sql`        | Aisles inside each department, for the shop's aisle filter           |
-| 14  | `supabase/migrations/0014_client_grocery_aisles.sql` | Five grocery aisles from ShipEast's own price list                   |
-| 15  | `supabase/migrations/0015_client_answers_and_products.sql` | Derion's 58 products, J$160 rate, 3:00 PM cut-off, bank details |
-| 16  | `supabase/migrations/0016_admin_prices.sql` | J$ price on each product and the markup setting, for the admin panel |
+| #   | File                                                       | What it does                                                                        |
+| --- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| 1   | `supabase/migrations/0001_foundation.sql`                  | Extensions, status types and helper functions                                       |
+| 2   | `supabase/migrations/0002_profiles.sql`                    | Profiles, roles, SE-CUS / SE-DRV ids, saved family addresses                        |
+| 3   | `supabase/migrations/0003_catalogue.sql`                   | Categories, products, baskets, delivery zones, promo codes                          |
+| 4   | `supabase/migrations/0004_drivers.sql`                     | Drivers and their online status                                                     |
+| 5   | `supabase/migrations/0005_orders.sql`                      | Orders, items, payments, proof photos, audit trail, step enforcement                |
+| 6   | `supabase/migrations/0006_content_and_ops.sql`             | Settings, FAQs, legal pages, contact messages, alerts                               |
+| 7   | `supabase/migrations/0007_functions.sql`                   | Tracking-link lookup and driver actions                                             |
+| 8   | `supabase/migrations/0008_row_level_security.sql`          | Who can read and change what                                                        |
+| 9   | `supabase/migrations/0009_storage.sql`                     | Photo buckets and their access rules                                                |
+| 10  | `supabase/migrations/0010_seed.sql`                        | Starting categories, parishes, settings and legal page slots                        |
+| 11  | `supabase/migrations/0011_checkout.sql`                    | Placing orders, recording payments, tracking-link and order lookup                  |
+| 12  | `supabase/migrations/0012_accounts.sql`                    | Sender accounts: link guest orders, email changes, address limit                    |
+| 13  | `supabase/migrations/0013_product_aisles.sql`              | Aisles inside each department, for the shop's aisle filter                          |
+| 14  | `supabase/migrations/0014_client_grocery_aisles.sql`       | Five grocery aisles from ShipEast's own price list                                  |
+| 15  | `supabase/migrations/0015_client_answers_and_products.sql` | Derion's 58 products, J$160 rate, 3:00 PM cut-off, bank details                     |
+| 16  | `supabase/migrations/0016_admin_prices.sql`                | J$ price on each product and the markup setting, for the admin panel                |
+| 17  | `supabase/migrations/0017_delivery_areas.sql`              | St. Thomas delivery fee by community (Derion's 38 communities); checkout charges it |
 
 ## Applied to the live database
 
@@ -40,7 +41,12 @@ On December 18, 2026, 0013, 0014, 0016 and the settings half of 0015 (rate, cut-
 contact, hamper) were applied to the `shipeast-web-app` Supabase project through the Supabase
 connector. The products half of 0015 (Derion's 58 products) waits until the code that serves
 their pictures from `public/products/` is live; run it then, and run the J$ backfill in 0016
-again afterwards (it only fills rows that have no J$ price).
+again afterwards (it only fills rows that have no J$ price). That was done on December 18,
+after PR #41 went live: the live shop has 80 products, all priced in J$.
+
+**0017 must run after its code is live** (the community picker in the basket). It makes
+checkout require a community in St. Thomas, so on the older code St. Thomas orders would be
+refused.
 
 ## Admin accounts
 

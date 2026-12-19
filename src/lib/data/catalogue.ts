@@ -2,7 +2,7 @@ import 'server-only'
 import type { Catalogue } from '@/lib/basket/pricing'
 import { matchesWords, queryWords } from '@/lib/shop-filters'
 import type { Aisle, Basket, Category, Product } from '@/lib/types'
-import { getBaskets, getZones, type BasketSummary } from './site'
+import { getBaskets, getSettings, getZones, type BasketSummary } from './site'
 import { loadCatalogue, loadPromos } from './source'
 
 /** Shop reads. Hidden products never leave this module except for basket pricing. */
@@ -54,12 +54,13 @@ export async function getBasket(slug: string): Promise<
 
 /** Everything the basket needs to price itself, including hidden items already in a basket. */
 export async function getCatalogue(): Promise<Catalogue> {
-  const [{ products, baskets }, zones, promos] = await Promise.all([
+  const [{ products, baskets }, zones, promos, settings] = await Promise.all([
     loadCatalogue(),
     getZones(),
     loadPromos(),
+    getSettings(),
   ])
-  return { products, baskets, zones, promos }
+  return { products, baskets, zones, promos, jmdPerUsd: settings.jmdPerUsd }
 }
 
 export type SearchHit =

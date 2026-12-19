@@ -87,3 +87,10 @@ export function formatClockTime(hhmm: string): string {
   const hour = h % 12 === 0 ? 12 : h % 12
   return `${hour}:${String(m).padStart(2, '0')} ${suffix}`
 }
+
+/** A parish delivery fee: `USD$10`, or `USD$6.25 to USD$18.75` when it depends on the community. */
+export function formatFee(zone: { feeCents: number; feeMaxCents?: number }): string {
+  return zone.feeMaxCents !== undefined && zone.feeMaxCents !== zone.feeCents
+    ? `${formatUsd(zone.feeCents)} to ${formatUsd(zone.feeMaxCents)}`
+    : formatUsd(zone.feeCents)
+}

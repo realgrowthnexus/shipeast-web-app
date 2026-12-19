@@ -3,9 +3,9 @@ import * as demo from '@/lib/demo'
 import { isDemoMode } from '@/lib/env'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import { supabaseServer } from '@/lib/supabase/server'
-import type { DeliveryZone, Product } from '@/lib/types'
+import type { DeliveryArea, DeliveryZone, Product } from '@/lib/types'
 import { type PricingRules, usdCentsFromJmd } from './pricing'
-import type { ProductPriceInput, ZoneInput } from './schemas'
+import type { AreaInput, ProductPriceInput, ZoneInput } from './schemas'
 
 /**
  * Reads and writes for the admin panel. Callers check `requireAdmin()` first.
@@ -128,6 +128,20 @@ export async function listAdminZones(): Promise<DeliveryZone[]> {
   if (isDemoMode()) return [...demo.zones].sort((a, b) => a.sort - b.sort)
   const { data, error } = await supabaseAdmin().from('delivery_zones').select('*').order('sort')
   if (error) throw new Error(`Zones could not be loaded: ${error.message}`)
+  // The communities table arrives with migration 0017; until then every parish has none.
+  const { data: areaRows } = await supabaseAdmin()
+    .from('delivery_areas')
+    .select('id, zone_id, name, fee_jmd, active, sort')
+    .order('sort')
+    .order('name')
+  const areas: DeliveryArea[] = (areaRows ?? []).map((a) => ({
+    id: a.id,
+    zoneId: a.zone_id,
+    name: a.name,
+    feeJmd: a.fee_jmd,
+    active: a.active,
+    sort: a.sort,
+  }))
   return (data ?? []).map((z) => ({
     id: z.id,
     parish: z.parish,
@@ -137,7 +151,78 @@ export async function listAdminZones(): Promise<DeliveryZone[]> {
     cutoffTime: String(z.cutoff_time).slice(0, 5),
     minOrderCents: z.min_order_cents,
     sort: z.sort,
+    areas: areas.filter((a) => a.zoneId === z.id),
   }))
+}
+
+/**
+ * Saves one parish's communities: changed rows update, rows without an id are added at the
+ * end. Returns how many rows were saved.
+ */
+export async function saveAreas(zoneId: string, rows: AreaInput[]): Promise<number> {
+  if (isDemoMode()) {
+    const zone = demo.zones.find((z) => z.id === zoneId)
+    if (!zone) return 0
+    // The database's unique (zone, name) rule, for the preview site.
+    for (const row of rows) {
+      const clash = zone.areas.find(
+        (a) => a.id !== row.id && a.name.toLowerCase() === row.name.toLowerCase(),
+      )
+      if (clash) throw new Error(`There is already a community called ${clash.name}.`)
+    }
+    let n = 0
+    for (const row of rows) {
+      const existing = row.id ? zone.areas.find((a) => a.id === row.id) : undefined
+      if (existing) {
+        Object.assign(existing, { name: row.name, feeJmd: row.feeJmd, active: row.active })
+        n++
+      } else if (!row.id) {
+        zone.areas.push({
+          id: `area-${zone.id}-${Date.now()}-${n}`,
+          zoneId,
+          name: row.name,
+          feeJmd: row.feeJmd,
+          active: row.active,
+          sort: zone.areas.length + 1,
+        })
+        n++
+      }
+    }
+    return n
+  }
+
+  const db = await supabaseServer()
+  const { data: last } = await supabaseAdmin()
+    .from('delivery_areas')
+    .select('sort')
+    .eq('zone_id', zoneId)
+    .order('sort', { ascending: false })
+    .limit(1)
+  let sort = last?.[0]?.sort ?? 0
+  let saved = 0
+  for (const row of rows) {
+    const values = { name: row.name, fee_jmd: row.feeJmd, active: row.active }
+    const { data, error } = row.id
+      ? await db
+          .from('delivery_areas')
+          .update(values)
+          .eq('id', row.id)
+          .eq('zone_id', zoneId)
+          .select('id')
+      : await db
+          .from('delivery_areas')
+          .insert({ ...values, zone_id: zoneId, sort: ++sort })
+          .select('id')
+    if (error) {
+      throw new Error(
+        error.code === '23505'
+          ? `There is already a community called ${row.name}.`
+          : `Saving ${row.name} failed: ${error.message}`,
+      )
+    }
+    saved += data?.length ?? 0
+  }
+  return saved
 }
 
 export async function saveZone(input: ZoneInput): Promise<void> {

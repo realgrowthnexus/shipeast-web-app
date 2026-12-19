@@ -89,11 +89,30 @@ export interface DeliveryZone {
   id: string
   parish: string
   active: boolean
+  /**
+   * The parish's flat fee. On the public site, for a parish charged by community, this is the
+   * lowest community fee and `feeMaxCents` the highest (see `getZones`).
+   */
   feeCents: number
+  feeMaxCents?: number
   speed: DeliverySpeed
   /** Same-day cut-off in Jamaica time, `HH:MM`. */
   cutoffTime: string
   minOrderCents: number
+  sort: number
+  /**
+   * Communities with their own fee, in J$ (Derion's St. Thomas rate sheet). When a zone has
+   * active areas the sender must pick one and its fee replaces `feeCents`.
+   */
+  areas: DeliveryArea[]
+}
+
+export interface DeliveryArea {
+  id: string
+  zoneId: string
+  name: string
+  feeJmd: number
+  active: boolean
   sort: number
 }
 

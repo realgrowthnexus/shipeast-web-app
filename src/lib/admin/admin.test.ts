@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { daysSince, jmdFromUsdCents, shelfJmd, usdCentsFromJmd } from '@/lib/admin/pricing'
-import { pricesBatchSchema, pricingSettingsSchema, zoneSchema } from '@/lib/admin/schemas'
+import {
+  areasSaveSchema,
+  pricesBatchSchema,
+  pricingSettingsSchema,
+  zoneSchema,
+} from '@/lib/admin/schemas'
 
 describe('usdCentsFromJmd', () => {
   it('converts a J$ shelf price at the rate, with no markup', () => {
@@ -89,5 +94,23 @@ describe('admin schemas', () => {
     expect(zoneSchema.parse(ok).feeUsd).toBe(8)
     expect(zoneSchema.safeParse({ ...ok, cutoffTime: '3pm' }).success).toBe(false)
     expect(zoneSchema.safeParse({ ...ok, cutoffTime: '24:00' }).success).toBe(false)
+  })
+})
+
+describe('community fees', () => {
+  const row = { id: 'a1', name: 'Bath', feeJmd: 3000, active: true }
+  it('accepts whole J$ fees and new rows', () => {
+    const ok = areasSaveSchema.safeParse({
+      zoneId: 'z1',
+      rows: [row, { id: null, name: '  Hordley ', feeJmd: 2500, active: true }],
+    })
+    expect(ok.success).toBe(true)
+    expect(ok.success && ok.data.rows[1].name).toBe('Hordley')
+  })
+  it('refuses blank names, cents and duplicate names', () => {
+    const bad = (rows: unknown[]) => areasSaveSchema.safeParse({ zoneId: 'z1', rows }).success
+    expect(bad([{ ...row, name: ' ' }])).toBe(false)
+    expect(bad([{ ...row, feeJmd: 1000.5 }])).toBe(false)
+    expect(bad([row, { ...row, id: 'a2', name: 'bath' }])).toBe(false)
   })
 })

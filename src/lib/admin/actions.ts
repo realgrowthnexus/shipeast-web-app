@@ -5,11 +5,12 @@ import { redirect } from 'next/navigation'
 import { endDemoAdmin, getAdmin, startDemoAdmin } from '@/lib/admin/guard'
 import {
   adminSignInSchema,
+  areasSaveSchema,
   pricesBatchSchema,
   pricingSettingsSchema,
   zoneSchema,
 } from '@/lib/admin/schemas'
-import { savePrices, savePricing, saveZone } from '@/lib/admin/store'
+import { saveAreas, savePrices, savePricing, saveZone } from '@/lib/admin/store'
 import { loadSettings } from '@/lib/data/source'
 import { isDemoMode } from '@/lib/env'
 import { supabaseServer } from '@/lib/supabase/server'
@@ -169,6 +170,29 @@ export async function saveZoneAction(
     await saveZone(parsed.data)
     updateTag('zones')
     return { ok: true, message: 'Saved.' }
+  } catch (e) {
+    return { ok: false, message: e instanceof Error ? e.message : 'Saving failed. Try again.' }
+  }
+}
+
+/** Save a parish's communities and their J$ delivery fees. */
+export async function saveAreasAction(input: unknown): Promise<ActionResult> {
+  const denied = await guard()
+  if (denied) return denied
+  const parsed = areasSaveSchema.safeParse(input)
+  if (!parsed.success) {
+    return { ok: false, message: parsed.error.issues[0]?.message ?? 'Check the communities.' }
+  }
+  try {
+    const saved = await saveAreas(parsed.data.zoneId, parsed.data.rows)
+    updateTag('zones')
+    if (saved < parsed.data.rows.length) {
+      return {
+        ok: false,
+        message: `Saved ${saved} of ${parsed.data.rows.length}. The rest weren’t found or you lack access.`,
+      }
+    }
+    return { ok: true, message: saved === 1 ? '1 community saved.' : `${saved} communities saved.` }
   } catch (e) {
     return { ok: false, message: e instanceof Error ? e.message : 'Saving failed. Try again.' }
   }

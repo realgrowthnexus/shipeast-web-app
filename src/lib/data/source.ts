@@ -88,6 +88,14 @@ export async function loadZones(): Promise<DeliveryZone[]> {
     min_order_cents: number
     sort: number
   }>(supabaseAdmin().from('delivery_zones').select('*').order('sort'))
+  const areas = await optionalRows<{
+    id: string
+    zone_id: string
+    name: string
+    fee_jmd: number
+    active: boolean
+    sort: number
+  }>(supabaseAdmin().from('delivery_areas').select('*').order('sort').order('name'))
   return data.map((z) => ({
     id: z.id,
     parish: z.parish,
@@ -97,6 +105,16 @@ export async function loadZones(): Promise<DeliveryZone[]> {
     cutoffTime: z.cutoff_time.slice(0, 5),
     minOrderCents: z.min_order_cents,
     sort: z.sort,
+    areas: areas
+      .filter((a) => a.zone_id === z.id)
+      .map((a) => ({
+        id: a.id,
+        zoneId: a.zone_id,
+        name: a.name,
+        feeJmd: a.fee_jmd,
+        active: a.active,
+        sort: a.sort,
+      })),
   }))
 }
 

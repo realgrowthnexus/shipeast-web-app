@@ -41,13 +41,6 @@ export async function placeOrderAction(
     values,
   })
 
-  const parsed = checkoutSchema.safeParse({ ...values, terms: form.get('terms') ?? undefined })
-  const errors: Partial<Record<CheckoutField, string>> = {}
-  if (!parsed.success) {
-    for (const issue of parsed.error.issues)
-      errors[issue.path[0] as CheckoutField] ??= issue.message
-  }
-
   const [basket, catalogue, settings, account] = await Promise.all([
     readBasket(),
     getCatalogue(),
@@ -55,6 +48,16 @@ export async function placeOrderAction(
     getAccount(),
   ])
   const priced = priceBasket(basket, catalogue)
+
+  // A community picked in the basket is the one charged for; never trust the posted copy.
+  if (priced.area) values.community = priced.area.name
+  const parsed = checkoutSchema.safeParse({ ...values, terms: form.get('terms') ?? undefined })
+  const errors: Partial<Record<CheckoutField, string>> = {}
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues)
+      errors[issue.path[0] as CheckoutField] ??= issue.message
+  }
+
   if (!priced.canCheckout || !priced.zone) {
     return fail(errors, 'Your basket changed. Go back to your basket to check it, then try again.')
   }

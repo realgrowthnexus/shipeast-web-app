@@ -74,6 +74,7 @@ function fromAddress(a: SavedAddress | undefined): Record<string, string> {
 
 export function CheckoutForm({
   parish,
+  community,
   deliveryDays,
   paymentMethods,
   totalLabel,
@@ -82,6 +83,8 @@ export function CheckoutForm({
   otherParishAddresses = 0,
 }: {
   parish: string
+  /** The community chosen in the basket, for parishes charged per community. */
+  community?: string | null
   deliveryDays: DeliveryOption[]
   paymentMethods: PaymentMethod[]
   totalLabel: string
@@ -203,27 +206,23 @@ export function CheckoutForm({
               required
             />
           </Field>
-          <Field id="community" label="Community or district" error={errors.community}>
-            <Input
-              {...describedBy('community', errors.community)}
-              name="community"
-              autoComplete="off"
-              defaultValue={r.community}
-              required
-            />
-          </Field>
-          <div className="flex flex-col gap-1.5">
-            <span className="text-small font-semibold text-ink">Parish</span>
-            <p className="flex min-h-12 items-center justify-between gap-3 rounded-md border-2 border-line bg-page px-4 text-ink">
-              {parish}
-              <Link
-                href="/basket"
-                className="text-small font-semibold text-crimson underline-offset-2 hover:underline"
-              >
-                Change
-              </Link>
-            </p>
-          </div>
+          {community ? (
+            <FixedField label="Community">
+              {community}
+              <input type="hidden" name="community" value={community} />
+            </FixedField>
+          ) : (
+            <Field id="community" label="Community or district" error={errors.community}>
+              <Input
+                {...describedBy('community', errors.community)}
+                name="community"
+                autoComplete="off"
+                defaultValue={r.community}
+                required
+              />
+            </Field>
+          )}
+          <FixedField label="Parish">{parish}</FixedField>
           <Field
             id="landmark"
             label="Nearby landmark"
@@ -405,5 +404,23 @@ export function CheckoutForm({
         </p>
       </Step>
     </form>
+  )
+}
+
+/** A value chosen in the basket (parish, community), shown here with a way back to change it. */
+function FixedField({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="text-small font-semibold text-ink">{label}</span>
+      <p className="flex min-h-12 items-center justify-between gap-3 rounded-md border-2 border-line bg-page px-4 text-ink">
+        <span>{children}</span>
+        <Link
+          href="/basket"
+          className="text-small font-semibold text-crimson underline-offset-2 hover:underline"
+        >
+          Change<span className="sr-only"> {label.toLowerCase()}</span>
+        </Link>
+      </p>
+    </div>
   )
 }

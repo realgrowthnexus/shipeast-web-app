@@ -1,4 +1,5 @@
 import 'server-only'
+import { activeAreas, areaFeeCents } from '@/lib/basket/pricing'
 import type { Basket, DeliveryZone, Faq, Product, SiteSettings } from '@/lib/types'
 import { loadCatalogue, loadFaqs, loadSettings, loadZones } from './source'
 
@@ -8,8 +9,16 @@ export async function getSettings(): Promise<SiteSettings> {
   return loadSettings()
 }
 
+/**
+ * Parishes, with each community-charged parish's fee shown as the range of its community fees
+ * at today's rate, so every page quotes what the basket will charge.
+ */
 export async function getZones(): Promise<DeliveryZone[]> {
-  return loadZones()
+  const [zones, settings] = await Promise.all([loadZones(), loadSettings()])
+  return zones.map((z) => {
+    const fees = activeAreas(z).map((a) => areaFeeCents(a.feeJmd, settings.jmdPerUsd))
+    return fees.length ? { ...z, feeCents: Math.min(...fees), feeMaxCents: Math.max(...fees) } : z
+  })
 }
 
 export async function getActiveZones(): Promise<DeliveryZone[]> {
