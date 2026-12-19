@@ -52,6 +52,7 @@ async function CheckoutView() {
     <div className="grid gap-8 lg:grid-cols-[1fr_24rem] lg:gap-12">
       <CheckoutForm
         parish={priced.zone.parish}
+        community={priced.area?.name ?? null}
         deliveryDays={deliveryOptions(priced.zone, new Date())}
         paymentMethods={availablePaymentMethods(settings)}
         totalLabel={formatUsd(priced.totalCents)}
@@ -74,7 +75,7 @@ async function CheckoutView() {
           deliveryCents={priced.deliveryCents ?? 0}
           totalCents={priced.totalCents}
           jmdPerUsd={settings.jmdPerUsd}
-          parish={priced.zone.parish}
+          parish={priced.area ? `${priced.area.name}, ${priced.zone.parish}` : priced.zone.parish}
           footer={
             <Link
               href="/basket"

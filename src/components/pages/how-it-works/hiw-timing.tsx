@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { onDarkLink } from '@/components/site/links'
 import { cn } from '@/lib/cn'
-import { formatClockTime, formatUsd } from '@/lib/format'
+import { formatClockTime, formatFee } from '@/lib/format'
 import { SPEED_LABEL } from '@/lib/home'
 import { ORDER_STATUS } from '@/lib/order-status'
 import type { DeliveryZone } from '@/lib/types'
@@ -94,7 +94,7 @@ export function HiwTiming({
                       </span>
                     </p>
                     <p className="mt-1 text-small text-on-oxblood-muted tabular-nums">
-                      Cut-off {formatClockTime(z.cutoffTime)}. Delivery {formatUsd(z.feeCents)}.
+                      Cut-off {formatClockTime(z.cutoffTime)}. Delivery {formatFee(z)}.
                     </p>
                   </li>
                 ))}

@@ -48,6 +48,7 @@ export async function placeOrder(input: {
           notes: form.deliveryNotes ?? '',
         },
         zone_id: priced.zone.id,
+        area_id: priced.area?.id ?? null,
         delivery_date: form.deliveryDate,
         substitution_rule: form.substitutionRule,
         gift_message: form.giftMessage ?? '',

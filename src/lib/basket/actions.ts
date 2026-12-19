@@ -59,7 +59,19 @@ export async function chooseParish(form: FormData): Promise<void> {
   const zoneId = String(form.get('zoneId') ?? '')
   const { zones } = await getCatalogue()
   const zone = zones.find((z) => z.id === zoneId && z.active)
-  await writeBasket({ ...(await readBasket()), zoneId: zone?.id ?? null })
+  const state = await readBasket()
+  // A community belongs to one parish, so changing parish clears it.
+  const areaId = zone && zone.id === state.zoneId ? state.areaId : null
+  await writeBasket({ ...state, zoneId: zone?.id ?? null, areaId })
+}
+
+export async function chooseArea(form: FormData): Promise<void> {
+  const areaId = String(form.get('areaId') ?? '')
+  const state = await readBasket()
+  const { zones } = await getCatalogue()
+  const zone = zones.find((z) => z.id === state.zoneId && z.active)
+  const area = zone?.areas.find((a) => a.id === areaId && a.active)
+  await writeBasket({ ...state, areaId: area?.id ?? null })
 }
 
 export async function applyPromo(form: FormData): Promise<void> {

@@ -54,6 +54,34 @@ export const zoneSchema = z.object({
 })
 export type ZoneInput = z.infer<typeof zoneSchema>
 
+const areaRowSchema = z.object({
+  /** Null for a community added in this save. */
+  id: z.string().min(1).max(64).nullable(),
+  name: z
+    .string()
+    .trim()
+    .min(1, 'Enter the community name.')
+    .max(80, 'Keep the name under 80 characters.'),
+  feeJmd: z
+    .number({ error: 'Enter the fee in J$.' })
+    .int('Use whole Jamaican dollars.')
+    .min(0, 'The fee can’t be below J$0.')
+    .max(100_000, 'That fee looks too high.'),
+  active: z.boolean(),
+})
+export type AreaInput = z.infer<typeof areaRowSchema>
+
+/** A parish's communities and their J$ fees, saved together. */
+export const areasSaveSchema = z
+  .object({
+    zoneId: z.string().min(1).max(64),
+    rows: z.array(areaRowSchema).min(1, 'Nothing to save.').max(300),
+  })
+  .refine((v) => new Set(v.rows.map((r) => r.name.toLowerCase())).size === v.rows.length, {
+    message: 'Two communities have the same name.',
+    path: ['rows'],
+  })
+
 export const adminSignInSchema = z.object({
   email: z.email('Enter your email address.'),
   password: z.string().min(1, 'Enter your password.'),

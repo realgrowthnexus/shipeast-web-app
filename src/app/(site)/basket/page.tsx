@@ -12,13 +12,20 @@ import { EmptyState, Skeleton } from '@/components/ui/card'
 import { Input } from '@/components/ui/field'
 import {
   applyPromo,
+  chooseArea,
   chooseParish,
   removeFromBasket,
   removePromo,
   updateQuantity,
 } from '@/lib/basket/actions'
 import { readBasket } from '@/lib/basket/cookie'
-import { priceBasket, type PricedBasket, type PricedLine } from '@/lib/basket/pricing'
+import {
+  activeAreas,
+  areaFeeCents,
+  priceBasket,
+  type PricedBasket,
+  type PricedLine,
+} from '@/lib/basket/pricing'
 import { MAX_QUANTITY } from '@/lib/basket/state'
 import { getCatalogue } from '@/lib/data/catalogue'
 import { getSettings } from '@/lib/data/site'
@@ -82,6 +89,14 @@ async function BasketView({
   }
 
   const activeZones = catalogue.zones.filter((z) => z.active)
+  const zoneFeeLabel = (z: (typeof activeZones)[number]) => {
+    const fees = activeAreas(z).map((a) => areaFeeCents(a.feeJmd, rate))
+    return fees.length
+      ? `from ${formatUsd(Math.min(...fees))}`
+      : `${formatUsd(z.feeCents)} delivery`
+  }
+  const areas = priced.zone ? activeAreas(priced.zone) : []
+  const whatsapp = settings.whatsapp
 
   return (
     <div className="grid gap-8 pb-24 lg:grid-cols-[1fr_24rem] lg:pb-0">
@@ -129,7 +144,7 @@ async function BasketView({
           <label htmlFor="zoneId" className="text-small font-semibold text-ink">
             Delivering to
           </label>
-          <div className="flex gap-2">
+          <div className="flex gap-2 [&>div]:flex-1">
             <SubmitOnChangeSelect
               id="zoneId"
               name="zoneId"
@@ -141,7 +156,7 @@ async function BasketView({
               </option>
               {activeZones.map((z) => (
                 <option key={z.id} value={z.id}>
-                  {z.parish}, {formatUsd(z.feeCents)} delivery
+                  {z.parish}, {zoneFeeLabel(z)}
                 </option>
               ))}
             </SubmitOnChangeSelect>
@@ -151,12 +166,67 @@ async function BasketView({
               </Button>
             </noscript>
           </div>
-          <p className="text-small text-ink-muted">
-            {priced.zone
-              ? `Same-day delivery when you order by ${formatClockTime(priced.zone.cutoffTime)}, Jamaica time.`
-              : `We deliver to ${activeZones.map((z) => z.parish).join(' and ')} for now.`}
-          </p>
+          {areas.length === 0 && (
+            <p className="text-small text-ink-muted">
+              {priced.zone
+                ? `Same-day delivery when you order by ${formatClockTime(priced.zone.cutoffTime)}, Jamaica time.`
+                : `We deliver to ${activeZones.map((z) => z.parish).join(' and ')} for now.`}
+            </p>
+          )}
         </form>
+
+        {priced.zone && areas.length > 0 && (
+          // Keyed like the parish form, so the saved community shows after the action.
+          <form
+            key={`${priced.zone.id}-${priced.area?.id ?? 'none'}`}
+            action={chooseArea}
+            className="-mt-2 flex flex-col gap-1.5"
+          >
+            <label htmlFor="areaId" className="text-small font-semibold text-ink">
+              Community in {priced.zone.parish}
+            </label>
+            <div className="flex gap-2 [&>div]:flex-1">
+              <SubmitOnChangeSelect
+                id="areaId"
+                name="areaId"
+                defaultValue={priced.area?.id ?? ''}
+                aria-describedby="areaHelp"
+                className="flex-1"
+              >
+                <option value="" disabled>
+                  Choose a community
+                </option>
+                {areas.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.name}, {formatUsd(areaFeeCents(a.feeJmd, rate))}
+                  </option>
+                ))}
+              </SubmitOnChangeSelect>
+              <noscript>
+                <Button type="submit" variant="secondary">
+                  Set
+                </Button>
+              </noscript>
+            </div>
+            <p id="areaHelp" className="text-small text-ink-muted">
+              {priced.area
+                ? `Same-day delivery when you order by ${formatClockTime(priced.zone.cutoffTime)}, Jamaica time.`
+                : 'The delivery fee depends on how far the community is from our driver.'}{' '}
+              {whatsapp && (
+                <>
+                  Not on the list?{' '}
+                  <a
+                    href={`https://wa.me/${whatsapp}`}
+                    className="font-semibold text-crimson underline-offset-2 hover:underline"
+                  >
+                    Ask us on WhatsApp
+                  </a>
+                  .
+                </>
+              )}
+            </p>
+          </form>
+        )}
 
         <PromoForm priced={priced} />
 
@@ -359,7 +429,9 @@ function Totals({ priced, rate }: { priced: PricedBasket; rate: number }) {
         <dt>Delivery</dt>
         <dd className="tabular-nums">
           {priced.deliveryCents === null ? (
-            <span className="text-ink-muted">Choose a parish</span>
+            <span className="text-ink-muted">
+              {priced.needsArea ? 'Choose a community' : 'Choose a parish'}
+            </span>
           ) : (
             formatUsd(priced.deliveryCents)
           )}
@@ -381,6 +453,7 @@ function Totals({ priced, rate }: { priced: PricedBasket; rate: number }) {
 function checkoutBlocker(priced: PricedBasket): string | null {
   if (priced.hasUnavailable) return 'Remove unavailable items first'
   if (!priced.zone) return 'Choose a parish first'
+  if (priced.needsArea) return 'Choose a community first'
   if (priced.shortOfMinimumCents > 0) return `Add ${formatUsd(priced.shortOfMinimumCents)} more`
   return null
 }

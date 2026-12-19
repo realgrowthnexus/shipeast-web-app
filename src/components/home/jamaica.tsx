@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { Parallax } from '@/components/motion/parallax'
 import { Reveal } from '@/components/motion/reveal'
 import { StockPhoto } from '@/components/site/stock-photo'
-import { formatClockTime, formatUsd } from '@/lib/format'
+import { formatClockTime, formatUsd, formatFee } from '@/lib/format'
 import { SPEED_LABEL } from '@/lib/home'
 import type { DeliveryZone } from '@/lib/types'
 
@@ -36,7 +36,7 @@ export function HomeJamaica({ zones, parishList }: { zones: DeliveryZone[]; pari
                   <div className="flex items-baseline justify-between gap-3">
                     <dt className="text-ink-muted">Delivery fee</dt>
                     <dd className="text-body font-semibold text-crimson tabular-nums">
-                      {formatUsd(z.feeCents)}
+                      {formatFee(z)}
                     </dd>
                   </div>
                   <div className="flex items-baseline justify-between gap-3">

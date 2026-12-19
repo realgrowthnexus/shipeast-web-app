@@ -1,5 +1,5 @@
 import { formatUsd } from '@/lib/format'
-import type { Basket, DeliveryZone, Product, PromoCode } from '@/lib/types'
+import type { Basket, DeliveryArea, DeliveryZone, Product, PromoCode } from '@/lib/types'
 import type { BasketLine, BasketState } from './state'
 
 export interface PricedLine extends BasketLine {
@@ -26,7 +26,11 @@ export interface PricedBasket {
   promo: PromoResult
   discountCents: number
   zone: DeliveryZone | null
-  /** Null until a parish is chosen. */
+  /** The chosen community, when the parish is charged per community. */
+  area: DeliveryArea | null
+  /** True when the parish is charged per community and none is chosen yet. */
+  needsArea: boolean
+  /** Null until a parish (and, where needed, a community) is chosen. */
   deliveryCents: number | null
   totalCents: number
   /** How much more the sender must add to reach the parish minimum; 0 when met. */
@@ -40,7 +44,19 @@ export interface Catalogue {
   baskets: Basket[]
   zones: DeliveryZone[]
   promos: PromoCode[]
+  /** Turns community fees, set in J$, into US dollars. */
+  jmdPerUsd: number
 }
+
+/**
+ * A community's J$ fee in US cents at today's rate. The checkout database function works it
+ * out the same way, so the two always agree.
+ */
+export function areaFeeCents(feeJmd: number, jmdPerUsd: number): number {
+  return Math.round((feeJmd * 100) / jmdPerUsd)
+}
+
+export const activeAreas = (zone: DeliveryZone) => zone.areas.filter((a) => a.active)
 
 function priceLine(line: BasketLine, catalogue: Catalogue): PricedLine | null {
   if (line.kind === 'product') {
@@ -121,7 +137,11 @@ export function priceBasket(
   const promo = checkPromo(state.promoCode, subtotalCents, catalogue.promos, now)
   const discountCents = promo.status === 'applied' ? promo.discountCents : 0
   const zone = catalogue.zones.find((z) => z.id === state.zoneId && z.active) ?? null
-  const deliveryCents = zone && lines.length ? zone.feeCents : null
+  const areas = zone ? activeAreas(zone) : []
+  const area = areas.find((a) => a.id === state.areaId) ?? null
+  const needsArea = areas.length > 0 && !area
+  const feeCents = area ? areaFeeCents(area.feeJmd, catalogue.jmdPerUsd) : zone?.feeCents
+  const deliveryCents = zone && !needsArea && lines.length ? (feeCents ?? null) : null
   const shortOfMinimumCents = zone ? Math.max(0, zone.minOrderCents - subtotalCents) : 0
   const hasUnavailable = lines.some((l) => !l.available)
 
@@ -132,10 +152,17 @@ export function priceBasket(
     promo,
     discountCents,
     zone,
+    area,
+    needsArea,
     deliveryCents,
     totalCents: subtotalCents - discountCents + (deliveryCents ?? 0),
     shortOfMinimumCents,
     hasUnavailable,
-    canCheckout: subtotalCents > 0 && zone !== null && shortOfMinimumCents === 0 && !hasUnavailable,
+    canCheckout:
+      subtotalCents > 0 &&
+      zone !== null &&
+      !needsArea &&
+      shortOfMinimumCents === 0 &&
+      !hasUnavailable,
   }
 }
