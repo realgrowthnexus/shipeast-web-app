@@ -1,6 +1,7 @@
 import {
   Camera,
   Check,
+  ChevronDown,
   Clock3,
   DoorOpen,
   Landmark,
@@ -19,8 +20,9 @@ import { CtaBand } from '@/components/site/cta-band'
 import { PhotoFeature } from '@/components/site/photo-feature'
 import { Section, SectionHeader } from '@/components/site/section'
 import { Alert } from '@/components/ui/alert'
-import { getFaqs, getZones } from '@/lib/data/site'
-import { formatClockTime, formatUsd } from '@/lib/format'
+import { activeAreas, areaFeeCents } from '@/lib/basket/pricing'
+import { getFaqs, getSettings, getZones } from '@/lib/data/site'
+import { formatClockTime, formatUsd, formatFee } from '@/lib/format'
 import type { DeliveryZone } from '@/lib/types'
 import { JamaicaFlag } from '@/components/site/jamaica'
 
@@ -71,7 +73,7 @@ function joinParishes(names: string[]) {
 }
 
 export default async function DeliveryPage() {
-  const [zones, faqs] = await Promise.all([getZones(), getFaqs()])
+  const [zones, faqs, settings] = await Promise.all([getZones(), getFaqs(), getSettings()])
   const active = zones.filter((z) => z.active)
   const soon = zones.filter((z) => !z.active)
   const deliveryFaqs = faqs.filter((f) => f.group === 'Delivery')
@@ -148,7 +150,12 @@ export default async function DeliveryPage() {
                   </span>
                 </div>
                 <p className="mt-8 text-small text-ink-muted">Delivery fee</p>
-                <p className="text-h2 text-ink tabular-nums">{formatUsd(z.feeCents)}</p>
+                <p className="text-h2 text-ink tabular-nums">{formatFee(z)}</p>
+                {activeAreas(z).length > 0 && (
+                  <p className="mt-1 text-small text-ink-muted">
+                    Depends on the community. You choose it in your basket.
+                  </p>
+                )}
                 <dl className="mt-8 grid grid-cols-2 gap-4 border-t border-line pt-6">
                   <div>
                     <dt className="text-small text-ink-muted">{speedRule[z.speed]}</dt>
@@ -163,6 +170,34 @@ export default async function DeliveryPage() {
                     </dd>
                   </div>
                 </dl>
+                {activeAreas(z).length > 0 && (
+                  <details className="group mt-6 border-t border-line pt-4">
+                    <summary className="flex min-h-control cursor-pointer items-center justify-between gap-3 text-small font-semibold text-crimson">
+                      Fees for all {activeAreas(z).length} communities in {z.parish}
+                      <ChevronDown
+                        className="size-icon transition-transform group-open:rotate-180 motion-reduce:transition-none"
+                        aria-hidden
+                      />
+                    </summary>
+                    <ul className="mt-2 grid gap-x-6 sm:grid-cols-2">
+                      {activeAreas(z).map((a) => (
+                        <li
+                          key={a.id}
+                          className="flex justify-between gap-3 border-b border-line py-2 text-small"
+                        >
+                          <span className="text-ink">{a.name}</span>
+                          <span className="font-semibold text-ink tabular-nums">
+                            {formatUsd(areaFeeCents(a.feeJmd, settings.jmdPerUsd))}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="mt-3 text-small text-ink-muted">
+                      Not on the list? Message us before you order and we’ll tell you if we can
+                      reach it.
+                    </p>
+                  </details>
+                )}
               </StaggerItem>
             ))}
           </Stagger>

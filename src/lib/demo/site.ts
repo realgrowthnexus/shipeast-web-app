@@ -3,7 +3,7 @@ import type { DeliveryZone, Faq, SiteSettings } from '@/lib/types'
 /**
  * Settings, zones and FAQs. The exchange rate (J$160), the 3:00 PM cut-off and the bank details
  * come from Derion's answers of December 8, 2026. Parish fees in US dollars are still
- * placeholders: his St. Thomas rates are per community, in J$ (see `stThomasRates`).
+ * placeholders, except St. Thomas, which is charged per community in J$ (see `stThomasRates`).
  */
 
 export const settings: SiteSettings = {
@@ -56,16 +56,78 @@ const parishes: [
   ['Portland', false, 1500, 'scheduled'],
 ]
 
-export const zones: DeliveryZone[] = parishes.map(([parish, active, feeCents, speed], i) => ({
-  id: `zone-${i + 1}`,
-  parish,
-  active,
-  feeCents,
-  speed,
-  cutoffTime: '15:00',
-  minOrderCents: 2500,
-  sort: i + 1,
-}))
+/**
+ * Derion's St. Thomas delivery rates (email "st thomas delivery rate", December 8, 2026). His
+ * sheet prices each community from two bases, Morant Bay and Yallahs. A community on both
+ * lists takes the lower fee, since the driver goes from the nearer base. "Yallahs Area" and
+ * "Yallahs/Albion" are one place here; Port Morant was listed at J$2,500 and J$2,000.
+ * Migration 0017 loads the same list.
+ */
+export const stThomasRates: [community: string, feeJmd: number][] = [
+  ['Airy Castle', 2500],
+  ['Bath', 3000],
+  ['Botany Bay', 1500],
+  ['Easington', 1500],
+  ['Eight Mile', 2300],
+  ['Fourteen Mile', 1200],
+  ['Friendship Pen', 2000],
+  ['Golden Grove', 2500],
+  ['Grants Pen', 1000],
+  ['Heartease', 1100],
+  ['Leith Hall', 2000],
+  ['Louden Hill', 1100],
+  ['Lyssons', 1200],
+  ['Morant', 1000],
+  ['Morant Bay', 1000],
+  ['Nine Mile', 2000],
+  ['Norris', 1200],
+  ['Pamphret', 1200],
+  ['Port Morant', 2000],
+  ['Prospect', 1800],
+  ['Retreat', 1500],
+  ['Roselle', 1500],
+  ['Seaforth', 2000],
+  ['Seven Mile', 2300],
+  ['Soho', 2000],
+  ['Somerset', 3000],
+  ['Spring Garden', 2000],
+  ['Style Hut', 2500],
+  ['Sunning Hill', 2500],
+  ['Ten Mile', 1800],
+  ['Twelve Mile', 1500],
+  ['Wheelerfield', 3000],
+  ['White Hall', 2500],
+  ['White Horses', 1000],
+  ['Woodburn', 1500],
+  ['Yallahs and Albion', 1000],
+  ['Yallahs Scheme', 1000],
+  ['York', 1500],
+]
+
+export const zones: DeliveryZone[] = parishes.map(([parish, active, feeCents, speed], i) => {
+  const id = `zone-${i + 1}`
+  return {
+    id,
+    parish,
+    active,
+    feeCents,
+    speed,
+    cutoffTime: '15:00',
+    minOrderCents: 2500,
+    sort: i + 1,
+    areas:
+      parish === 'St. Thomas'
+        ? stThomasRates.map(([name, feeJmd], j) => ({
+            id: `area-${j + 1}`,
+            zoneId: id,
+            name,
+            feeJmd,
+            active: true,
+            sort: j + 1,
+          }))
+        : [],
+  }
+})
 
 export const faqs: Faq[] = [
   {

@@ -4,7 +4,7 @@ import { overlayLink } from '@/components/site/links'
 import { CutoffNote } from '@/components/site/cutoff-note'
 import { StockPhoto } from '@/components/site/stock-photo'
 import { cn } from '@/lib/cn'
-import { formatClockTime, formatUsd } from '@/lib/format'
+import { formatClockTime, formatUsd, formatFee } from '@/lib/format'
 import { SPEED_LABEL } from '@/lib/home'
 import type { DeliveryZone } from '@/lib/types'
 
@@ -78,7 +78,7 @@ export function HomeCoverage({
                   </h3>
                   <dl className="mt-3">
                     {[
-                      ['Delivery fee', formatUsd(z.feeCents)],
+                      ['Delivery fee', formatFee(z)],
                       ['Same-day cut-off', `${formatClockTime(z.cutoffTime)} Jamaica time`],
                       ['Minimum order', formatUsd(z.minOrderCents)],
                     ].map(([term, value]) => (

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import * as demo from '@/lib/demo'
-import { checkPromo, priceBasket, type Catalogue } from './pricing'
+import { areaFeeCents, checkPromo, priceBasket, type Catalogue } from './pricing'
 import {
   addLine,
   countItems,
@@ -19,10 +19,15 @@ const catalogue: Catalogue = {
   baskets: demo.baskets,
   zones: demo.zones,
   promos: demo.promos,
+  jmdPerUsd: 160,
 }
 const rice = demo.products.find((p) => p.slug === 'long-grain-rice-10lb')!
 const coffee = demo.products.find((p) => p.slug === 'ground-coffee-24oz')!
+// Kingston has one flat fee; St. Thomas is charged by community.
+const kingston = demo.zones.find((z) => z.parish === 'Kingston')!
 const stThomas = demo.zones.find((z) => z.parish === 'St. Thomas')!
+const bath = stThomas.areas.find((a) => a.name === 'Bath')!
+const morantBay = stThomas.areas.find((a) => a.name === 'Morant Bay')!
 const portland = demo.zones.find((z) => z.parish === 'Portland')!
 const now = new Date('2026-10-25T15:00:00Z')
 
@@ -66,7 +71,7 @@ describe('basket cookie', () => {
   const secret = 'x'.repeat(32)
 
   it('round-trips', () => {
-    const s = withRice(2, { zoneId: stThomas.id, promoCode: 'FAMILY10' })
+    const s = withRice(2, { zoneId: kingston.id, promoCode: 'FAMILY10' })
     expect(decodeBasket(encodeBasket(s, secret), secret)).toEqual(s)
   })
 
@@ -82,11 +87,42 @@ describe('basket cookie', () => {
 
 describe('pricing', () => {
   it('adds goods and the parish delivery fee', () => {
-    const p = priceBasket(withRice(2, { zoneId: stThomas.id }), catalogue, now)
+    const p = priceBasket(withRice(2, { zoneId: kingston.id }), catalogue, now)
     expect(p.subtotalCents).toBe(rice.priceCents * 2)
-    expect(p.deliveryCents).toBe(stThomas.feeCents)
-    expect(p.totalCents).toBe(rice.priceCents * 2 + stThomas.feeCents)
+    expect(p.deliveryCents).toBe(kingston.feeCents)
+    expect(p.totalCents).toBe(rice.priceCents * 2 + kingston.feeCents)
     expect(p.canCheckout).toBe(true)
+  })
+
+  it('charges a St. Thomas community its own fee, converted from J$', () => {
+    const none = priceBasket(withRice(4, { zoneId: stThomas.id }), catalogue, now)
+    expect(none.needsArea).toBe(true)
+    expect(none.deliveryCents).toBeNull()
+    expect(none.canCheckout).toBe(false)
+
+    const near = priceBasket(
+      withRice(4, { zoneId: stThomas.id, areaId: morantBay.id }),
+      catalogue,
+      now,
+    )
+    expect(near.area?.name).toBe('Morant Bay')
+    expect(near.deliveryCents).toBe(625) // J$1,000 at J$160
+    expect(near.canCheckout).toBe(true)
+
+    const far = priceBasket(withRice(4, { zoneId: stThomas.id, areaId: bath.id }), catalogue, now)
+    expect(far.deliveryCents).toBe(1875) // J$3,000
+    expect(far.totalCents).toBe(far.subtotalCents + 1875)
+  })
+
+  it('ignores a community from another parish', () => {
+    const p = priceBasket(withRice(4, { zoneId: kingston.id, areaId: bath.id }), catalogue, now)
+    expect(p.area).toBeNull()
+    expect(p.deliveryCents).toBe(kingston.feeCents)
+  })
+
+  it('rounds community fees to the cent', () => {
+    expect(areaFeeCents(1100, 157)).toBe(701)
+    expect(areaFeeCents(2300, 160)).toBe(1438)
   })
 
   it('needs an active parish before checkout', () => {
@@ -97,14 +133,14 @@ describe('pricing', () => {
   })
 
   it('reports how far below the parish minimum the basket is', () => {
-    const p = priceBasket(withRice(1, { zoneId: stThomas.id }), catalogue, now)
-    expect(p.shortOfMinimumCents).toBe(stThomas.minOrderCents - rice.priceCents)
+    const p = priceBasket(withRice(1, { zoneId: kingston.id }), catalogue, now)
+    expect(p.shortOfMinimumCents).toBe(kingston.minOrderCents - rice.priceCents)
     expect(p.canCheckout).toBe(false)
   })
 
   it('does not charge out-of-stock items and blocks checkout until removed', () => {
     const s: BasketState = {
-      ...withRice(2, { zoneId: stThomas.id }),
+      ...withRice(2, { zoneId: kingston.id }),
       lines: [...withRice(2).lines, { kind: 'product', id: coffee.id, quantity: 1 }],
     }
     const p = priceBasket(s, catalogue, now)
@@ -130,12 +166,12 @@ describe('pricing', () => {
 
   it('takes promo discounts off the goods only', () => {
     const p = priceBasket(
-      withRice(4, { zoneId: stThomas.id, promoCode: 'family10' }),
+      withRice(4, { zoneId: kingston.id, promoCode: 'family10' }),
       catalogue,
       now,
     )
     expect(p.discountCents).toBe(Math.round(rice.priceCents * 4 * 0.1))
-    expect(p.totalCents).toBe(p.subtotalCents - p.discountCents + stThomas.feeCents)
+    expect(p.totalCents).toBe(p.subtotalCents - p.discountCents + kingston.feeCents)
   })
 })
 

@@ -93,8 +93,11 @@ Applied in the December 18 update (migration `0015`, demo settings, About and de
 Received, not built yet:
 
 - **St. Thomas delivery rates per community** (email "st thomas delivery rate", same day):
-  J$1,000 to J$3,000 from two bases, Morant Bay (27 communities) and Yallahs (18). Checkout
-  needs a community picker to charge them; Kingston rates are still to come.
+  J$1,000 to J$3,000 from two bases, Morant Bay (27 communities) and Yallahs (18). **Built
+  December 19:** 38 communities once merged (a community on both lists takes the lower fee;
+  "Yallahs Area" and "Yallahs/Albion" are one; Port Morant was listed at J$2,500 and J$2,000,
+  so J$2,000). To confirm with him: the lower-fee rule and Port Morant. Kingston rates are
+  still to come; Kingston keeps its flat fee until then.
 - Products: an Excel sheet with the rest (about 90 in all) and basket contents are to follow.
 - Policy and terms text for the website: to follow.
 

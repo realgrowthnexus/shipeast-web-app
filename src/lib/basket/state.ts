@@ -20,10 +20,12 @@ export interface BasketLine {
 export interface BasketState {
   lines: BasketLine[]
   zoneId: string | null
+  /** The community inside the parish, for parishes charged per community. */
+  areaId: string | null
   promoCode: string | null
 }
 
-export const emptyBasket: BasketState = { lines: [], zoneId: null, promoCode: null }
+export const emptyBasket: BasketState = { lines: [], zoneId: null, areaId: null, promoCode: null }
 
 const lineSchema = z.object({
   kind: z.enum(['product', 'basket']),
@@ -34,6 +36,8 @@ const lineSchema = z.object({
 export const basketSchema = z.object({
   lines: z.array(lineSchema).max(MAX_LINES),
   zoneId: z.string().max(64).nullable(),
+  // Cookies written before communities existed have no areaId.
+  areaId: z.string().max(64).nullable().default(null),
   promoCode: z.string().max(32).nullable(),
 })
 

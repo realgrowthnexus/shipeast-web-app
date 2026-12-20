@@ -240,6 +240,13 @@ validation, rate, zones, sign out). Also fixed: department, policy and basket pa
 after a cache refresh (no Suspense boundary); each now has a `loading.tsx`. The Supabase
 project had been paused; it was restored and the migrations applied (`docs/SQL-RUNBOOK.md`).
 
+**December 19: delivery fee by community.** Derion's St. Thomas rate sheet is live in the
+code: the sender picks the parish, then the community, in the basket; the fee is the
+community's J$ fee at today's rate (`areaFeeCents`), and `create_order` (migration 0017)
+charges the same. Every page that quotes a fee shows the St. Thomas range; `/delivery` lists
+all 38. Derion edits names, fees and on/off in `/admin/zones`. Run 0017 only after the code
+is deployed. Derion's update PDF (done, next, needed from him) went to the owner.
+
 **Done before this** (details in `docs/HANDOFF.md` and `docs/DESIGN-DECISIONS.md`): design
 system (#20), brain and skills (#21, #22), earlier home, header and footer (#23), `/shop`,
 `/baskets`, `/how-it-works`, `/about` (#24), light header, heroes and the shop listing

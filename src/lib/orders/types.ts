@@ -43,6 +43,7 @@ export interface SenderOrder {
 export type PlaceOrderError =
   | 'EMPTY'
   | 'ZONE_CLOSED'
+  | 'AREA_CLOSED'
   | 'DATE_PASSED'
   | 'ITEM_UNAVAILABLE'
   | 'BELOW_MINIMUM'
@@ -56,6 +57,7 @@ export type PlaceOrderError =
 export const PLACE_ORDER_ERRORS: Record<PlaceOrderError, string> = {
   EMPTY: 'Your basket is empty.',
   ZONE_CLOSED: 'We aren’t delivering to that parish right now.',
+  AREA_CLOSED: 'We aren’t delivering to that community right now. Choose another in your basket.',
   DATE_PASSED: 'That delivery day has passed. Choose another day.',
   ITEM_UNAVAILABLE: 'Something in your basket just sold out. Check your basket and try again.',
   BELOW_MINIMUM: 'Your basket is below the minimum order for that parish.',
