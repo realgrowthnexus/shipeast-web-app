@@ -85,11 +85,13 @@ describe('shopQueryString', () => {
 
 describe('applyShopQuery', () => {
   it('finds within the scope by every word', () => {
-    const milk = applyShopQuery(demo.products, q({ q: 'milk' }), allCtx).items.map((p) => p.name)
+    // PriceSmart's demo shelf: Gibbo's has a "Plant-based milk" aisle that matches every word.
+    const ps = demo.products.filter((p) => p.store === 'pricesmart')
+    const milk = applyShopQuery(ps, q({ q: 'milk' }), allCtx).items.map((p) => p.name)
     expect(milk).toContain('Evaporated Milk')
     expect(milk.every((name) => /milk/i.test(name))).toBe(true)
     // "grains" is only in the aisle name, Rice & grains
-    const rice = applyShopQuery(demo.products, q({ q: 'rice grains', page: 9 }), allCtx).items
+    const rice = applyShopQuery(ps, q({ q: 'rice grains', page: 9 }), allCtx).items
     expect(rice.map((p) => p.name)).toContain('Long Grain Rice')
     // Every hit is in that aisle: both words are in its name
     expect(rice.every((p) => p.aisleId === 'ais-rice-and-grains')).toBe(true)

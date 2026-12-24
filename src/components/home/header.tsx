@@ -6,7 +6,7 @@ import { CategoryIcon } from '@/components/site/category-icon'
 import { HeaderShell } from '@/components/site/header-shell'
 import { JamaicaFlag } from '@/components/site/jamaica'
 import { MobileMenu, MobileMenuTrigger } from '@/components/site/mobile-menu'
-import { getCategories, getSettings } from '@/lib/data/site'
+import { getSettings, getStoreLinks } from '@/lib/data/site'
 import { formatClockTime, formatJamaicanPhone } from '@/lib/format'
 import { AisleLink } from './aisle-link'
 import { TickerToggle } from './ticker-toggle'
@@ -73,7 +73,7 @@ export async function HomeHeader({
   /** Earliest same-day cut-off, `HH:MM` Jamaica time, or null with no active zones. */
   cutoff: string | null
 }) {
-  const [categories, settings] = await Promise.all([getCategories(), getSettings()])
+  const [categories, settings] = await Promise.all([getStoreLinks(), getSettings()])
   const departments = categories.map((c) => ({
     href: `/shop/${c.slug}`,
     label: c.name,
@@ -82,9 +82,7 @@ export async function HomeHeader({
   }))
   const news = [
     parishList ? `Delivering to ${parishList}` : 'Delivering in Jamaica',
-    ...(cutoff
-      ? [`Order by ${formatClockTime(cutoff)} Jamaica time for same-day delivery`]
-      : []),
+    ...(cutoff ? [`Order by ${formatClockTime(cutoff)} Jamaica time for same-day delivery`] : []),
     'Bought in Jamaica. Nothing is shipped',
     'A photo of the till receipt and a photo at the door',
     'Pay in US dollars',

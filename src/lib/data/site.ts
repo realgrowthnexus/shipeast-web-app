@@ -1,6 +1,7 @@
 import 'server-only'
 import { activeAreas, areaFeeCents } from '@/lib/basket/pricing'
-import type { Basket, DeliveryZone, Faq, Product, SiteSettings } from '@/lib/types'
+import { STORE_ORDER, STORES } from '@/lib/stores'
+import type { Basket, Category, DeliveryZone, Faq, Product, SiteSettings } from '@/lib/types'
 import { loadCatalogue, loadFaqs, loadSettings, loadZones } from './source'
 
 /** Read-only data for the public site. Loading and caching live in `./source`. */
@@ -37,6 +38,29 @@ export async function getCategories() {
       ...c,
       count: products.filter((p) => p.categoryId === c.id && p.status !== 'hidden').length,
     }))
+}
+
+/**
+ * The two stores as department-like links (`/shop/pricesmart`, `/shop/gibbo`), with their item
+ * counts, for menus and pages that list where to shop.
+ */
+export async function getStoreLinks(): Promise<(Category & { count: number })[]> {
+  const { products } = await loadCatalogue()
+  return STORE_ORDER.map((store, i) => ({
+    id: `store-${store}`,
+    slug: store,
+    name: STORES[store].name,
+    description: STORES[store].description,
+    sort: i,
+    store,
+    count: products.filter((p) => p.store === store && p.status !== 'hidden').length,
+  }))
+}
+
+/** Where to shop, for menus: the two stores, then PriceSmart's departments. */
+export async function getShopLinks(): Promise<(Category & { count: number })[]> {
+  const [stores, categories] = await Promise.all([getStoreLinks(), getCategories()])
+  return [...stores, ...categories.filter((c) => c.store === 'pricesmart')]
 }
 
 export interface BasketSummary {

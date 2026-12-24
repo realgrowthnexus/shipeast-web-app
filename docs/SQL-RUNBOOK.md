@@ -34,6 +34,7 @@ for "Success" before moving to the next file.
 | 15  | `supabase/migrations/0015_client_answers_and_products.sql` | Derion's 58 products, J$160 rate, 3:00 PM cut-off, bank details                     |
 | 16  | `supabase/migrations/0016_admin_prices.sql`                | J$ price on each product and the markup setting, for the admin panel                |
 | 17  | `supabase/migrations/0017_delivery_areas.sql`              | St. Thomas delivery fee by community (Derion's 38 communities); checkout charges it |
+| 18  | `supabase/migrations/0018_stores.sql`                      | Two stores (PriceSmart, Gibbo Trading), the catalogue import and one-step repricing |
 
 ## Applied to the live database
 
@@ -47,6 +48,29 @@ after PR #41 went live: the live shop has 80 products, all priced in J$.
 **0017 must run after its code is live** (the community picker in the basket). It makes
 checkout require a community in St. Thomas, so on the older code St. Thomas orders would be
 refused.
+
+**0018: two stores, and Gibbo Trading's catalogue.** Run it only after its code is live (the
+shop reads more than 1,000 products page by page from that version on). Then:
+
+1. Load the catalogue (5,586 products, 16 departments). The database fetches the file that
+   `scripts/gibbo-catalogue.mjs` built:
+
+   ```sql
+   create extension if not exists http with schema extensions;
+   select public.import_store_catalogue(
+     (extensions.http_get('https://raw.githubusercontent.com/realgrowthnexus/shipeast-web-app/main/public/catalogue/gibbo.json')).content::jsonb
+   );
+   ```
+
+2. Copy the photos. Gibbo's server refuses its photos when another site shows them, so each
+   one is copied into the `products` bucket by the `copy-store-photos` Edge Function
+   (`supabase/functions/`). Deploy it with JWT checks off and an `IMPORT_TOKEN` secret, then
+   call it (with header `x-import-token`) until it answers `"left": 0`. Until a photo is copied,
+   its card shows the department mark. Delete the function and the secret afterwards.
+
+To refresh prices and stock later, run `node scripts/gibbo-catalogue.mjs`, commit the file, and
+run step 1 again (then step 2 for any new photos). A refresh never unhides a product the team
+hid.
 
 ## Admin accounts
 

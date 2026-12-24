@@ -26,13 +26,18 @@ import { basketsWith, relatedProducts } from '@/lib/product-page'
 import { defaultQuery, shopHref } from '@/lib/shop-filters'
 import { site } from '@/lib/site'
 import { atLeastOne } from '@/lib/static-params'
+import { STORES, storePath } from '@/lib/stores'
 import type { Product } from '@/lib/types'
 import { unitPriceLabel } from '@/lib/unit-price'
 
+/**
+ * PriceSmart's products are built ahead; Gibbo Trading's 5,000+ render on first visit and are
+ * cached then, so a build stays quick.
+ */
 export async function generateStaticParams() {
   return atLeastOne(
     'slug',
-    (await getProducts()).map((p) => p.slug),
+    (await getProducts()).filter((p) => p.store === 'pricesmart').map((p) => p.slug),
   )
 }
 
@@ -137,6 +142,7 @@ export default async function ProductPage({ params }: PageProps<'/product/[slug]
                   <Breadcrumb
                     items={[
                       { href: '/shop', label: 'Shop' },
+                      { href: storePath(product.store), label: STORES[product.store].name },
                       ...(category ? [{ href: departmentHref, label: category.name }] : []),
                       ...(aisleLink ? [{ href: aisleLink.href, label: aisleLink.name }] : []),
                       { label: product.name },

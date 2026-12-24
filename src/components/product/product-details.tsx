@@ -1,3 +1,4 @@
+import { STORES } from '@/lib/stores'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { formatDate } from '@/lib/format'
@@ -17,6 +18,7 @@ export function ProductDetails({
   unitPrice: string | null
 }) {
   const rows: { label: string; value: ReactNode }[] = [
+    { label: 'Bought at', value: STORES[product.store].place },
     ...(product.size ? [{ label: 'Size', value: product.size }] : []),
     ...(aisle
       ? [

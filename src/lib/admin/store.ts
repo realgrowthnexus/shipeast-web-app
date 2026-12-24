@@ -27,28 +27,35 @@ export async function listAdminProducts(): Promise<AdminProduct[]> {
       .map((p) => ({ ...p, categoryName: names.get(p.categoryId) ?? '' }))
       .sort((a, b) => a.name.localeCompare(b.name))
   }
-  const { data, error } = await supabaseAdmin()
-    .from('products')
-    .select(
-      'id, slug, name, size, description, category_id, price_cents, price_jmd, status, image_path, price_checked_at, featured, aisle_id, categories(name)',
-    )
-    .order('name')
-  if (error) throw new Error(`Products could not be loaded: ${error.message}`)
-  return (data ?? []).map((p) => ({
-    id: p.id,
-    slug: p.slug,
-    name: p.name,
-    size: p.size,
-    description: p.description,
-    categoryId: p.category_id,
-    categoryName: (p.categories as unknown as { name: string } | null)?.name ?? '',
-    priceCents: p.price_cents,
-    priceJmd: p.price_jmd,
-    status: p.status,
-    imagePath: p.image_path,
-    priceCheckedAt: p.price_checked_at,
-    featured: p.featured,
-    aisleId: p.aisle_id,
+  // Supabase returns at most 1,000 rows a request; the shop has 5,000+ products.
+  const data: Record<string, unknown>[] = []
+  for (let from = 0; ; from += 1000) {
+    const { data: batch, error } = await supabaseAdmin()
+      .from('products')
+      .select('*, categories(name)')
+      .order('name')
+      .order('id')
+      .range(from, from + 999)
+    if (error) throw new Error(`Products could not be loaded: ${error.message}`)
+    data.push(...(batch ?? []))
+    if ((batch ?? []).length < 1000) break
+  }
+  return data.map((p) => ({
+    id: p.id as string,
+    slug: p.slug as string,
+    name: p.name as string,
+    size: p.size as string,
+    description: p.description as string,
+    categoryId: p.category_id as string,
+    categoryName: (p.categories as { name: string } | null)?.name ?? '',
+    priceCents: p.price_cents as number,
+    priceJmd: (p.price_jmd as number | null) ?? null,
+    status: p.status as Product['status'],
+    imagePath: (p.image_path as string | null) ?? null,
+    priceCheckedAt: p.price_checked_at as string,
+    featured: p.featured as boolean,
+    aisleId: (p.aisle_id as string | null) ?? null,
+    store: (p.store as Product['store'] | undefined) ?? 'pricesmart',
   }))
 }
 
@@ -108,6 +115,14 @@ export async function savePricing(rules: PricingRules, reprice: boolean): Promis
   ])
   if (error) throw new Error(`Saving the rate failed: ${error.message}`)
   if (!reprice) return 0
+
+  // One statement in the database (0018); before 0018 runs, a request per product.
+  const rpc = await db.rpc('reprice_products', {
+    jmd_per_usd: rules.jmdPerUsd,
+    markup_percent: rules.markupPercent,
+  })
+  if (!rpc.error) return Number(rpc.data) || 0
+  if (rpc.error.code !== 'PGRST202') throw new Error(`Repricing failed: ${rpc.error.message}`)
 
   const { data, error: readError } = await db
     .from('products')

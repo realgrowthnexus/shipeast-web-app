@@ -209,7 +209,9 @@ function compare(sort: Sort) {
         : sort === 'price-desc'
           ? b.priceCents - a.priceCents
           : sort === 'popular'
-            ? Number(b.featured) - Number(a.featured)
+            ? // The team's picks, then items with a photo, so a long store aisle opens well.
+              Number(b.featured) - Number(a.featured) ||
+              Number(Boolean(b.imagePath)) - Number(Boolean(a.imagePath))
             : 0
     return out(a) - out(b) || bySort || a.name.localeCompare(b.name)
   }

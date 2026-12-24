@@ -5,6 +5,7 @@ import { requireAdmin } from '@/lib/admin/guard'
 import { daysSince, shelfJmd } from '@/lib/admin/pricing'
 import { listAdminProducts } from '@/lib/admin/store'
 import { loadSettings } from '@/lib/data/source'
+import { STORES } from '@/lib/stores'
 import { publicImageUrl } from '@/lib/supabase/admin'
 
 export const metadata: Metadata = { title: 'Prices and stock' }
@@ -17,6 +18,7 @@ export default async function AdminPrices() {
     name: p.name,
     size: p.size,
     department: p.categoryName,
+    store: STORES[p.store].name,
     image: publicImageUrl('products', p.imagePath),
     jmd: shelfJmd(p, settings.jmdPerUsd),
     usdCents: p.priceCents,
