@@ -18,7 +18,15 @@ import {
   shopQueryString,
   toFacetIndex,
 } from '@/lib/shop-filters'
-import { pickShortcutBasket, type Scope, scopePath, shortcutIndex } from '@/lib/shop-listing'
+import {
+  inScope,
+  pickShortcutBasket,
+  type Scope,
+  scopeName,
+  scopePath,
+  scopeStore,
+  shortcutIndex,
+} from '@/lib/shop-listing'
 import { formatJmd } from '@/lib/format'
 import { priceCheckLine, priceCheckRange } from '@/lib/shop-front'
 import { unitPriceLabel } from '@/lib/unit-price'
@@ -71,8 +79,8 @@ export async function ListingResults({
     ])
 
   const basePath = scopePath(scope)
-  const products =
-    scope.kind === 'all' ? all : all.filter((p) => p.categoryId === scope.category.id)
+  const products = all.filter((p) => inScope(scope, p))
+  const store = scopeStore(scope)
   const departments = Object.fromEntries(categories.map((c) => [c.id, c.name]))
   const ctx: ListingContext = {
     aisles: aisles.map(({ id, slug, name }) => ({ id, slug, name })),
@@ -108,7 +116,7 @@ export async function ListingResults({
       className={className}
     />
   )
-  const findLabel = `Find in ${scope.kind === 'all' ? 'the shop' : scope.category.name}`
+  const findLabel = `Find in ${scopeName(scope)}`
   const countText = (
     <p
       tabIndex={-1}
@@ -168,7 +176,9 @@ export async function ListingResults({
   const thin = scope.kind === 'department' && !filtered && result.total > 0 && result.total < 8
   const more = thin
     ? all
-        .filter((p) => p.categoryId !== scope.category.id && p.status === 'visible')
+        .filter(
+          (p) => p.categoryId !== scope.category.id && p.store === store && p.status === 'visible',
+        )
         .sort((a, b) => Number(b.featured) - Number(a.featured) || a.name.localeCompare(b.name))
         .slice(0, 6)
     : []
@@ -225,7 +235,7 @@ export async function ListingResults({
             tabIndex={-1}
             className="sr-only scroll-mt-[calc(var(--header-height)+4.5rem)] lg:scroll-mt-header"
           >
-            {scope.kind === 'all' ? 'All products' : `Products in ${scope.category.name}`}
+            {scope.kind === 'all' ? 'All products' : `Products in ${scopeName(scope)}`}
           </h2>
 
           <StickyToolbar className="sticky top-(--header-height) z-sticky bleed-gutter border-b border-line bg-surface py-2 transition-shadow duration-150 data-[stuck]:shadow-lift lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0 lg:py-0 lg:data-[stuck]:shadow-none">
@@ -275,10 +285,14 @@ export async function ListingResults({
           <ResultsRegion total={result.total} className="mt-4">
             {products.length === 0 ? (
               <EmptyDepartment
-                name={scope.kind === 'department' ? scope.category.name : 'the shop'}
+                name={scopeName(scope)}
                 request={request}
                 departments={categories
-                  .filter((c) => scope.kind === 'all' || c.id !== scope.category.id)
+                  .filter(
+                    (c) =>
+                      (!store || c.store === store) &&
+                      (scope.kind !== 'department' || c.id !== scope.category.id),
+                  )
                   .map((c) => ({ href: `/shop/${c.slug}`, name: c.name }))}
               />
             ) : result.total === 0 ? (

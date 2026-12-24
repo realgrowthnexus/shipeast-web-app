@@ -54,7 +54,22 @@ describe('tileLabel', () => {
   const rice = demo.products.find((p) => p.slug === 'long-grain-rice-10lb')!
   it('shows the aisle on a department page and the department on /shop', () => {
     expect(tileLabel(rice, dept('groceries'), names)).toBe('Rice & grains')
-    expect(tileLabel(rice, { kind: 'all' }, names)).toBe('Groceries')
+    // On /shop the store comes first, so the two stores never blur together.
+    expect(tileLabel(rice, { kind: 'all' }, names)).toBe('PriceSmart · Groceries')
+    expect(tileLabel(rice, { kind: 'store', store: 'pricesmart' }, names)).toBe('Groceries')
     expect(tileLabel({ ...rice, aisleId: null }, dept('groceries'), names)).toBeNull()
+  })
+})
+
+describe('store scope', () => {
+  it('limits a store page to its own products and names it', async () => {
+    const { inScope, scopeName, scopePath, scopeStore } = await import('./shop-listing')
+    const gibbo = { kind: 'store', store: 'gibbo' } as const
+    const mine = demo.products.filter((p) => inScope(gibbo, p))
+    expect(mine.length).toBeGreaterThan(5000)
+    expect(mine.every((p) => p.store === 'gibbo')).toBe(true)
+    expect(scopePath(gibbo)).toBe('/shop/gibbo')
+    expect(scopeName(gibbo)).toBe('Gibbo Trading')
+    expect(scopeStore({ kind: 'all' })).toBeNull()
   })
 })

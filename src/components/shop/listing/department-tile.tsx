@@ -1,4 +1,4 @@
-import { LayoutGrid } from 'lucide-react'
+import { LayoutGrid, type LucideIcon } from 'lucide-react'
 import Link from 'next/link'
 import { StockPhoto } from '@/components/site/stock-photo'
 import { cn } from '@/lib/cn'
@@ -16,6 +16,7 @@ export function DepartmentTile({
   current,
   slug,
   index,
+  icon: Icon = LayoutGrid,
 }: {
   href: string
   name: string
@@ -24,6 +25,8 @@ export function DepartmentTile({
   /** null for "All". */
   slug: string | null
   index: number
+  /** Shown when the department has no photo (stores, Gibbo's departments, "All"). */
+  icon?: LucideIcon
 }) {
   const look = slug ? departmentLooks[slug] : undefined
   const items = `${count} ${count === 1 ? 'item' : 'items'}`
@@ -65,7 +68,7 @@ export function DepartmentTile({
               current ? 'bg-surface-selected text-crimson' : 'bg-oxblood text-blush',
             )}
           >
-            <LayoutGrid className="size-icon-lg" aria-hidden />
+            <Icon className="size-icon-lg" aria-hidden />
           </span>
         )}
         <span className="min-w-0">

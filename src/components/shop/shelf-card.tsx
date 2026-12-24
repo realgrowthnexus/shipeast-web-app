@@ -4,6 +4,7 @@ import { hasProductPhoto, ProductImage } from '@/components/shop/product-image'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/cn'
 import { formatJmd, formatUsd, usdCentsToJmd } from '@/lib/format'
+import { STORES } from '@/lib/stores'
 import type { Product } from '@/lib/types'
 
 /**
@@ -25,8 +26,11 @@ export function ShelfCard({
   placeholder = 'label',
   className,
   style,
+  showStore = true,
 }: {
   product: Product
+  /** The store line above the name (where it is bought); off where one store is obvious. */
+  showStore?: boolean
   jmdPerUsd: number
   /** The basket control: the home's add button or the listing's stepper. */
   action: ReactNode
@@ -75,6 +79,12 @@ export function ShelfCard({
         {outOfStock && <Badge className="absolute top-2 left-2">Out of stock</Badge>}
       </div>
       <div className="mt-3 px-1 text-small">
+        {showStore && (
+          <p className="mb-0.5 truncate text-xs font-medium text-crimson">
+            <span className="sr-only">Bought at </span>
+            {STORES[product.store].name}
+          </p>
+        )}
         <h3 className="line-clamp-2 h-[2lh] leading-snug font-semibold text-ink">
           <Link
             href={`/product/${product.slug}`}
@@ -83,7 +93,7 @@ export function ShelfCard({
             {product.name}
           </Link>
         </h3>
-        <p className="mt-0.5 truncate text-xs text-ink-muted">{product.size}</p>
+        <p className="mt-0.5 truncate text-xs text-ink-muted">{product.size || '\u00a0'}</p>
         <p className="mt-2 text-price font-semibold text-ink tabular-nums">
           {formatUsd(product.priceCents)}
         </p>

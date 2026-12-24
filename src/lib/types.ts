@@ -32,12 +32,17 @@ export type OrderStatus =
 
 export type Role = 'customer' | 'driver' | 'staff' | 'admin'
 
+/** Where ShipEast buys a product (Derion, December 2026). */
+export type Store = 'pricesmart' | 'gibbo'
+
 export interface Category {
   id: string
   slug: string
   name: string
   description: string
   sort: number
+  /** The store this department's products are bought at. */
+  store: Store
 }
 
 /** A sub-group inside one department (the shop's aisle filter). */
@@ -66,6 +71,8 @@ export interface Product {
   featured: boolean
   /** Aisle inside the product's department; null until one is assigned. */
   aisleId: string | null
+  /** The store our shopper buys it at (always the department's store). */
+  store: Store
 }
 
 export interface BasketItem {

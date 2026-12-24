@@ -18,7 +18,14 @@ describe('demo data', () => {
   it('keeps aisle slugs unique per department', () => {
     const keys = aisles.map((a) => `${a.categoryId}/${a.slug}`)
     expect(new Set(keys).size).toBe(keys.length)
-    expect(aisles).toHaveLength(19)
+    const priceSmart = new Set(categories.filter((c) => c.store === 'pricesmart').map((c) => c.id))
+    expect(aisles.filter((a) => priceSmart.has(a.categoryId))).toHaveLength(19)
+  })
+
+  it('keeps each product in a department of its own store', () => {
+    const storeOf = new Map(categories.map((c) => [c.id, c.store]))
+    for (const p of products) expect(storeOf.get(p.categoryId), p.name).toBe(p.store)
+    expect(products.filter((p) => p.store === 'gibbo').length).toBeGreaterThan(5000)
   })
 
   it('prices baskets below the sum of their items', () => {

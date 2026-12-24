@@ -3,7 +3,8 @@ import { getAisles, getProducts } from '@/lib/data/catalogue'
 import { getActiveZones, getCategories, getSettings } from '@/lib/data/site'
 import { earliestCutoff } from '@/lib/home'
 import { defaultQuery } from '@/lib/shop-filters'
-import { type Scope, scopePath } from '@/lib/shop-listing'
+import { inScope, type Scope, scopeName, scopePath, scopeStore } from '@/lib/shop-listing'
+import { STORE_ORDER, STORES } from '@/lib/stores'
 import { BandFind } from './band-find'
 import { FindInList } from './find-in-list'
 import { ListingResults } from './listing-results'
@@ -29,24 +30,40 @@ export async function ShopListing({
     getSettings(),
     scope.kind === 'department' ? getAisles(scope.category.id) : Promise.resolve([]),
   ])
-  const inScope =
-    scope.kind === 'all' ? products : products.filter((p) => p.categoryId === scope.category.id)
+  const scoped = products.filter((p) => inScope(scope, p))
+  const store = scopeStore(scope)
   const basePath = scopePath(scope)
-  const findLabel = `Find in ${scope.kind === 'all' ? 'the shop' : scope.category.name}`
+  const findLabel = `Find in ${scopeName(scope)}`
+  const stores = STORE_ORDER.map((s) => ({
+    slug: s,
+    name: STORES[s].name,
+    count: products.filter((p) => p.store === s).length,
+  }))
   const listingAisles = aisles.map(({ id, slug, name }) => ({ id, slug, name }))
   return (
     <>
       <ShopBand
-        title={scope.kind === 'all' ? 'Shop for family in Jamaica' : scope.category.name}
+        title={
+          scope.kind === 'all'
+            ? 'Shop for family in Jamaica'
+            : scope.kind === 'store'
+              ? STORES[scope.store].name
+              : scope.category.name
+        }
         description={
           scope.kind === 'all'
-            ? 'Bought in Jamaica on the day we deliver. You pay in US dollars.'
-            : scope.category.description
+            ? 'Bought in Jamaica on the day we deliver. Pick a store, or shop both. You pay in US dollars.'
+            : scope.kind === 'store'
+              ? STORES[scope.store].description
+              : scope.category.description
         }
-        count={inScope.length}
-        current={scope.kind === 'all' ? null : scope.category.slug}
-        departments={categories.map((c) => ({ slug: c.slug, name: c.name, count: c.count }))}
-        allCount={categories.reduce((n, c) => n + c.count, 0)}
+        count={scoped.length}
+        store={store}
+        stores={stores}
+        current={scope.kind === 'department' ? scope.category.slug : null}
+        departments={categories
+          .filter((c) => c.store === store)
+          .map((c) => ({ slug: c.slug, name: c.name, count: c.count }))}
         cutoff={earliestCutoff(zones)}
         jmdPerUsd={settings.jmdPerUsd}
         findSlot={

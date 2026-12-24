@@ -459,5 +459,6 @@ export const clientProducts: Product[] = seeds.map(
     priceCheckedAt: '2026-11-07T15:00:00Z',
     featured,
     aisleId: `ais-${aisle}`,
+    store: 'pricesmart',
   }),
 )

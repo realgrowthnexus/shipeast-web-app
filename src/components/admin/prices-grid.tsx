@@ -15,6 +15,8 @@ export interface PriceRow {
   name: string
   size: string
   department: string
+  /** The store's name (PriceSmart or Gibbo Trading). */
+  store: string
   image: string | null
   jmd: number
   usdCents: number
@@ -40,17 +42,26 @@ const statusLabel: Record<ProductStatus, string> = {
  * it at once, from the same formula the server saves with. Changed rows are tinted and one
  * save bar sends only those rows; the server checks and converts them again.
  */
+/** Rows drawn at once: 5,000+ inputs would freeze a phone. Find or filter to narrow. */
+const ROW_LIMIT = 200
+
 export function PricesGrid({ rows, rules }: { rows: PriceRow[]; rules: PricingRules }) {
   const [edits, setEdits] = useState<Record<string, Edit>>({})
   const [query, setQuery] = useState('')
   const [department, setDepartment] = useState('')
+  const [store, setStore] = useState('')
+  const [limit, setLimit] = useState(ROW_LIMIT)
   const [only, setOnly] = useState<'all' | 'changed' | 'stale' | 'out'>('all')
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null)
   const [saving, startSaving] = useTransition()
 
+  const stores = useMemo(() => [...new Set(rows.map((r) => r.store))].filter(Boolean), [rows])
   const departments = useMemo(
-    () => [...new Set(rows.map((r) => r.department))].filter(Boolean).sort(),
-    [rows],
+    () =>
+      [...new Set(rows.filter((r) => !store || r.store === store).map((r) => r.department))]
+        .filter(Boolean)
+        .sort(),
+    [rows, store],
   )
 
   const current = (r: PriceRow): Edit =>
@@ -67,6 +78,7 @@ export function PricesGrid({ rows, rules }: { rows: PriceRow[]; rules: PricingRu
   const needle = query.trim().toLowerCase()
   const visible = rows.filter((r) => {
     if (needle && !`${r.name} ${r.size}`.toLowerCase().includes(needle)) return false
+    if (store && r.store !== store) return false
     if (department && r.department !== department) return false
     if (only === 'changed') return isChanged(r)
     if (only === 'stale') return r.status !== 'hidden' && r.checkedDays > STALE_AFTER_DAYS
@@ -103,16 +115,41 @@ export function PricesGrid({ rows, rules }: { rows: PriceRow[]; rules: PricingRu
           <input
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value)
+              setLimit(ROW_LIMIT)
+            }}
             placeholder="Find a product"
             className="min-h-control w-full rounded-md border border-line-strong bg-surface pr-3 pl-10 text-small text-ink focus:border-crimson focus:ring-1 focus:ring-crimson focus:outline-none"
           />
         </label>
+        {stores.length > 1 && (
+          <label className="flex items-center gap-2 text-small text-ink-muted">
+            <span className="shrink-0">Store</span>
+            <select
+              value={store}
+              onChange={(e) => {
+                setStore(e.target.value)
+                setDepartment('')
+                setLimit(ROW_LIMIT)
+              }}
+              className="min-h-control rounded-md border border-line-strong bg-surface px-3 text-small text-ink focus:border-crimson focus:outline-none"
+            >
+              <option value="">Both</option>
+              {stores.map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+          </label>
+        )}
         <label className="flex items-center gap-2 text-small text-ink-muted">
           <span className="shrink-0">Department</span>
           <select
             value={department}
-            onChange={(e) => setDepartment(e.target.value)}
+            onChange={(e) => {
+              setDepartment(e.target.value)
+              setLimit(ROW_LIMIT)
+            }}
             className="min-h-control rounded-md border border-line-strong bg-surface px-3 text-small text-ink focus:border-crimson focus:outline-none"
           >
             <option value="">All</option>
@@ -149,7 +186,9 @@ export function PricesGrid({ rows, rules }: { rows: PriceRow[]; rules: PricingRu
       </div>
 
       <p className="text-small text-ink-muted" aria-live="polite">
-        {visible.length} of {rows.length} products. Prices convert at J${rules.jmdPerUsd} = USD$1
+        {visible.length} of {rows.length} products
+        {visible.length > limit && `, the first ${limit} shown`}. Prices convert at J$
+        {rules.jmdPerUsd} = USD$1
         {rules.markupPercent ? ` with a ${rules.markupPercent}% markup` : ', no markup yet'}.
       </p>
 
@@ -175,7 +214,7 @@ export function PricesGrid({ rows, rules }: { rows: PriceRow[]; rules: PricingRu
             </tr>
           </thead>
           <tbody>
-            {visible.map((r) => {
+            {visible.slice(0, limit).map((r) => {
               const e = current(r)
               const ok = validJmd(e.jmd)
               const usd = ok ? usdCentsFromJmd(Number(e.jmd), rules) : null
@@ -207,7 +246,7 @@ export function PricesGrid({ rows, rules }: { rows: PriceRow[]; rules: PricingRu
                       <span className="min-w-0">
                         <span className="block truncate font-semibold text-ink">{r.name}</span>
                         <span className="block truncate text-xs text-ink-muted">
-                          {[r.size, r.department].filter(Boolean).join(', ')}
+                          {[r.size, r.store, r.department].filter(Boolean).join(', ')}
                         </span>
                       </span>
                     </span>
@@ -308,6 +347,16 @@ export function PricesGrid({ rows, rules }: { rows: PriceRow[]; rules: PricingRu
           </tbody>
         </table>
       </div>
+      {visible.length > limit && (
+        <Button
+          type="button"
+          variant="secondary"
+          className="self-center"
+          onClick={() => setLimit((n) => n + ROW_LIMIT)}
+        >
+          Show {Math.min(ROW_LIMIT, visible.length - limit)} more
+        </Button>
+      )}
 
       <div
         className={cn(

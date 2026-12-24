@@ -69,7 +69,9 @@ export default async function HomePage() {
         }
         receipt={receipt}
       />
-      {categories.length > 0 && <HomeDepartments categories={categories} />}
+      {categories.length > 0 && (
+        <HomeDepartments categories={categories.filter((c) => c.store === 'pricesmart')} />
+      )}
       {groceries && shelf.length >= 3 && (
         <HomeShelf
           products={shelf}

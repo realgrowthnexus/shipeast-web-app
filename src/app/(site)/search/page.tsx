@@ -14,7 +14,8 @@ import { ButtonLink } from '@/components/ui/button'
 import { EmptyState, Skeleton } from '@/components/ui/card'
 import { Price } from '@/components/ui/price'
 import { searchCatalogue } from '@/lib/data/catalogue'
-import { getCategories, getSettings } from '@/lib/data/site'
+import { getSettings, getShopLinks } from '@/lib/data/site'
+import { STORES } from '@/lib/stores'
 
 export const metadata: Metadata = {
   title: 'Search',
@@ -37,14 +38,24 @@ export default function SearchPage({ searchParams }: PageProps<'/search'>) {
   )
 }
 
+const SEARCH_LIMIT = 60
+
 async function Results({ searchParams }: { searchParams: PageProps<'/search'>['searchParams'] }) {
   const raw = (await searchParams).q
   const q = (Array.isArray(raw) ? raw[0] : (raw ?? '')).trim().slice(0, 80)
   const [settings, hits, categories] = await Promise.all([
     getSettings(),
     searchCatalogue(q),
-    getCategories(),
+    getShopLinks(),
   ])
+  // With two stores a short word can match hundreds of items: show the first 60, in stock first.
+  const shown = [...hits]
+    .sort(
+      (a, b) =>
+        Number(a.kind === 'product' && a.product.status !== 'visible') -
+        Number(b.kind === 'product' && b.product.status !== 'visible'),
+    )
+    .slice(0, SEARCH_LIMIT)
   const requests = settings.features.item_requests
   const ask = requestLink(requests)
 
@@ -71,7 +82,7 @@ async function Results({ searchParams }: { searchParams: PageProps<'/search'>['s
               {hits.length} {hits.length === 1 ? 'result' : 'results'} for “{q}”
             </h2>
             <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
-              {hits.map((hit) =>
+              {shown.map((hit) =>
                 hit.kind === 'basket' ? (
                   <li
                     key={hit.basket.id}
@@ -125,8 +136,9 @@ async function Results({ searchParams }: { searchParams: PageProps<'/search'>['s
                         <Highlight text={hit.product.name} query={q} />
                       </Link>
                       <span className="text-small text-ink-muted">
-                        {hit.product.size}
-                        {hit.category && ` · ${hit.category.name}`}
+                        {[hit.product.size, STORES[hit.product.store].name, hit.category?.name]
+                          .filter(Boolean)
+                          .join(' · ')}
                       </span>
                     </div>
                     <Price
@@ -146,6 +158,18 @@ async function Results({ searchParams }: { searchParams: PageProps<'/search'>['s
                 ),
               )}
             </ul>
+            {hits.length > shown.length && (
+              <p className="text-small text-ink-body">
+                Showing the first {shown.length}. Add a word to narrow it down, or{' '}
+                <Link
+                  href={`/shop?q=${encodeURIComponent(q)}`}
+                  className="font-semibold text-crimson underline underline-offset-2"
+                >
+                  see all {hits.length} in the shop
+                </Link>
+                .
+              </p>
+            )}
             <p className="text-small text-ink-muted">
               Not what you need?{' '}
               <Link

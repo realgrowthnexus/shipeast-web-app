@@ -1,8 +1,12 @@
 import { ChevronRight, DollarSign, Receipt } from 'lucide-react'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
+import { categoryIcon } from '@/components/site/category-icon'
 import { CutoffNote } from '@/components/site/cutoff-note'
+import { cn } from '@/lib/cn'
 import { formatJmd } from '@/lib/format'
+import { STORES, storePath } from '@/lib/stores'
+import type { Store } from '@/lib/types'
 import { DepartmentTile } from './department-tile'
 
 /**
@@ -15,9 +19,10 @@ export function ShopBand({
   title,
   description,
   count,
+  store,
+  stores,
   current,
   departments,
-  allCount,
   cutoff,
   jmdPerUsd,
   findSlot,
@@ -25,40 +30,85 @@ export function ShopBand({
   title: string
   description: string
   count: number
-  /** The current department's slug; null on `/shop`. */
+  /** The store the page is limited to; null on `/shop` (both stores). */
+  store: Store | null
+  /** Both stores with their item counts, in order. */
+  stores: { slug: Store; name: string; count: number }[]
+  /** The current department's slug; null on `/shop` and a store page. */
   current: string | null
+  /** The current store's departments; [] on `/shop`. */
   departments: { slug: string; name: string; count: number }[]
-  allCount: number
   cutoff: string | null
   jmdPerUsd: number
   findSlot: ReactNode
 }) {
   const currentName = departments.find((d) => d.slug === current)?.name
-  const tiles = [
-    { slug: null, name: 'All', count: allCount, href: '/shop' },
-    ...departments.map((d) => ({ ...d, href: `/shop/${d.slug}` })),
+  const storeInfo = store ? STORES[store] : null
+  const total = stores.reduce((n, s) => n + s.count, 0)
+  // On `/shop` the tiles pick a store; on a store page they pick one of its departments.
+  const tiles = storeInfo
+    ? [
+        {
+          slug: null,
+          name: `All of ${storeInfo.short}`,
+          count: stores.find((s) => s.slug === store)?.count ?? 0,
+          href: storePath(storeInfo.slug),
+          current: current === null,
+          icon: categoryIcon(storeInfo.slug),
+        },
+        ...departments.map((d) => ({
+          ...d,
+          href: `/shop/${d.slug}`,
+          current: d.slug === current,
+          icon: categoryIcon(d.slug),
+        })),
+      ]
+    : [
+        {
+          slug: null,
+          name: 'Both stores',
+          count: total,
+          href: '/shop',
+          current: true,
+          icon: undefined,
+        },
+        ...stores.map((s) => ({
+          slug: null,
+          name: s.name,
+          count: s.count,
+          href: storePath(s.slug),
+          current: false,
+          icon: categoryIcon(s.slug),
+        })),
+      ]
+  const crumbs = [
+    ...(storeInfo ? [{ href: '/shop', name: 'Shop' }] : []),
+    ...(storeInfo && currentName
+      ? [{ href: storePath(storeInfo.slug), name: storeInfo.name }]
+      : []),
   ]
+  const crumbLink =
+    'inline-flex min-h-6 items-center underline-offset-2 hover:text-on-dark hover:underline'
+  // Up to five tiles sit in a grid on wide screens; more scroll in a rail at every width.
+  const grid = tiles.length <= 5
   return (
     <section aria-labelledby="listing-title" className="bg-crimson text-on-dark on-dark-focus">
       <div className="mx-auto max-w-wide gutter pt-5 pb-5 md:pt-7 md:pb-6">
         <div className="lg:grid lg:grid-cols-12 lg:items-end lg:gap-8">
           <div className="lg:col-span-7">
-            {currentName && (
+            {crumbs.length > 0 && (
               <nav aria-label="Breadcrumb" className="mb-2 text-xs md:text-small">
                 <ol className="flex flex-wrap items-center gap-1 text-on-crimson-muted">
-                  <li>
-                    <Link
-                      href="/shop"
-                      className="inline-flex min-h-6 items-center underline-offset-2 hover:text-on-dark hover:underline"
-                    >
-                      Shop
-                    </Link>
-                  </li>
-                  <li aria-hidden>
-                    <ChevronRight className="size-icon-sm" />
-                  </li>
+                  {crumbs.map((c) => (
+                    <li key={c.href} className="flex items-center gap-1">
+                      <Link href={c.href} className={crumbLink}>
+                        {c.name}
+                      </Link>
+                      <ChevronRight className="size-icon-sm" aria-hidden />
+                    </li>
+                  ))}
                   <li aria-current="page" className="font-medium text-on-dark">
-                    {currentName}
+                    {currentName ?? storeInfo?.name}
                   </li>
                 </ol>
               </nav>
@@ -89,8 +139,46 @@ export function ShopBand({
           <div className="hidden lg:col-span-5 lg:block">{findSlot}</div>
         </div>
 
-        <nav aria-label="Departments in the shop" className="mt-5 md:mt-6">
-          <ul className="bleed-gutter -my-1.5 rail scroll-px-4 gap-3 py-1.5 lg:m-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:p-0">
+        {storeInfo && (
+          <nav aria-label="Stores" className="mt-5 md:mt-6">
+            <ul className="flex gap-2">
+              {[
+                { href: '/shop', name: 'Both stores', on: false },
+                ...stores.map((s) => ({
+                  href: storePath(s.slug),
+                  name: STORES[s.slug].short,
+                  on: s.slug === store,
+                })),
+              ].map((s) => (
+                <li key={s.href}>
+                  <Link
+                    href={s.href}
+                    aria-current={s.on && !currentName ? 'page' : undefined}
+                    className={cn(
+                      'inline-flex min-h-control items-center rounded-full px-4 text-small font-semibold whitespace-nowrap transition-colors duration-150',
+                      s.on
+                        ? 'bg-surface text-crimson-deep'
+                        : 'bg-crimson-deep text-on-dark hover:bg-oxblood',
+                    )}
+                  >
+                    {s.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+
+        <nav
+          aria-label={storeInfo ? `Departments at ${storeInfo.name}` : 'Stores in the shop'}
+          className={storeInfo ? 'mt-3' : 'mt-5 md:mt-6'}
+        >
+          <ul
+            className={cn(
+              'bleed-gutter -my-1.5 rail scroll-px-4 gap-3 py-1.5',
+              grid && 'lg:m-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:p-0',
+            )}
+          >
             {tiles.map((t, i) => (
               <DepartmentTile
                 key={t.href}
@@ -98,7 +186,8 @@ export function ShopBand({
                 name={t.name}
                 count={t.count}
                 slug={t.slug}
-                current={t.slug === current}
+                icon={t.icon}
+                current={t.current}
                 index={i}
               />
             ))}

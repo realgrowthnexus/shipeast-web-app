@@ -136,6 +136,25 @@ export async function loadFaqs(): Promise<Faq[]> {
   return data.map((f) => ({ ...f, group: f.group_name }))
 }
 
+/**
+ * Every row of a table, page by page: Supabase returns at most 1,000 rows a request, and the
+ * shop has more products than that (Gibbo Trading's catalogue, 0018).
+ */
+async function allRows<T>(
+  page: (
+    from: number,
+    to: number,
+  ) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
+) {
+  const size = 1000
+  const out: T[] = []
+  for (let from = 0; ; from += size) {
+    const batch = await rows(page(from, from + size - 1))
+    out.push(...batch)
+    if (batch.length < size) return out
+  }
+}
+
 export interface CatalogueData {
   categories: Category[]
   /** Every product, hidden ones included, so old basket lines can still be priced. */
@@ -160,10 +179,10 @@ export async function loadCatalogue(): Promise<CatalogueData> {
 
   const db = supabaseAdmin()
   const [categories, products, baskets, aisles] = await Promise.all([
-    rows<Category & { visible: boolean }>(
-      db.from('categories').select('id, slug, name, description, sort, visible').order('sort'),
+    rows<Omit<Category, 'store'> & { visible: boolean; store?: Category['store'] }>(
+      db.from('categories').select('*').order('sort'),
     ),
-    rows<{
+    allRows<{
       id: string
       slug: string
       name: string
@@ -177,7 +196,8 @@ export async function loadCatalogue(): Promise<CatalogueData> {
       price_checked_at: string
       featured: boolean
       aisle_id: string | null
-    }>(db.from('products').select('*').order('name')),
+      store?: Product['store']
+    }>((from, to) => db.from('products').select('*').order('name').order('id').range(from, to)),
     rows<{
       id: string
       slug: string
@@ -203,7 +223,15 @@ export async function loadCatalogue(): Promise<CatalogueData> {
   return {
     categories: categories
       .filter((c) => c.visible)
-      .map(({ id, slug, name, description, sort }) => ({ id, slug, name, description, sort })),
+      .map(({ id, slug, name, description, sort, store }) => ({
+        id,
+        slug,
+        name,
+        description,
+        sort,
+        // Before 0018 runs there is no store column: everything is PriceSmart's.
+        store: store ?? 'pricesmart',
+      })),
     products: products.map((p) => ({
       id: p.id,
       slug: p.slug,
@@ -218,6 +246,7 @@ export async function loadCatalogue(): Promise<CatalogueData> {
       priceCheckedAt: p.price_checked_at,
       featured: p.featured,
       aisleId: p.aisle_id ?? null,
+      store: p.store ?? 'pricesmart',
     })),
     baskets: baskets
       .filter((b) => b.status === 'visible')

@@ -30,6 +30,7 @@ const item = (over: Partial<Product>): Product => ({
   priceCheckedAt: '2026-11-07',
   featured: false,
   aisleId: 'ais-1',
+  store: 'pricesmart',
   ...over,
 })
 

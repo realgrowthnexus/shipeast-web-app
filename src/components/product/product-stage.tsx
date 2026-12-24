@@ -13,7 +13,9 @@ import type { Product } from '@/lib/types'
  */
 export function ProductStage({ product }: { product: Product }) {
   const outOfStock = product.status !== 'visible'
-  const packShot = product.imagePath?.startsWith('/products/') ? product.imagePath : null
+  // A store's own photo linked from its site (Gibbo Trading's are 300px WebP) counts too.
+  const remote = Boolean(product.imagePath && /^https?:\/\//.test(product.imagePath))
+  const packShot = product.imagePath?.startsWith('/products/') || remote ? product.imagePath : null
   const stock = !product.imagePath ? productPhotos[product.slug] : undefined
   const alt = product.size ? `${product.name}, ${product.size}` : product.name
   const Icon = departmentIcons[product.categoryId] ?? ShoppingBasket
@@ -27,12 +29,19 @@ export function ProductStage({ product }: { product: Product }) {
     >
       {packShot ? (
         <>
-          <div className="absolute inset-[12%] m-auto max-h-[440px] max-w-[440px] lg:inset-[14%]">
+          <div
+            className={cn(
+              'absolute inset-[12%] m-auto lg:inset-[14%]',
+              // Never wider than the file, so a small store photo stays sharp.
+              remote ? 'max-h-[300px] max-w-[300px]' : 'max-h-[440px] max-w-[440px]',
+            )}
+          >
             <FadeImage
               src={packShot}
               alt={alt}
               fill
               preload
+              unoptimized={remote}
               sizes="(min-width: 1024px) 440px, 76vw"
               className={cn('object-contain mix-blend-multiply', outOfStock && 'opacity-60')}
             />

@@ -4,11 +4,11 @@ import { SearchBox } from '@/components/shop/search-box'
 import { CategoryIcon } from '@/components/site/category-icon'
 import { StockPhoto } from '@/components/site/stock-photo'
 import { ButtonLink } from '@/components/ui/button'
-import { getCategories } from '@/lib/data/site'
+import { getShopLinks } from '@/lib/data/site'
 
 /** The "page not found" content, without the shell: callers decide whether to wrap it. */
 export async function NotFoundContent() {
-  const categories = await getCategories()
+  const categories = await getShopLinks()
   return (
     <>
       <section className="bg-crimson text-on-dark">
@@ -35,7 +35,7 @@ export async function NotFoundContent() {
       <section aria-labelledby="nf-categories-h" className="section-sm">
         <div className="mx-auto w-full max-w-page gutter">
           <h2 id="nf-categories-h" className="text-h2 text-ink">
-            Shop by category
+            Shop by store or category
           </h2>
           <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {categories.map((c) => (

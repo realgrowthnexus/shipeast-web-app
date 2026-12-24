@@ -1,5 +1,6 @@
 import type { Aisle, Basket, Category, Product } from '@/lib/types'
 import { clientProducts } from './client-products'
+import { gibboAisles, gibboCategories, gibboProducts } from './gibbo'
 
 /**
  * The demo catalogue. Groceries now start with ShipEast's own list (`client-products.ts`: the
@@ -8,13 +9,14 @@ import { clientProducts } from './client-products'
  * ShipEast sends those too.
  */
 
-export const categories: Category[] = [
+const priceSmartCategories: Category[] = [
   {
     id: 'cat-groceries',
     slug: 'groceries',
     name: 'Groceries',
     description: 'Pantry staples, breakfast, drinks and snacks.',
     sort: 1,
+    store: 'pricesmart',
   },
   {
     id: 'cat-household',
@@ -22,6 +24,7 @@ export const categories: Category[] = [
     name: 'Household',
     description: 'Cleaning, laundry, paper goods and kitchen basics.',
     sort: 2,
+    store: 'pricesmart',
   },
   {
     id: 'cat-pharmacy',
@@ -29,6 +32,7 @@ export const categories: Category[] = [
     name: 'Pharmacy',
     description: 'Over-the-counter care, vitamins and first aid.',
     sort: 3,
+    store: 'pricesmart',
   },
   {
     id: 'cat-baby',
@@ -36,6 +40,7 @@ export const categories: Category[] = [
     name: 'Baby & Child',
     description: 'Diapers, wipes, formula and baby care.',
     sort: 4,
+    store: 'pricesmart',
   },
 ]
 
@@ -65,7 +70,7 @@ const aisleSeeds: [category: string, slug: string, name: string][] = [
   ['cat-baby', 'bath-and-skin-care', 'Bath & skin care'],
 ]
 
-export const aisles: Aisle[] = aisleSeeds.map(([categoryId, slug, name]) => ({
+const priceSmartAisles: Aisle[] = aisleSeeds.map(([categoryId, slug, name]) => ({
   id: `ais-${slug}`,
   slug,
   name,
@@ -174,12 +179,22 @@ const placeholderProducts: Product[] = seeds.map(
     priceCheckedAt: '2026-10-20T15:00:00Z',
     featured: false,
     aisleId: aisleOf[slug] ? `ais-${aisleOf[slug]}` : null,
+    store: 'pricesmart',
     ...extra,
   }),
 )
 
-/** ShipEast's own groceries first, then the placeholders. */
-export const products: Product[] = [...clientProducts, ...placeholderProducts]
+const priceSmartProducts: Product[] = [...clientProducts, ...placeholderProducts]
+
+/** PriceSmart's departments first, then Gibbo Trading's (`gibbo.ts`). */
+export const categories: Category[] = [...priceSmartCategories, ...gibboCategories]
+export const aisles: Aisle[] = [...priceSmartAisles, ...gibboAisles]
+
+/** ShipEast's own groceries first, then the placeholders, then Gibbo Trading's catalogue. */
+export const products: Product[] = [
+  ...priceSmartProducts,
+  ...gibboProducts(new Set(priceSmartProducts.map((p) => p.slug))),
+]
 
 const id = (slug: string) => {
   const product = products.find((p) => p.slug === slug)

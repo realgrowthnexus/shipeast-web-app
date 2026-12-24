@@ -19,8 +19,7 @@ export function hasProductPhoto(product: { imagePath: string | null; slug: strin
 /**
  * Product photo. An uploaded photo wins; otherwise a stock photo of that exact item (by slug);
  * otherwise a branded placeholder: a plain icon (`icon`), or the department mark in a white disc
- * with the size (`label`, the shop listing). We never use
- * PriceSmart's own images.
+ * with the size (`label`, the shop listing).
  */
 export function ProductImage({
   src,
@@ -90,8 +89,10 @@ export function ProductImage({
         </span>
       </div>
     )
-  // A pack shot on white (ShipEast's own product pictures): show all of it, on white.
-  const packShot = Boolean(src?.startsWith('/products/'))
+  // A pack shot on white (ShipEast's own product pictures, or a store's own photo linked from
+  // its site, e.g. Gibbo Trading's): show all of it, on white.
+  const remote = Boolean(src && /^https?:\/\//.test(src))
+  const packShot = Boolean(src?.startsWith('/products/')) || remote
   return (
     <div
       className={cn(
@@ -107,6 +108,8 @@ export function ProductImage({
           fill
           sizes={sizes}
           loading={eager ? 'eager' : undefined}
+          // A store's photos are already small (300px WebP) and live on its own server.
+          unoptimized={remote}
           fetchPriority={priority ? 'high' : undefined}
           className={cn(
             packShot
