@@ -261,7 +261,8 @@ our storage once (`copy-store-photos`, runbook 0018). Live loading steps: `docs/
 **December 25: Gibbo is live.** PR #44 merged; all 5,586 Gibbo products are in the live
 database. Gibbo's Cloudflare refuses requests from Supabase's servers, so the photos are fetched
 by `scripts/upload-store-photos.mjs` and stored through the `copy-store-photos` function
-(runbook 0018). PriceSmart stays on Derion's own list until he sends a sheet or screenshots (a
+(runbook 0018); all 5,168 photos were copied the same day (418 products have none on Gibbo's
+site). PriceSmart stays on Derion's own list until he sends a sheet or screenshots (a
 WhatsApp message asking for them, with four questions, went to the owner to send: alcohol, one
 order from two stores, Gibbo markup, top PriceSmart items).
 
