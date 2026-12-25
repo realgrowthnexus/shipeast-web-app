@@ -1,17 +1,18 @@
-// Copies store photos into ShipEast's own `products` bucket (migration 0018).
+// Stores store photos in ShipEast's own `products` bucket (migration 0018).
 //
-// Gibbo Trading's server refuses its photos when another site shows them, so each product
-// photo is downloaded once, here, and served from Supabase Storage after that. Each call claims
-// small batches (`claim_store_photos`, so parallel calls never overlap) and works for about two
-// minutes, one photo at a time, then reports what is left. Call it again until `left` is 0.
+// Gibbo Trading's server refuses its photos when another site shows them, and its Cloudflare
+// refuses requests from Supabase's servers, so the photos are fetched once by
+// `scripts/upload-store-photos.mjs` (one at a time, honest user agent) and posted here. This
+// function only checks the call and stores the bytes: one photo per request, body = the image,
+// headers `x-import-token`, `x-store`, `x-ref` and `content-type`.
 //
-// Deploy with JWT checks off; a call must carry `x-import-token` matching the function's
-// IMPORT_TOKEN secret. Delete the function and the secret once the photos are copied.
+// Deploy with JWT checks off; `x-import-token` must match the one-off token in
+// `private.photo_import_token` (checked by `check_photo_import_token`, service role only).
+// Delete the function, the token table and the check once the photos are copied.
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
-const BUDGET_MS = 120_000
-const BATCH = 20
+const MAX_BYTES = 5 * 1024 * 1024
 const TYPES: Record<string, string> = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
@@ -20,52 +21,43 @@ const TYPES: Record<string, string> = {
 }
 
 Deno.serve(async (req) => {
-  const token = Deno.env.get('IMPORT_TOKEN')
-  if (!token || req.headers.get('x-import-token') !== token)
-    return new Response('Not allowed', { status: 401 })
-
-  const started = Date.now()
+  if (req.method !== 'POST') return new Response('POST only', { status: 405 })
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
-  let copied = 0
-  let failed = 0
+  const token = req.headers.get('x-import-token') ?? ''
+  const { data: allowed } = token
+    ? await db.rpc('check_photo_import_token', { t: token })
+    : { data: false }
+  if (allowed !== true) return new Response('Not allowed', { status: 401 })
 
-  while (Date.now() - started < BUDGET_MS) {
-    const { data: rows, error } = await db.rpc('claim_store_photos', { batch: BATCH })
-    if (error) return Response.json({ error: error.message }, { status: 500 })
-    if (!rows?.length) break
-    for (const row of rows as { id: string; store: string; source_ref: string; source_image_url: string }[]) {
-      try {
-        const res = await fetch(row.source_image_url, {
-          headers: { 'User-Agent': 'ShipEast catalogue import' },
-        })
-        const type = (res.headers.get('content-type') ?? '').split(';')[0].trim()
-        if (!res.ok || !TYPES[type]) throw new Error(`HTTP ${res.status} ${type}`)
-        const body = new Uint8Array(await res.arrayBuffer())
-        const path = `${row.store}/${row.source_ref}.${TYPES[type]}`
-        const up = await db.storage.from('products').upload(path, body, {
-          contentType: type,
-          upsert: true,
-          cacheControl: '31536000',
-        })
-        if (up.error) throw new Error(up.error.message)
-        await db.from('products').update({ image_path: path }).eq('id', row.id)
-        copied++
-      } catch (e) {
-        // A photo that can't be fetched is dropped, so the card shows the department mark.
-        console.error(row.source_ref, String(e))
-        await db
-          .from('products')
-          .update({ source_image_url: null, image_copy_started_at: null })
-          .eq('id', row.id)
-        failed++
-      }
-    }
-  }
+  const store = req.headers.get('x-store') ?? ''
+  const ref = req.headers.get('x-ref') ?? ''
+  const type = (req.headers.get('content-type') ?? '').split(';')[0].trim()
+  if (store !== 'gibbo' || !/^[A-Za-z0-9_-]{1,64}$/.test(ref) || !TYPES[type])
+    return Response.json({ error: 'bad store, ref or type' }, { status: 400 })
 
-  const { count } = await db
+  const { data: product } = await db
     .from('products')
-    .select('id', { count: 'exact', head: true })
-    .is('image_path', null)
-    .not('source_image_url', 'is', null)
-  return Response.json({ copied, failed, left: count ?? 0, ms: Date.now() - started })
+    .select('id')
+    .eq('store', store)
+    .eq('source_ref', ref)
+    .maybeSingle()
+  if (!product) return Response.json({ error: 'no such product' }, { status: 404 })
+
+  const body = new Uint8Array(await req.arrayBuffer())
+  if (!body.length || body.length > MAX_BYTES)
+    return Response.json({ error: 'empty or too big' }, { status: 413 })
+
+  const path = `${store}/${ref}.${TYPES[type]}`
+  const up = await db.storage.from('products').upload(path, body, {
+    contentType: type,
+    upsert: true,
+    cacheControl: '31536000',
+  })
+  if (up.error) return Response.json({ error: up.error.message }, { status: 500 })
+  const { error } = await db
+    .from('products')
+    .update({ image_path: path, image_copy_started_at: null })
+    .eq('id', product.id)
+  if (error) return Response.json({ error: error.message }, { status: 500 })
+  return Response.json({ path })
 })
