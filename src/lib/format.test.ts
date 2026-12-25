@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  formatCount,
   formatClockTime,
   formatDate,
   formatDateTime,
@@ -73,5 +74,13 @@ describe('clock times', () => {
     expect(formatClockTime('09:30')).toBe('9:30 AM')
     expect(formatClockTime('00:15')).toBe('12:15 AM')
     expect(formatClockTime('12:00')).toBe('12:00 PM')
+  })
+})
+
+describe('counts', () => {
+  it('groups thousands with commas', () => {
+    expect(formatCount(7)).toBe('7')
+    expect(formatCount(5586)).toBe('5,586')
+    expect(formatCount(12045)).toBe('12,045')
   })
 })

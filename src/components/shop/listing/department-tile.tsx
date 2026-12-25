@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { StockPhoto } from '@/components/site/stock-photo'
 import { cn } from '@/lib/cn'
 import { departmentLooks } from '@/lib/departments'
+import { formatCount } from '@/lib/format'
 
 /**
  * One switch tile in the department band: a thumbnail (the department's photo, or a grid icon
@@ -29,7 +30,7 @@ export function DepartmentTile({
   icon?: LucideIcon
 }) {
   const look = slug ? departmentLooks[slug] : undefined
-  const items = `${count} ${count === 1 ? 'item' : 'items'}`
+  const items = `${formatCount(count)} ${count === 1 ? 'item' : 'items'}`
   return (
     <li
       className="w-44 shrink-0 animate-rise lg:w-auto"

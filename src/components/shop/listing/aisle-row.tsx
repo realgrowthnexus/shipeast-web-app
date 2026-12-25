@@ -1,4 +1,5 @@
 import { cn } from '@/lib/cn'
+import { formatCount } from '@/lib/format'
 import { type ListingAisle, type ShopQuery, shopHref } from '@/lib/shop-filters'
 import { AisleRowScroller } from './aisle-row-scroller'
 import { ListingLink } from './listing-nav'
@@ -72,7 +73,7 @@ export function AisleRow({
                   )}
                 >
                   <span className="sr-only">, </span>
-                  {it.count}
+                  {formatCount(it.count)}
                 </span>
               </ListingLink>
             )}

@@ -8,6 +8,11 @@ const TIME_ZONE = 'America/Jamaica'
 const usd = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const whole = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
 
+/** `5586` → `5,586`. Counts of items, baskets and results. */
+export function formatCount(n: number): string {
+  return whole.format(n)
+}
+
 /** `3150` → `USD$31.50`, `3100` → `USD$31`. Amounts are integer US cents. */
 export function formatUsd(cents: number): string {
   const sign = cents < 0 ? '-' : ''

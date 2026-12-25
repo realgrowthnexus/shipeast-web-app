@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { categoryIcon } from '@/components/site/category-icon'
 import { CutoffNote } from '@/components/site/cutoff-note'
 import { cn } from '@/lib/cn'
-import { formatJmd } from '@/lib/format'
+import { formatJmd, formatCount } from '@/lib/format'
 import { STORES, storePath } from '@/lib/stores'
 import type { Store } from '@/lib/types'
 import { DepartmentTile } from './department-tile'
@@ -118,7 +118,7 @@ export function ShopBand({
                 {title}
               </h1>
               <p className="text-small font-medium text-blush tabular-nums">
-                {count} {count === 1 ? 'item' : 'items'}
+                {formatCount(count)} {count === 1 ? 'item' : 'items'}
               </p>
             </div>
             <p className="mt-1.5 hidden max-w-[60ch] text-small text-on-crimson-muted md:block">

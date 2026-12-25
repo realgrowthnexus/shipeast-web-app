@@ -1,5 +1,6 @@
 import { cn } from '@/lib/cn'
 import { type Facets, PRICE_BANDS, type PriceBand, type ShopQuery } from '@/lib/shop-filters'
+import { formatCount } from '@/lib/format'
 
 const row =
   'flex min-h-control items-center gap-3 rounded-md px-3 text-small text-ink-body transition-colors duration-150 hover:bg-surface-muted lg:min-h-9'
@@ -54,7 +55,7 @@ export function FilterFields({
           className={input}
         />
         <span className="flex-1">{a.name}</span>
-        <span className={count}>{n}</span>
+        <span className={count}>{formatCount(n)}</span>
       </label>
     )
   }
@@ -96,7 +97,7 @@ export function FilterFields({
                 className={input}
               />
               <span className="flex-1">{PRICE_BANDS[band]}</span>
-              {band !== 'any' && <span className={count}>{n}</span>}
+              {band !== 'any' && <span className={count}>{formatCount(n)}</span>}
             </label>
           )
         })}
@@ -116,7 +117,7 @@ export function FilterFields({
               className={input}
             />
             <span className="flex-1">In stock only</span>
-            <span className={count}>{facets.inStock}</span>
+            <span className={count}>{formatCount(facets.inStock)}</span>
           </label>
         </fieldset>
       )}

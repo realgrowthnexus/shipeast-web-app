@@ -15,6 +15,7 @@ import {
   useSyncExternalStore,
   useTransition,
 } from 'react'
+import { formatCount } from '@/lib/format'
 
 /**
  * One way for every enhanced listing control (filters, chips, sort, Load more) to change the
@@ -136,7 +137,11 @@ export function ResultsRegion({
   useEffect(() => {
     if (last.current === total) return
     last.current = total
-    announce(total ? `${total} ${total === 1 ? 'item' : 'items'}` : 'No items match these filters')
+    announce(
+      total
+        ? `${formatCount(total)} ${total === 1 ? 'item' : 'items'}`
+        : 'No items match these filters',
+    )
   }, [total, announce])
   return (
     <div
