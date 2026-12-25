@@ -18,6 +18,7 @@ const TYPES: Record<string, string> = {
   'image/png': 'png',
   'image/webp': 'webp',
   'image/gif': 'gif',
+  'image/avif': 'avif',
 }
 
 Deno.serve(async (req) => {
