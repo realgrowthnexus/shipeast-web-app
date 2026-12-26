@@ -93,8 +93,9 @@ shop reads more than 1,000 products page by page from that version on). Then:
 
    Done on December 25, 2026: 0018 applied December 24, catalogue loaded, and all 5,168 photos
    copied (418 Gibbo products have no photo on Gibbo's site and show the department mark).
-   Still to do: delete the `copy-store-photos` function in the Supabase dashboard and run the
-   two `drop` lines above (the token's only copy outside the database is already deleted).
+   Cleaned up December 26: the token table and check function are dropped, and the function now
+   refuses every request (410). Deleting it outright in the Supabase dashboard (Edge Functions)
+   is optional tidying. To copy photos again later, redeploy it from this repo and redo step 2.
 
 To refresh prices and stock later, run `node scripts/gibbo-catalogue.mjs`, commit the file, and
 run step 1 again (then step 2 for any new photos). A refresh never unhides a product the team
