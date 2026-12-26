@@ -27,7 +27,7 @@ import {
   scopeStore,
   shortcutIndex,
 } from '@/lib/shop-listing'
-import { formatJmd } from '@/lib/format'
+import { formatJmd, formatCount } from '@/lib/format'
 import { priceCheckLine, priceCheckRange } from '@/lib/shop-front'
 import { unitPriceLabel } from '@/lib/unit-price'
 import { cn } from '@/lib/cn'
@@ -123,7 +123,7 @@ export async function ListingResults({
       className="text-small font-semibold text-ink tabular-nums focus:outline-none"
       data-results-count
     >
-      {result.total} {result.total === 1 ? 'item' : 'items'}
+      {formatCount(result.total)} {result.total === 1 ? 'item' : 'items'}
       {query.q && <span className="font-medium text-ink-body"> for “{query.q}”</span>}
     </p>
   )

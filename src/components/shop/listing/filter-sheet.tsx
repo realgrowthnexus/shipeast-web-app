@@ -8,11 +8,13 @@ import { Dialog } from '@/components/ui/dialog'
 import { cn } from '@/lib/cn'
 import { countFacetIndex, type FacetRow, queryFromForm, shopQueryString } from '@/lib/shop-filters'
 import { RESULTS_HEADING, useListingNav, visible } from './listing-nav'
+import { formatCount } from '@/lib/format'
 
 const SHEET_ID = 'filter-sheet'
 const FORM_ID = 'sheet-filters'
 
-const showLabel = (n: number) => (n ? `Show ${n} ${n === 1 ? 'item' : 'items'}` : 'No items match')
+const showLabel = (n: number) =>
+  n ? `Show ${formatCount(n)} ${n === 1 ? 'item' : 'items'}` : 'No items match'
 
 /**
  * Phones and tablets: the "Filters" button and its bottom sheet. Choices are batched: ticking

@@ -62,11 +62,39 @@ shop reads more than 1,000 products page by page from that version on). Then:
    );
    ```
 
-2. Copy the photos. Gibbo's server refuses its photos when another site shows them, so each
-   one is copied into the `products` bucket by the `copy-store-photos` Edge Function
-   (`supabase/functions/`). Deploy it with JWT checks off and an `IMPORT_TOKEN` secret, then
-   call it (with header `x-import-token`) until it answers `"left": 0`. Until a photo is copied,
-   its card shows the department mark. Delete the function and the secret afterwards.
+2. Copy the photos. Gibbo's server refuses its photos when another site shows them, and its
+   Cloudflare refuses requests from Supabase's servers, so the photos are fetched by
+   `scripts/upload-store-photos.mjs` (two at a time, honest user agent) and posted to the
+   `copy-store-photos` Edge Function, which stores each one in the `products` bucket and sets
+   the product's `image_path`. The function's caller token is a one-off row in
+   `private.photo_import_token`, checked by `public.check_photo_import_token` (service role
+   only):
+
+   ```sql
+   create schema if not exists private;
+   revoke all on schema private from public, anon, authenticated;
+   create table if not exists private.photo_import_token (token text not null);
+   insert into private.photo_import_token
+     select encode(extensions.gen_random_bytes(24), 'hex')
+     where not exists (select 1 from private.photo_import_token);
+   create or replace function public.check_photo_import_token(t text)
+   returns boolean language sql security definer set search_path = '' as $$
+     select exists (select 1 from private.photo_import_token where token = t);
+   $$;
+   revoke all on function public.check_photo_import_token(text) from public, anon, authenticated;
+   grant execute on function public.check_photo_import_token(text) to service_role;
+   ```
+
+   Deploy the function with JWT checks off, then run
+   `IMPORT_TOKEN=<token> SUPABASE_URL=https://<project>.supabase.co node scripts/upload-store-photos.mjs done.txt`.
+   Until a photo is copied, its card shows the department mark. Afterwards delete the
+   function, then `drop function public.check_photo_import_token(text); drop table
+   private.photo_import_token;`.
+
+   Done on December 25, 2026: 0018 applied December 24, catalogue loaded, and all 5,168 photos
+   copied (418 Gibbo products have no photo on Gibbo's site and show the department mark).
+   Still to do: delete the `copy-store-photos` function in the Supabase dashboard and run the
+   two `drop` lines above (the token's only copy outside the database is already deleted).
 
 To refresh prices and stock later, run `node scripts/gibbo-catalogue.mjs`, commit the file, and
 run step 1 again (then step 2 for any new photos). A refresh never unhides a product the team

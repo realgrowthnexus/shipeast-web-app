@@ -258,6 +258,14 @@ departments, cards and product pages say where an item is bought, and the admin 
 filters by store. Gibbo's server refuses its photos on other sites, so they are copied into
 our storage once (`copy-store-photos`, runbook 0018). Live loading steps: `docs/SQL-RUNBOOK.md`.
 
+**December 25: Gibbo is live.** PR #44 merged; all 5,586 Gibbo products are in the live
+database. Gibbo's Cloudflare refuses requests from Supabase's servers, so the photos are fetched
+by `scripts/upload-store-photos.mjs` and stored through the `copy-store-photos` function
+(runbook 0018); all 5,168 photos were copied the same day (418 products have none on Gibbo's
+site). PriceSmart stays on Derion's own list until he sends a sheet or screenshots (a
+WhatsApp message asking for them, with four questions, went to the owner to send: alcohol, one
+order from two stores, Gibbo markup, top PriceSmart items).
+
 **Done before this** (details in `docs/HANDOFF.md` and `docs/DESIGN-DECISIONS.md`): design
 system (#20), brain and skills (#21, #22), earlier home, header and footer (#23), `/shop`,
 `/baskets`, `/how-it-works`, `/about` (#24), light header, heroes and the shop listing

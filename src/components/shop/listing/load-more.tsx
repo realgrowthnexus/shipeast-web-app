@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { ListingLink, useListingNav, visible } from './listing-nav'
+import { formatCount } from '@/lib/format'
 
 /**
  * "Showing 24 of 67" over a "Show 24 more" link to the next batch (`?page=n`, cumulative, so a
@@ -16,7 +17,7 @@ export function LoadMore({ shown, total, href }: { shown: number; total: number;
     if (!clicked.current) return
     clicked.current = false
     visible('[data-first-new] h3 a')?.focus()
-    announce(`Showing ${shown} of ${total} items`)
+    announce(`Showing ${formatCount(shown)} of ${formatCount(total)} items`)
   }, [shown, total, announce])
 
   return (
