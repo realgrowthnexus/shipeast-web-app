@@ -292,6 +292,14 @@ basket, checkout, every order page and the receipt, with the rate in Admin → R
 GCT. Migration 0020 runs after the code is live. Open question for Derion: many basic foods
 are GCT-exempt in Jamaica; for now 15% applies to every item, as he asked.
 
+**December 28, later: hosting moves to Hostinger.** The owner dropped Vercel (paused account).
+The site is deployed as a Node.js app on Hostinger (Premium plan, order 1008248016) at the
+temporary domain `zealous-lavender-mongoose-89.hostingersite.com`, built from an uploaded archive
+of `main` (GitHub isn't connected in hPanel, so pushes don't auto-deploy: rebuild with a new
+archive). Hostinger's build servers refuse loopback connections, so `next.config.ts` runs
+Turbopack's PostCSS in worker threads; HSTS is now sent by the app. Environment variables are set
+in hPanel; `SUPABASE_SERVICE_ROLE_KEY` must be there or the build fails.
+
 **Done before this** (details in `docs/HANDOFF.md` and `docs/DESIGN-DECISIONS.md`): design
 system (#20), brain and skills (#21, #22), earlier home, header and footer (#23), `/shop`,
 `/baskets`, `/how-it-works`, `/about` (#24), light header, heroes and the shop listing
