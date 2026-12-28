@@ -1,6 +1,6 @@
 'use server'
 
-import { updateTag } from 'next/cache'
+import { revalidatePath, updateTag } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { endDemoAdmin, getAdmin, startDemoAdmin } from '@/lib/admin/guard'
 import {
@@ -196,4 +196,16 @@ export async function saveAreasAction(input: unknown): Promise<ActionResult> {
   } catch (e) {
     return { ok: false, message: e instanceof Error ? e.message : 'Saving failed. Try again.' }
   }
+}
+
+/** Mark a contact message handled (or not). Written with the admin's own session, so RLS checks it. */
+export async function setMessageHandledAction(form: FormData): Promise<void> {
+  if (!(await getAdmin())) redirect('/admin/signin')
+  const id = String(form.get('id') ?? '')
+  const handled = form.get('handled') === 'true'
+  if (!/^[0-9a-f-]{36}$/i.test(id) || isDemoMode()) return
+  const supabase = await supabaseServer()
+  const { error } = await supabase.from('contact_messages').update({ handled }).eq('id', id)
+  if (error) throw new Error('The message could not be updated. Try again.')
+  revalidatePath('/admin/messages')
 }

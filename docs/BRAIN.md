@@ -266,6 +266,22 @@ site). PriceSmart stays on Derion's own list until he sends a sheet or screensho
 WhatsApp message asking for them, with four questions, went to the owner to send: alcohol, one
 order from two stores, Gibbo markup, top PriceSmart items).
 
+**December 28: security audit, and the live site is paused by Vercel.** shipeastja.com answers
+every page with Vercel's "402 Payment required / DEPLOYMENT_DISABLED": the Vercel project is
+paused at account level (usage limit or billing on the Hobby plan; Hobby is also for
+non-commercial use only). The owner has to open Vercel → Usage / Billing and upgrade or settle it;
+no code change brings it back. The audit found and fixed: an open redirect after sign-in links
+(`safeNext` let `/%09/evil.example` through), no browser security headers (now framing is
+refused, nosniff, referrer policy, permissions policy), the contact form saying "sent" while
+saving nothing (now saved, with a bot trap and a flood limit, and read in the new
+`/admin/messages`), drivers able to edit any field of their own driver row, trigger functions
+reachable through the API, mutable search paths and buckets with no type or size limit
+(migration 0019, applied live). Checked and sound: row security on every table, admin actions,
+PayPal webhook verification and amount check, server-side pricing, tracking tokens, no secrets in
+the browser bundle or git history, 0 known vulnerable packages. Left for the owner: turn on
+leaked-password protection in Supabase Auth. Derion's reply to the December 24 questions is on
+WhatsApp, which Claude can't read: the owner pastes it in.
+
 **Done before this** (details in `docs/HANDOFF.md` and `docs/DESIGN-DECISIONS.md`): design
 system (#20), brain and skills (#21, #22), earlier home, header and footer (#23), `/shop`,
 `/baskets`, `/how-it-works`, `/about` (#24), light header, heroes and the shop listing

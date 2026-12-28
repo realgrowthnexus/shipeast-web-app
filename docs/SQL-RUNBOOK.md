@@ -35,6 +35,7 @@ for "Success" before moving to the next file.
 | 16  | `supabase/migrations/0016_admin_prices.sql`                | J$ price on each product and the markup setting, for the admin panel                |
 | 17  | `supabase/migrations/0017_delivery_areas.sql`              | St. Thomas delivery fee by community (Derion's 38 communities); checkout charges it |
 | 18  | `supabase/migrations/0018_stores.sql`                      | Two stores (PriceSmart, Gibbo Trading), the catalogue import and one-step repricing |
+| 19  | `supabase/migrations/0019_security_hardening.sql`          | Drivers change only their status; trigger functions off the API; upload limits      |
 
 ## Applied to the live database
 
@@ -89,7 +90,7 @@ shop reads more than 1,000 products page by page from that version on). Then:
    `IMPORT_TOKEN=<token> SUPABASE_URL=https://<project>.supabase.co node scripts/upload-store-photos.mjs done.txt`.
    Until a photo is copied, its card shows the department mark. Afterwards delete the
    function, then `drop function public.check_photo_import_token(text); drop table
-   private.photo_import_token;`.
+private.photo_import_token;`.
 
    Done on December 25, 2026: 0018 applied December 24, catalogue loaded, and all 5,168 photos
    copied (418 Gibbo products have no photo on Gibbo's site and show the department mark).
@@ -99,6 +100,13 @@ shop reads more than 1,000 products page by page from that version on). Then:
 To refresh prices and stock later, run `node scripts/gibbo-catalogue.mjs`, commit the file, and
 run step 1 again (then step 2 for any new photos). A refresh never unhides a product the team
 hid.
+
+**0019: security hardening** (December 28, 2026, applied live through the Supabase connector).
+A driver may only change their own online status; trigger functions can't be called through
+the API; every helper has a fixed search path; photo buckets take only images (PDFs too for
+driver documents), 5 MB for product photos and 10 MB for proof photos. It needs no code, so it
+can run at any time. One setting is a dashboard switch, not SQL: **Authentication → Providers
+→ Email → "Prevent use of leaked passwords"** should be on.
 
 ## Admin accounts
 
