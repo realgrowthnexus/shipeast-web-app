@@ -4,8 +4,13 @@
  */
 export function safeNext(value: unknown, fallback = '/account'): string {
   if (typeof value !== 'string') return fallback
-  if (!value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\')) return fallback
-  if (/[\r\n]/.test(value)) return fallback
+  // No control characters or backslashes at all: browsers drop tabs and newlines and read `\`
+  // as `/`, so `/\t/evil.example` or `/\\evil.example` would otherwise leave the site.
+  if (!value.startsWith('/') || /[\u0000-\u001f\u007f\\]/.test(value)) return fallback
+  if (value.startsWith('//')) return fallback
+  // Last check, the way the browser will read it: it must stay on this site.
+  const base = 'https://shipeastja.invalid'
+  if (new URL(value, base).origin !== base) return fallback
   return value
 }
 

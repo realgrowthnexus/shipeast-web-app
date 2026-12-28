@@ -26,6 +26,18 @@ export function ContactForm() {
 
   return (
     <form action={action} noValidate className="grid gap-5 sm:grid-cols-2">
+      {errors.form && (
+        <div className="sm:col-span-2">
+          <Alert tone="danger" title="Not sent">
+            {errors.form}
+          </Alert>
+        </div>
+      )}
+      {/* A trap for bots: hidden from people and screen readers, never filled by a person. */}
+      <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+        <label htmlFor="website">Leave this empty</label>
+        <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+      </div>
       <Field id="name" label="Your name" error={errors.name}>
         <Input
           {...describedBy('name', errors.name)}

@@ -11,6 +11,14 @@ describe('safeNext', () => {
     expect(safeNext('//evil.example')).toBe('/account')
     expect(safeNext('/\\evil.example')).toBe('/account')
     expect(safeNext('/a\nb')).toBe('/account')
+  })
+  it('refuses tricks the browser would turn into another site', () => {
+    // Browsers drop tabs and newlines, so these become //evil.example.
+    expect(safeNext('/\t/evil.example')).toBe('/account')
+    expect(safeNext('/\n/evil.example')).toBe('/account')
+    expect(safeNext('/\r/evil.example')).toBe('/account')
+    expect(safeNext('/\\/evil.example')).toBe('/account')
+    expect(safeNext('/x\u0000')).toBe('/account')
     expect(safeNext(undefined)).toBe('/account')
     expect(safeNext(['/x'])).toBe('/account')
   })

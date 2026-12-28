@@ -1,6 +1,7 @@
 'use server'
 
 import { z } from 'zod'
+import { saveContactMessage } from '@/lib/contact/store'
 import { isDemoMode } from '@/lib/env'
 
 const schema = z.object({
@@ -20,7 +21,7 @@ export type ContactState =
   | { status: 'idle' }
   | {
       status: 'error'
-      errors: Partial<Record<keyof z.infer<typeof schema>, string>>
+      errors: Partial<Record<keyof z.infer<typeof schema> | 'form', string>>
       values: Record<string, string>
     }
   | { status: 'sent'; preview: boolean }
@@ -42,8 +43,29 @@ export async function sendContactMessage(
     return { status: 'error', errors, values }
   }
 
+  // A field people never see: only bots fill it. They get the usual answer and nothing is kept.
+  if (String(form.get('website') ?? '') !== '') return { status: 'sent', preview: false }
   if (isDemoMode()) return { status: 'sent', preview: true }
 
-  // Phase 3+: store in contact_messages and email info@shipeastja.com through Resend.
+  try {
+    const result = await saveContactMessage(parsed.data)
+    if (result === 'too_many') {
+      return {
+        status: 'error',
+        errors: {
+          form: 'We’ve had a lot of messages from you in the last few minutes. Wait ten minutes, or message us on WhatsApp.',
+        },
+        values,
+      }
+    }
+  } catch {
+    return {
+      status: 'error',
+      errors: {
+        form: 'Your message didn’t go through. Try again in a minute, or message us on WhatsApp.',
+      },
+      values,
+    }
+  }
   return { status: 'sent', preview: false }
 }

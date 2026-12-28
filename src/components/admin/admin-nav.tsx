@@ -1,6 +1,6 @@
 'use client'
 
-import { Coins, LayoutDashboard, MapPin, Tags } from 'lucide-react'
+import { Coins, Inbox, LayoutDashboard, MapPin, Tags } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/cn'
@@ -10,6 +10,7 @@ export const adminLinks = [
   { href: '/admin/prices', label: 'Prices and stock', icon: Tags },
   { href: '/admin/settings', label: 'Exchange rate and markup', icon: Coins },
   { href: '/admin/zones', label: 'Delivery zones', icon: MapPin },
+  { href: '/admin/messages', label: 'Messages', icon: Inbox },
 ] as const
 
 /** The admin's sections. The current one is marked for screen readers and by its fill. */
