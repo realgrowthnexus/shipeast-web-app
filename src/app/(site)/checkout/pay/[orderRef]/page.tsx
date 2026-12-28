@@ -144,6 +144,8 @@ async function Pay({ params, searchParams }: PageProps<'/checkout/pay/[orderRef]
         }))}
         subtotalCents={order.subtotalCents}
         discountCents={order.discountCents}
+        taxCents={order.taxCents}
+        taxPercent={order.taxPercent}
         deliveryCents={order.deliveryFeeCents}
         totalCents={order.totalCents}
         jmdPerUsd={order.jmdPerUsd}

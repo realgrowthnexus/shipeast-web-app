@@ -78,15 +78,21 @@ describe('admin schemas', () => {
   })
 
   it('keeps the exchange rate and markup in a sane range', () => {
-    expect(pricingSettingsSchema.safeParse({ jmdPerUsd: 160, markupPercent: 10 }).success).toBe(
-      true,
-    )
-    expect(pricingSettingsSchema.safeParse({ jmdPerUsd: 1.6, markupPercent: 10 }).success).toBe(
-      false,
-    )
+    expect(
+      pricingSettingsSchema.safeParse({ jmdPerUsd: 160, markupPercent: 10, taxPercent: 15 })
+        .success,
+    ).toBe(true)
+    expect(
+      pricingSettingsSchema.safeParse({ jmdPerUsd: 1.6, markupPercent: 10, taxPercent: 15 })
+        .success,
+    ).toBe(false)
     expect(pricingSettingsSchema.safeParse({ jmdPerUsd: 160, markupPercent: -5 }).success).toBe(
       false,
     )
+    expect(
+      pricingSettingsSchema.safeParse({ jmdPerUsd: 160, markupPercent: 12, taxPercent: 45 })
+        .success,
+    ).toBe(false)
   })
 
   it('checks zone fees and the cut-off time', () => {

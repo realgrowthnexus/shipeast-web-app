@@ -55,6 +55,8 @@ export async function loadSettings(): Promise<SiteSettings> {
   return {
     jmdPerUsd: Number(get('exchange_rate', { jmd_per_usd: demo.settings.jmdPerUsd }).jmd_per_usd),
     markupPercent: Number(get('pricing', { markup_percent: 0 }).markup_percent) || 0,
+    // No `tax` row yet (before migration 0020) means no tax, matching the database's checkout.
+    taxPercent: Number(get('tax', { percent: 0 }).percent) || 0,
     email: contact.email || demo.settings.email,
     phone: contact.phone ?? '',
     whatsapp: contact.whatsapp ?? '',

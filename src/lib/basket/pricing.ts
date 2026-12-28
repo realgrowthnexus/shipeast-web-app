@@ -1,5 +1,5 @@
 import { formatUsd } from '@/lib/format'
-import type { Basket, DeliveryArea, DeliveryZone, Product, PromoCode } from '@/lib/types'
+import type { Basket, DeliveryArea, DeliveryZone, Product, PromoCode, Store } from '@/lib/types'
 import type { BasketLine, BasketState } from './state'
 
 export interface PricedLine extends BasketLine {
@@ -12,6 +12,8 @@ export interface PricedLine extends BasketLine {
   totalCents: number
   /** False when the item is out of stock or hidden; it isn't charged and must be removed. */
   available: boolean
+  /** The store our shopper buys it at. Null for a ready-made basket with no items. */
+  store: Store | null
 }
 
 export type PromoResult =
@@ -25,6 +27,11 @@ export interface PricedBasket {
   subtotalCents: number
   promo: PromoResult
   discountCents: number
+  /** GCT on the items after any promo discount; never on delivery. */
+  taxCents: number
+  taxPercent: number
+  /** The stores the items come from. An order is bought at one store only. */
+  stores: Store[]
   zone: DeliveryZone | null
   /** The chosen community, when the parish is charged per community. */
   area: DeliveryArea | null
@@ -46,6 +53,23 @@ export interface Catalogue {
   promos: PromoCode[]
   /** Turns community fees, set in J$, into US dollars. */
   jmdPerUsd: number
+  /** Jamaica's GCT on goods, in percent (15). Not charged on delivery. */
+  taxPercent: number
+}
+
+/**
+ * GCT on the items, after any promo discount, in US cents. The checkout database function works
+ * it out the same way (rounded to the nearest cent), so the two always agree.
+ */
+export function itemsTaxCents(netItemsCents: number, taxPercent: number): number {
+  if (netItemsCents <= 0 || taxPercent <= 0) return 0
+  return Math.round((netItemsCents * taxPercent) / 100)
+}
+
+/** The one store a ready-made basket is bought at: the store of its products. */
+export function basketStore(basket: Basket, products: Product[]): Store | null {
+  const first = products.find((p) => p.id === basket.items[0]?.productId)
+  return first?.store ?? null
 }
 
 /**
@@ -73,6 +97,7 @@ function priceLine(line: BasketLine, catalogue: Catalogue): PricedLine | null {
       unitCents: p.priceCents,
       totalCents: available ? p.priceCents * line.quantity : 0,
       available,
+      store: p.store,
     }
   }
   const b = catalogue.baskets.find((x) => x.id === line.id)
@@ -90,6 +115,7 @@ function priceLine(line: BasketLine, catalogue: Catalogue): PricedLine | null {
     unitCents: b.priceCents,
     totalCents: available ? b.priceCents * line.quantity : 0,
     available,
+    store: basketStore(b, catalogue.products),
   }
 }
 
@@ -123,7 +149,8 @@ export function checkPromo(
 /**
  * Prices a basket from the live catalogue. The same function runs on the basket page and again
  * at checkout, so what the sender sees is what they pay. Promo codes come off the goods, not
- * the delivery fee.
+ * the delivery fee; GCT is charged on the goods after the discount, never on delivery. Every
+ * item must come from one store: a second store is a separate order.
  */
 export function priceBasket(
   state: BasketState,
@@ -144,6 +171,9 @@ export function priceBasket(
   const deliveryCents = zone && !needsArea && lines.length ? (feeCents ?? null) : null
   const shortOfMinimumCents = zone ? Math.max(0, zone.minOrderCents - subtotalCents) : 0
   const hasUnavailable = lines.some((l) => !l.available)
+  const taxPercent = catalogue.taxPercent
+  const taxCents = itemsTaxCents(subtotalCents - discountCents, taxPercent)
+  const stores = [...new Set(lines.flatMap((l) => (l.store ? [l.store] : [])))]
 
   return {
     lines,
@@ -151,11 +181,14 @@ export function priceBasket(
     subtotalCents,
     promo,
     discountCents,
+    taxCents,
+    taxPercent,
+    stores,
     zone,
     area,
     needsArea,
     deliveryCents,
-    totalCents: subtotalCents - discountCents + (deliveryCents ?? 0),
+    totalCents: subtotalCents - discountCents + taxCents + (deliveryCents ?? 0),
     shortOfMinimumCents,
     hasUnavailable,
     canCheckout:
@@ -163,6 +196,7 @@ export function priceBasket(
       zone !== null &&
       !needsArea &&
       shortOfMinimumCents === 0 &&
-      !hasUnavailable,
+      !hasUnavailable &&
+      stores.length <= 1,
   }
 }

@@ -95,10 +95,15 @@ export async function savePrices(rows: ProductPriceInput[], rules: PricingRules)
 }
 
 /** Save the exchange rate and markup; optionally reprice every product that has a J$ price. */
-export async function savePricing(rules: PricingRules, reprice: boolean): Promise<number> {
+export async function savePricing(
+  rules: PricingRules,
+  reprice: boolean,
+  taxPercent: number,
+): Promise<number> {
   if (isDemoMode()) {
     demo.settings.jmdPerUsd = rules.jmdPerUsd
     demo.settings.markupPercent = rules.markupPercent
+    demo.settings.taxPercent = taxPercent
     if (!reprice) return 0
     let n = 0
     for (const p of demo.products) {
@@ -112,6 +117,8 @@ export async function savePricing(rules: PricingRules, reprice: boolean): Promis
   const { error } = await db.from('settings').upsert([
     { key: 'exchange_rate', value: { jmd_per_usd: rules.jmdPerUsd } },
     { key: 'pricing', value: { markup_percent: rules.markupPercent } },
+    // GCT on goods at checkout; the database's create_order reads the same row.
+    { key: 'tax', value: { percent: taxPercent } },
   ])
   if (error) throw new Error(`Saving the rate failed: ${error.message}`)
   if (!reprice) return 0

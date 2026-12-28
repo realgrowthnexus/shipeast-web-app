@@ -36,6 +36,7 @@ for "Success" before moving to the next file.
 | 17  | `supabase/migrations/0017_delivery_areas.sql`              | St. Thomas delivery fee by community (Derion's 38 communities); checkout charges it |
 | 18  | `supabase/migrations/0018_stores.sql`                      | Two stores (PriceSmart, Gibbo Trading), the catalogue import and one-step repricing |
 | 19  | `supabase/migrations/0019_security_hardening.sql`          | Drivers change only their status; trigger functions off the API; upload limits      |
+| 20  | `supabase/migrations/0020_gct_and_one_store.sql`           | 15% GCT on items (not delivery) at checkout; one store per order                    |
 
 ## Applied to the live database
 
@@ -107,6 +108,15 @@ the API; every helper has a fixed search path; photo buckets take only images (P
 driver documents), 5 MB for product photos and 10 MB for proof photos. It needs no code, so it
 can run at any time. One setting is a dashboard switch, not SQL: **Authentication → Providers
 → Email → "Prevent use of leaked passwords"** should be on.
+
+**0020: GCT and one store per order** (Derion's answers, December 2026). **Run it only after
+its code is live.** Before 0020 the app reads no `tax` setting and charges no GCT, matching the
+old checkout. 0020 adds the `tax` setting (15%), so the shop and the database both start
+charging it once the settings cache refreshes (a few minutes). Orders placed in those minutes
+may get "a price changed" and go through on the next try. It also stops an order from holding
+items from both PriceSmart and Gibbo Trading. Tested on a scratch database with all 20 files:
+GCT of USD$23.44 on USD$156.24 of items, none on delivery; old code refused; mixed stores
+refused; a total without GCT refused by the table check.
 
 ## Admin accounts
 

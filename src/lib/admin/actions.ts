@@ -121,6 +121,7 @@ export async function savePricingAction(
   const parsed = pricingSettingsSchema.safeParse({
     jmdPerUsd: form.get('jmdPerUsd'),
     markupPercent: form.get('markupPercent'),
+    taxPercent: form.get('taxPercent'),
     reprice: form.get('reprice') === 'on',
   })
   if (!parsed.success) {
@@ -131,15 +132,15 @@ export async function savePricingAction(
     }
   }
   try {
-    const { jmdPerUsd, markupPercent, reprice } = parsed.data
-    const n = await savePricing({ jmdPerUsd, markupPercent }, reprice)
+    const { jmdPerUsd, markupPercent, taxPercent, reprice } = parsed.data
+    const n = await savePricing({ jmdPerUsd, markupPercent }, reprice, taxPercent)
     updateTag('settings')
     updateTag('catalogue')
     return {
       ok: true,
       message: reprice
-        ? `Saved. ${n} products repriced at J$${jmdPerUsd} = USD$1, ${markupPercent}% markup.`
-        : 'Saved. Product prices were left as they are.',
+        ? `Saved. ${n} products repriced at J$${jmdPerUsd} = USD$1, ${markupPercent}% markup. GCT at checkout: ${taxPercent}%.`
+        : `Saved. Product prices were left as they are. GCT at checkout: ${taxPercent}%.`,
     }
   } catch (e) {
     return { ok: false, message: e instanceof Error ? e.message : 'Saving failed. Try again.' }

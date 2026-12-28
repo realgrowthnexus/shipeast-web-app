@@ -161,6 +161,7 @@ export default async function ProductPage({ params }: PageProps<'/product/[slug]
                     aisle={shelfLink}
                     unitPrice={unitPrice}
                     jmdPerUsd={settings.jmdPerUsd}
+                    taxPercent={settings.taxPercent}
                     cutoff={earliestCutoff(zones)}
                     parishes={zones.map((z) => z.parish)}
                     control={

@@ -2,6 +2,8 @@
 
 import { z } from 'zod'
 import { getCatalogue } from '@/lib/data/catalogue'
+import { STORES } from '@/lib/stores'
+import { basketStore } from './pricing'
 import { readBasket, writeBasket } from './cookie'
 import {
   addLine,
@@ -10,6 +12,7 @@ import {
   removeLine,
   setProductQuantity as setProductLine,
   setQuantity,
+  type BasketState,
 } from './state'
 
 const target = z.object({
@@ -23,6 +26,28 @@ export type AddState =
   | { status: 'idle' }
   | { status: 'added'; name: string; count: number; at: number }
   | { status: 'error'; message: string }
+
+type Line = { kind: 'product' | 'basket'; id: string }
+
+/**
+ * Each order is bought at one store (Derion, December 2026): a second store is a new order. Returns
+ * the reason when `line` comes from another store than what is already in the basket.
+ */
+function otherStoreMessage(
+  basket: BasketState,
+  line: Line,
+  catalogue: Awaited<ReturnType<typeof getCatalogue>>,
+): string | null {
+  const storeOf = (l: Line) => {
+    if (l.kind === 'product') return catalogue.products.find((p) => p.id === l.id)?.store ?? null
+    const b = catalogue.baskets.find((x) => x.id === l.id)
+    return b ? basketStore(b, catalogue.products) : null
+  }
+  const store = storeOf(line)
+  const other = basket.lines.map(storeOf).find((s) => s && store && s !== store)
+  if (!store || !other) return null
+  return `Your basket is from ${STORES[other].name}. Each order comes from one store, so order ${STORES[store].name} items separately.`
+}
 
 export async function addToBasket(_prev: AddState, form: FormData): Promise<AddState> {
   const parsed = target
@@ -38,7 +63,11 @@ export async function addToBasket(_prev: AddState, form: FormData): Promise<AddS
       : catalogue.baskets.find((b) => b.id === id)
   if (!item) return { status: 'error', message: 'That item isn’t available right now.' }
 
-  const next = addLine(await readBasket(), parsed.data)
+  const current = await readBasket()
+  const mixed = otherStoreMessage(current, parsed.data, catalogue)
+  if (mixed) return { status: 'error', message: mixed }
+
+  const next = addLine(current, parsed.data)
   await writeBasket(next)
   return { status: 'added', name: item.name, count: countItems(next), at: Date.now() }
 }
@@ -114,9 +143,14 @@ export async function setProductQuantity(
   if (!parsed.success)
     return { status: 'error', message: 'We couldn’t change that. Try again.', at: Date.now() }
 
-  const { products } = await getCatalogue()
-  const product = products.find((p) => p.id === parsed.data.id && p.status !== 'hidden')
-  const result = setProductLine(await readBasket(), product, parsed.data.quantity)
+  const catalogue = await getCatalogue()
+  const product = catalogue.products.find((p) => p.id === parsed.data.id && p.status !== 'hidden')
+  const current = await readBasket()
+  if (product && parsed.data.quantity > 0) {
+    const mixed = otherStoreMessage(current, { kind: 'product', id: product.id }, catalogue)
+    if (mixed) return { status: 'error', message: mixed, at: Date.now() }
+  }
+  const result = setProductLine(current, product, parsed.data.quantity)
   if (!result.ok) return { status: 'error', message: result.message, at: Date.now() }
 
   await writeBasket(result.state)

@@ -59,6 +59,7 @@ export async function placeOrder(input: {
         expect: {
           subtotal_cents: priced.subtotalCents,
           discount_cents: priced.discountCents,
+          tax_cents: priced.taxCents,
           delivery_fee_cents: priced.deliveryCents ?? 0,
           total_cents: priced.totalCents,
         },
@@ -97,6 +98,8 @@ async function placeDemoOrder({
     subtotalCents: priced.subtotalCents,
     deliveryFeeCents: priced.deliveryCents ?? 0,
     discountCents: priced.discountCents,
+    taxCents: priced.taxCents,
+    taxPercent: priced.taxPercent,
     totalCents: priced.totalCents,
     jmdPerUsd,
     receiptTotalCents: null,
@@ -157,6 +160,9 @@ interface OrderRow {
   subtotal_cents: number
   delivery_fee_cents: number
   discount_cents: number
+  /** Missing on orders read before migration 0020. */
+  tax_cents?: number
+  tax_percent?: number | string
   total_cents: number
   jmd_per_usd: number
   receipt_total_cents: number | null
@@ -231,6 +237,8 @@ export async function getSenderOrder(token: string): Promise<SenderOrder | null>
     subtotalCents: o.subtotal_cents,
     deliveryFeeCents: o.delivery_fee_cents,
     discountCents: o.discount_cents,
+    taxCents: o.tax_cents ?? 0,
+    taxPercent: Number(o.tax_percent ?? 0),
     totalCents: o.total_cents,
     jmdPerUsd: Number(o.jmd_per_usd),
     receiptTotalCents: o.receipt_total_cents,

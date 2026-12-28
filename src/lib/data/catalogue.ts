@@ -60,7 +60,14 @@ export async function getCatalogue(): Promise<Catalogue> {
     loadPromos(),
     getSettings(),
   ])
-  return { products, baskets, zones, promos, jmdPerUsd: settings.jmdPerUsd }
+  return {
+    products,
+    baskets,
+    zones,
+    promos,
+    jmdPerUsd: settings.jmdPerUsd,
+    taxPercent: settings.taxPercent,
+  }
 }
 
 export type SearchHit =

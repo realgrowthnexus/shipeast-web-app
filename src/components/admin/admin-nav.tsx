@@ -8,7 +8,7 @@ import { cn } from '@/lib/cn'
 export const adminLinks = [
   { href: '/admin', label: 'Overview', icon: LayoutDashboard },
   { href: '/admin/prices', label: 'Prices and stock', icon: Tags },
-  { href: '/admin/settings', label: 'Exchange rate and markup', icon: Coins },
+  { href: '/admin/settings', label: 'Rate, markup and GCT', icon: Coins },
   { href: '/admin/zones', label: 'Delivery zones', icon: MapPin },
   { href: '/admin/messages', label: 'Messages', icon: Inbox },
 ] as const

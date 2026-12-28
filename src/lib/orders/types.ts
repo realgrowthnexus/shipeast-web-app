@@ -17,6 +17,9 @@ export interface SenderOrder {
   subtotalCents: number
   deliveryFeeCents: number
   discountCents: number
+  /** GCT on the items; 0 on orders placed before GCT was charged. */
+  taxCents: number
+  taxPercent: number
   totalCents: number
   jmdPerUsd: number
   receiptTotalCents: number | null
@@ -51,6 +54,7 @@ export type PlaceOrderError =
   | 'PROMO_USED_UP'
   | 'PROMO_ALREADY_USED'
   | 'PRICE_CHANGED'
+  | 'MIXED_STORES'
   | 'UNKNOWN'
 
 /** What each refusal from the database means to the sender. */
@@ -65,5 +69,7 @@ export const PLACE_ORDER_ERRORS: Record<PlaceOrderError, string> = {
   PROMO_USED_UP: 'That promo code has been fully used. Remove it and try again.',
   PROMO_ALREADY_USED: 'You’ve already used that promo code. Remove it and try again.',
   PRICE_CHANGED: 'A price changed while you were checking out. Check your basket and try again.',
+  MIXED_STORES:
+    'Each order is bought at one store. Keep one store’s items in your basket and order the other separately.',
   UNKNOWN: 'We couldn’t place your order. Nothing was charged. Please try again.',
 }

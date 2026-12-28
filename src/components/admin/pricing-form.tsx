@@ -6,19 +6,21 @@ import { Checkbox, describedBy, Field, Input } from '@/components/ui/field'
 import { savePricingAction } from '@/lib/admin/actions'
 import { usdCentsFromJmd } from '@/lib/admin/pricing'
 import { cn } from '@/lib/cn'
-import { formatJmd, formatUsd } from '@/lib/format'
+import { formatCount, formatJmd, formatUsd } from '@/lib/format'
 
 /**
- * The exchange rate and markup, with a live example so the effect on the shop is plain before
+ * The exchange rate, markup and GCT, with a live example so the effect on the shop is plain before
  * saving: "a J$1,000 shelf item sells for USD$6.25".
  */
 export function PricingForm({
   jmdPerUsd,
   markupPercent,
+  taxPercent,
   repriceable,
 }: {
   jmdPerUsd: number
   markupPercent: number
+  taxPercent: number
   /** How many products have a J$ price and will be repriced. */
   repriceable: number
 }) {
@@ -35,7 +37,7 @@ export function PricingForm({
 
   return (
     <form action={action} className="flex flex-col gap-5" noValidate>
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <Field
           id="jmdPerUsd"
           label="Exchange rate (J$ per USD$1)"
@@ -64,6 +66,19 @@ export function PricingForm({
             onChange={(ev) => setMarkup(ev.target.value)}
           />
         </Field>
+        <Field
+          id="taxPercent"
+          label="GCT (%)"
+          help="Added at checkout on the items, after any promo. Never on delivery."
+          error={e.taxPercent}
+        >
+          <Input
+            {...describedBy('taxPercent', e.taxPercent)}
+            name="taxPercent"
+            inputMode="decimal"
+            defaultValue={String(taxPercent)}
+          />
+        </Field>
       </div>
 
       <p
@@ -83,12 +98,12 @@ export function PricingForm({
       <Checkbox
         name="reprice"
         defaultChecked
-        label={`Reprice all ${repriceable} products now at this rate and markup`}
+        label={`Reprice all ${formatCount(repriceable)} products now at this rate and markup`}
       />
 
       <div className="flex flex-wrap items-center gap-4">
         <Button type="submit" disabled={pending}>
-          {pending ? 'Saving…' : 'Save rate and markup'}
+          {pending ? 'Saving…' : 'Save rate, markup and GCT'}
         </Button>
         {state && (
           <p role="status" className={cn('text-small', state.ok ? 'text-ok' : 'text-danger')}>
