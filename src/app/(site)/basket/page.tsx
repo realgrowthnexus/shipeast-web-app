@@ -30,6 +30,7 @@ import { MAX_QUANTITY } from '@/lib/basket/state'
 import { getCatalogue } from '@/lib/data/catalogue'
 import { getSettings } from '@/lib/data/site'
 import { isOrderNumber } from '@/lib/ids'
+import { STORES } from '@/lib/stores'
 import { formatClockTime, formatJmd, formatUsd, usdCentsToJmd } from '@/lib/format'
 import { SubmitOnChangeSelect } from './submit-on-change'
 
@@ -109,6 +110,12 @@ async function BasketView({
             Prices are today’s, so the total may differ a little from last time.
           </Alert>
         )}
+        {priced.stores.length > 1 && (
+          <Alert tone="warn" title="Your basket has items from two stores">
+            Each order is bought at one store. Remove one store’s items to check out, then order
+            them separately.
+          </Alert>
+        )}
         {priced.hasUnavailable && (
           <Alert tone="warn" title="Some items aren’t available today">
             Remove them to continue. You aren’t charged for them.
@@ -131,9 +138,16 @@ async function BasketView({
         aria-labelledby="summary"
         className="flex flex-col gap-5 self-start rounded-lg border border-line bg-surface p-card-lg lg:sticky lg:top-24"
       >
-        <h2 id="summary" className="text-h3 text-ink">
-          Order summary
-        </h2>
+        <div>
+          <h2 id="summary" className="text-h3 text-ink">
+            Order summary
+          </h2>
+          {priced.stores.length === 1 && (
+            <p className="mt-1 text-small text-ink-muted">
+              Bought at {STORES[priced.stores[0]].place}
+            </p>
+          )}
+        </div>
 
         {/* Keyed so React's post-action form reset shows the saved parish, not the first one. */}
         <form
@@ -425,8 +439,17 @@ function Totals({ priced, rate }: { priced: PricedBasket; rate: number }) {
           <dd className="tabular-nums">-{formatUsd(priced.discountCents)}</dd>
         </div>
       )}
+      {priced.taxCents > 0 && (
+        <div className={row}>
+          <dt>GCT ({priced.taxPercent}%) on items</dt>
+          <dd className="tabular-nums">{formatUsd(priced.taxCents)}</dd>
+        </div>
+      )}
       <div className={row}>
-        <dt>Delivery</dt>
+        <dt>
+          Delivery
+          {priced.taxCents > 0 && <span className="text-ink-muted"> (no GCT)</span>}
+        </dt>
         <dd className="tabular-nums">
           {priced.deliveryCents === null ? (
             <span className="text-ink-muted">
@@ -451,6 +474,7 @@ function Totals({ priced, rate }: { priced: PricedBasket; rate: number }) {
 }
 
 function checkoutBlocker(priced: PricedBasket): string | null {
+  if (priced.stores.length > 1) return 'Keep items from one store'
   if (priced.hasUnavailable) return 'Remove unavailable items first'
   if (!priced.zone) return 'Choose a parish first'
   if (priced.needsArea) return 'Choose a community first'

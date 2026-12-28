@@ -7,6 +7,8 @@ export function OrderSummary({
   lines,
   subtotalCents,
   discountCents,
+  taxCents,
+  taxPercent,
   deliveryCents,
   totalCents,
   jmdPerUsd,
@@ -17,6 +19,9 @@ export function OrderSummary({
   lines: { key: string; name: string; quantity: number; totalCents: number }[]
   subtotalCents: number
   discountCents: number
+  /** GCT on the items; hidden when 0 (orders placed before GCT was charged). */
+  taxCents: number
+  taxPercent: number
   deliveryCents: number
   totalCents: number
   jmdPerUsd: number
@@ -57,8 +62,17 @@ export function OrderSummary({
             <dd className="tabular-nums">-{formatUsd(discountCents)}</dd>
           </div>
         )}
+        {taxCents > 0 && (
+          <div className={row}>
+            <dt>GCT ({taxPercent}%) on items</dt>
+            <dd className="tabular-nums">{formatUsd(taxCents)}</dd>
+          </div>
+        )}
         <div className={row}>
-          <dt>Delivery to {parish}</dt>
+          <dt>
+            Delivery to {parish}
+            {taxCents > 0 && <span className="text-ink-muted"> (no GCT)</span>}
+          </dt>
           <dd className="tabular-nums">{formatUsd(deliveryCents)}</dd>
         </div>
         <div className={cn(row, 'items-baseline border-t border-line pt-3')}>

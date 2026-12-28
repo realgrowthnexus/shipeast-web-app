@@ -9,6 +9,8 @@ import type { DeliveryZone, Faq, SiteSettings } from '@/lib/types'
 export const settings: SiteSettings = {
   jmdPerUsd: 160,
   markupPercent: 0,
+  // Derion, December 2026: 15% GCT on products, not on delivery.
+  taxPercent: 15,
   // Derion's WhatsApp and phone (docs/CLIENT-NOTES.md). Links hide when a number is empty.
   whatsapp: '18767974301',
   phone: '18767974301',

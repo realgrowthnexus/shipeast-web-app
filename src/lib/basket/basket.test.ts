@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import * as demo from '@/lib/demo'
-import { areaFeeCents, checkPromo, priceBasket, type Catalogue } from './pricing'
+import {
+  areaFeeCents,
+  basketStore,
+  checkPromo,
+  itemsTaxCents,
+  priceBasket,
+  type Catalogue,
+} from './pricing'
 import {
   addLine,
   countItems,
@@ -20,6 +27,8 @@ const catalogue: Catalogue = {
   zones: demo.zones,
   promos: demo.promos,
   jmdPerUsd: 160,
+  // The older tests check totals without tax; GCT has its own tests below.
+  taxPercent: 0,
 }
 const rice = demo.products.find((p) => p.slug === 'long-grain-rice-10lb')!
 const coffee = demo.products.find((p) => p.slug === 'ground-coffee-24oz')!
@@ -172,6 +181,59 @@ describe('pricing', () => {
     )
     expect(p.discountCents).toBe(Math.round(rice.priceCents * 4 * 0.1))
     expect(p.totalCents).toBe(p.subtotalCents - p.discountCents + kingston.feeCents)
+  })
+})
+
+describe('GCT (Derion, December 2026: 15% on the items, not on delivery)', () => {
+  const taxed: Catalogue = { ...catalogue, taxPercent: 15 }
+
+  it('adds 15% of the items to the total, and none on delivery', () => {
+    const p = priceBasket(withRice(2, { zoneId: kingston.id }), taxed, now)
+    expect(p.taxCents).toBe(Math.round(rice.priceCents * 2 * 0.15))
+    expect(p.totalCents).toBe(p.subtotalCents + p.taxCents + kingston.feeCents)
+  })
+
+  it('charges GCT on the items after the promo discount', () => {
+    const p = priceBasket(withRice(4, { zoneId: kingston.id, promoCode: 'family10' }), taxed, now)
+    expect(p.taxCents).toBe(itemsTaxCents(p.subtotalCents - p.discountCents, 15))
+    expect(p.totalCents).toBe(p.subtotalCents - p.discountCents + p.taxCents + kingston.feeCents)
+  })
+
+  it('rounds to the cent and never goes below zero', () => {
+    expect(itemsTaxCents(5315, 15)).toBe(797)
+    expect(itemsTaxCents(1, 15)).toBe(0)
+    expect(itemsTaxCents(0, 15)).toBe(0)
+    expect(itemsTaxCents(1000, 0)).toBe(0)
+  })
+})
+
+describe('one store per order', () => {
+  const gibboCoffee = { ...coffee, id: 'gibbo-coffee', store: 'gibbo' as const }
+  const twoStores: Catalogue = { ...catalogue, products: [...catalogue.products, gibboCoffee] }
+
+  it('names the store of a one-store basket', () => {
+    const p = priceBasket(withRice(1, { zoneId: kingston.id }), twoStores, now)
+    expect(p.stores).toEqual([rice.store])
+  })
+
+  it('blocks checkout when the basket mixes two stores', () => {
+    const state: BasketState = {
+      ...withRice(1, { zoneId: kingston.id }),
+      lines: [
+        { kind: 'product', id: rice.id, quantity: 1 },
+        { kind: 'product', id: gibboCoffee.id, quantity: 1 },
+      ],
+    }
+    const p = priceBasket(state, twoStores, now)
+    expect(p.stores.sort()).toEqual(['gibbo', 'pricesmart'])
+    expect(p.canCheckout).toBe(false)
+  })
+
+  it('takes a ready-made basket’s store from its products', () => {
+    const b = demo.baskets[0]
+    expect(basketStore(b, demo.products)).toBe(
+      demo.products.find((x) => x.id === b.items[0].productId)?.store,
+    )
   })
 })
 

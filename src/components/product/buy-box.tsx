@@ -20,6 +20,7 @@ export function BuyBox({
   aisle,
   unitPrice,
   jmdPerUsd,
+  taxPercent,
   cutoff,
   parishes,
   control,
@@ -29,6 +30,8 @@ export function BuyBox({
   aisle: { name: string; href: string } | null
   unitPrice: string | null
   jmdPerUsd: number
+  /** GCT added to the items at checkout; 0 hides the line. */
+  taxPercent: number
   /** Earliest same-day cut-off, `HH:MM`, or null when no zone is open. */
   cutoff: string | null
   parishes: string[]
@@ -61,6 +64,7 @@ export function BuyBox({
         {unitPrice && <p className="w-full text-small text-ink-body tabular-nums">{unitPrice}</p>}
         <p className="mt-1 w-full text-xs text-ink-muted">
           You pay in US dollars. J$ is a guide at {formatJmd(jmdPerUsd)} to {formatUsd(100)}.
+          {taxPercent > 0 && ` Prices are before ${taxPercent}% GCT, added at checkout.`}
         </p>
       </div>
 

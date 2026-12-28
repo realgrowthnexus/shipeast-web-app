@@ -282,6 +282,16 @@ the browser bundle or git history, 0 known vulnerable packages. Left for the own
 leaked-password protection in Supabase Auth. Derion's reply to the December 24 questions is on
 WhatsApp, which Claude can't read: the owner pastes it in.
 
+**December 28, later: Derion's answers to the four questions** (WhatsApp, pasted by the owner):
+(1) sell alcohol too: it was already visible in Gibbo's Beverages; (2) one store per order: a
+basket now refuses another store's item and checkout refuses a mixed basket (also in
+`create_order`); (3) 12% markup for both stores, adjustable in admin: the single markup setting
+covers both, the live reprice waits on the owner's OK; (4) delivery stays separate; (5) new:
+**15% GCT on the products only, not on delivery or service fees, shown on the receipt**: in the
+basket, checkout, every order page and the receipt, with the rate in Admin → Rate, markup and
+GCT. Migration 0020 runs after the code is live. Open question for Derion: many basic foods
+are GCT-exempt in Jamaica; for now 15% applies to every item, as he asked.
+
 **Done before this** (details in `docs/HANDOFF.md` and `docs/DESIGN-DECISIONS.md`): design
 system (#20), brain and skills (#21, #22), earlier home, header and footer (#23), `/shop`,
 `/baskets`, `/how-it-works`, `/about` (#24), light header, heroes and the shop listing

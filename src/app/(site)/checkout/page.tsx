@@ -72,6 +72,8 @@ async function CheckoutView() {
           }))}
           subtotalCents={priced.subtotalCents}
           discountCents={priced.discountCents}
+          taxCents={priced.taxCents}
+          taxPercent={priced.taxPercent}
           deliveryCents={priced.deliveryCents ?? 0}
           totalCents={priced.totalCents}
           jmdPerUsd={settings.jmdPerUsd}

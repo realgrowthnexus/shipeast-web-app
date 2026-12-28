@@ -32,6 +32,10 @@ export const pricingSettingsSchema = z.object({
     .number({ error: 'Enter the markup in percent.' })
     .min(0, 'The markup can’t be below 0%.')
     .max(200, 'The markup can’t be above 200%.'),
+  taxPercent: z.coerce
+    .number({ error: 'Enter the GCT rate in percent.' })
+    .min(0, 'GCT can’t be below 0%.')
+    .max(30, 'GCT can’t be above 30%.'),
   /** Also work out every product's USD price again at the new rate and markup. */
   reprice: z.boolean().default(true),
 })

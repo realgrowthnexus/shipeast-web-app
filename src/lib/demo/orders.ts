@@ -57,7 +57,10 @@ const base: Omit<SenderOrder, 'orderNo' | 'token' | 'status' | 'events' | 'photo
   subtotalCents: 5315,
   deliveryFeeCents: 800,
   discountCents: 0,
-  totalCents: 6115,
+  // 15% GCT on the items (USD$53.15), not on delivery.
+  taxCents: 797,
+  taxPercent: 15,
+  totalCents: 6912,
   jmdPerUsd: 157,
   receiptTotalCents: null,
   receiverName: null,

@@ -135,6 +135,8 @@ export interface SiteSettings {
   jmdPerUsd: number
   /** ShipEast's markup on the J$ shelf price, in percent. */
   markupPercent: number
+  /** GCT on goods, in percent (Jamaica: 15). Added to the items, never to delivery. */
+  taxPercent: number
   whatsapp: string
   phone: string
   email: string

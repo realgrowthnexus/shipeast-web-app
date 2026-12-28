@@ -151,8 +151,17 @@ async function Receipt({ params }: PageProps<'/account/orders/[orderRef]/receipt
               <dd className="tabular-nums">−{formatUsd(order.discountCents)}</dd>
             </div>
           )}
+          {order.taxCents > 0 && (
+            <div className={row}>
+              <dt>GCT ({order.taxPercent}%) on items</dt>
+              <dd className="tabular-nums">{formatUsd(order.taxCents)}</dd>
+            </div>
+          )}
           <div className={row}>
-            <dt>Delivery to {order.parish}</dt>
+            <dt>
+              Delivery to {order.parish}
+              {order.taxCents > 0 && <span className="text-ink-muted"> (no GCT)</span>}
+            </dt>
             <dd className="tabular-nums">{formatUsd(order.deliveryFeeCents)}</dd>
           </div>
           <div className={`${row} border-t border-line pt-2 text-lead font-bold`}>
