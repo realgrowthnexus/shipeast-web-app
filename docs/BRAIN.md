@@ -292,6 +292,19 @@ basket, checkout, every order page and the receipt, with the rate in Admin → R
 GCT. Migration 0020 runs after the code is live. Open question for Derion: many basic foods
 are GCT-exempt in Jamaica; for now 15% applies to every item, as he asked.
 
+**December 31: shipeastja.com is live on Hostinger.** The owner dropped Vercel (paused account).
+The site runs as a Node.js app on the owner's Hostinger account (Business plan, user u543295433,
+which also hosts an unrelated site: leave it alone). GitHub is connected in hPanel, so pushes to the
+auto-deploy branch rebuild the site (it was set to the PR #48 branch; after that PR merges, point it
+at `main`). Hostinger's build servers refuse loopback connections, so `next.config.ts` runs
+Turbopack's PostCSS in worker threads. Behind Hostinger's proxy `request.url` is `0.0.0.0:3000`,
+so the public address comes from `NEXT_PUBLIC_SITE_URL` (`https://shipeastja.com`) and the
+visitor's Host header; never build links or origin checks from `request.url`. Environment
+variables are set in hPanel (`SUPABASE_SERVICE_ROLE_KEY` must be there or the build fails); the
+PayPal keys are sandbox (`PAYPAL_ENV=sandbox`) until Derion's live keys arrive. Tested live: pages,
+security headers, both stores, GCT, one store per order, a bank-transfer order and a PayPal
+sandbox order (test orders deleted). `admin.shipeastja.com` in the DNS belongs to the other app.
+
 **Done before this** (details in `docs/HANDOFF.md` and `docs/DESIGN-DECISIONS.md`): design
 system (#20), brain and skills (#21, #22), earlier home, header and footer (#23), `/shop`,
 `/baskets`, `/how-it-works`, `/about` (#24), light header, heroes and the shop listing

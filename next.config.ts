@@ -6,9 +6,10 @@ import type { NextConfig } from 'next'
  * sites carry only our origin, and powerful browser features are off except what the driver app
  * may need on our own pages. No full content-security policy yet: PayPal's checkout script loads
  * from several PayPal hosts, so a strict policy needs its own testing with live keys. HTTPS-only
- * (HSTS) is already sent by Vercel for this domain.
+ * (HSTS) is sent here, as not every host adds it.
  */
 const securityHeaders = [
+  { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
   { key: 'X-Frame-Options', value: 'DENY' },
   {
     key: 'Content-Security-Policy',
@@ -28,6 +29,11 @@ const nextConfig: NextConfig = {
     return [{ source: '/:path*', headers: securityHeaders }]
   },
   cacheComponents: true,
+  experimental: {
+    // Run PostCSS (Tailwind) in worker threads, not child processes on a loopback port: Hostinger's
+    // build servers refuse loopback connections, so the child-process mode fails there.
+    turbopackPluginRuntimeStrategy: 'workerThreads',
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {

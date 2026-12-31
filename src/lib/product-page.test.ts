@@ -92,7 +92,9 @@ describe('basketsWith', () => {
   it('drops a basket that cannot be ordered today (the hamper holds sold-out coffee)', () => {
     const coffee = bySlug('ground-coffee-24oz')
     expect(basketsWith(coffee.id, summaries, listed)).toEqual([])
-    for (const p of listed)
+    // Only items inside a basket can bring one back, so check every one of those.
+    const inBaskets = new Set(baskets.flatMap((b) => b.items.map((i) => i.productId)))
+    for (const p of listed.filter((x) => inBaskets.has(x.id)))
       for (const b of basketsWith(p.id, summaries, listed))
         expect(b.row.summary.basket.slug).not.toBe('christmas-hamper')
   })
