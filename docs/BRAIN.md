@@ -345,6 +345,14 @@ pages, and the top strip shows a live "Same-day orders open, 2h 10m left" chip i
 Section spacing is tighter (48-64px) and every page column lines up with the header edge
 (`--container-page` is now 80rem).
 
+**January 1, later: SEO, AEO and GEO** (`docs/seo/PLAN.md`). Keyword-led titles, 140-160
+character descriptions, canonicals and share cards on every page (`src/lib/seo.ts`); one business
+entity in the schema (address, phone, TRN, hours, payment), HowTo, Service, Product, Blog and
+BlogPosting data; robots.txt welcomes the AI crawlers and blocks private pages; the sitemap has
+priorities and the blog; `/llms.txt` and `/llms-full.txt` are built from live data; `/blog` has six
+guides. Owner: verify Search Console and Bing (env `GOOGLE_SITE_VERIFICATION`,
+`BING_SITE_VERIFICATION`), submit the sitemap, set up a Google Business Profile.
+
 **Done before this** (details in `docs/HANDOFF.md` and `docs/DESIGN-DECISIONS.md`): design
 system (#20), brain and skills (#21, #22), earlier home, header and footer (#23), `/shop`,
 `/baskets`, `/how-it-works`, `/about` (#24), light header, heroes and the shop listing

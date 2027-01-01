@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Container, PageIntro } from '@/components/site/page-intro'
@@ -12,7 +13,9 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<'/legal/[slug]'>): Promise<Metadata> {
   const page = await getLegalPage((await params).slug)
-  return page ? { title: page.title, description: page.summary } : {}
+  return page
+    ? pageMetadata({ title: page.title, path: `/legal/${page.slug}`, description: page.summary })
+    : {}
 }
 
 const titles: Record<string, string> = {

@@ -1,5 +1,6 @@
 import { ArrowRight, Mail, MessageCircle } from 'lucide-react'
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
 import Link from 'next/link'
 import { Reveal } from '@/components/motion/reveal'
 import { FaqList } from '@/components/pages/guide/faq-list'
@@ -14,10 +15,12 @@ import { TrustStrip } from '@/components/sections/trust-strip'
 import { PageBreadcrumb } from '@/components/sections/page-breadcrumb'
 import { ExploreMore } from '@/components/sections/explore-more'
 
-export const metadata: Metadata = {
-  title: 'Questions and answers',
-  description: 'Answers about ordering, paying, substitutions, delivery, refunds and accounts.',
-}
+export const metadata: Metadata = pageMetadata({
+  title: 'Sending Groceries to Jamaica: Questions Answered',
+  path: '/faq',
+  description:
+    'Answers about sending groceries to family in Jamaica: how to order and pay in USD, out-of-stock items, delivery areas and times, refunds and your account.',
+})
 
 const groups: Faq['group'][] = [
   'Ordering',

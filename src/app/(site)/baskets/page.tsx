@@ -1,5 +1,6 @@
 import { Gift } from 'lucide-react'
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
 import { AfterYouOrder } from '@/components/pages/baskets/after-you-order'
 import { BasketRowCard } from '@/components/pages/baskets/basket-row'
 import { BasketsHero } from '@/components/pages/baskets/baskets-hero'
@@ -16,11 +17,12 @@ import { TrustStrip } from '@/components/sections/trust-strip'
 import { PageBreadcrumb } from '@/components/sections/page-breadcrumb'
 import { ExploreMore } from '@/components/sections/explore-more'
 
-export const metadata: Metadata = {
-  title: 'Ready-made baskets',
+export const metadata: Metadata = pageMetadata({
+  title: 'Grocery and Care Baskets for Family in Jamaica',
+  path: '/baskets',
   description:
-    'Family food baskets, baby care packs, pharmacy packs and Christmas hampers. See every item and what you save, pay in US dollars, and we deliver in St. Thomas and Kingston.',
-}
+    'Ready-made grocery, baby and pharmacy baskets for family in Jamaica, at one price in US dollars. See every item; we shop and deliver in St. Thomas and Kingston.',
+})
 
 /**
  * A shop price board, then every basket opened up: its items at today's shop price and the

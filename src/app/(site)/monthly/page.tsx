@@ -8,6 +8,7 @@ import {
   Repeat2,
 } from 'lucide-react'
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
 import { IconList } from '@/components/pages/company/icon-list'
 import { PhotoHero } from '@/components/pages/company/photo-hero'
 import { Steps } from '@/components/pages/company/steps'
@@ -20,11 +21,12 @@ import { TrustStrip } from '@/components/sections/trust-strip'
 import { PageBreadcrumb } from '@/components/sections/page-breadcrumb'
 import { ExploreMore } from '@/components/sections/explore-more'
 
-export const metadata: Metadata = {
-  title: 'Monthly orders',
+export const metadata: Metadata = pageMetadata({
+  title: 'Monthly Grocery Orders for Family in Jamaica',
+  path: '/monthly',
   description:
-    'Set up Mum’s basket once and send it again every month, or reorder any past order in one tap.',
-}
+    "Send your family's groceries in Jamaica every month: save the basket once, reorder in one tap, pay in US dollars and get receipt and door photos every time.",
+})
 
 /** True of every order, whether or not monthly orders are switched on. */
 const benefits = [

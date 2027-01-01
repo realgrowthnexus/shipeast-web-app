@@ -10,6 +10,7 @@ import {
   RotateCcw,
 } from 'lucide-react'
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
 import Link from 'next/link'
 import { Reveal, Stagger, StaggerItem } from '@/components/motion/reveal'
 import { PhotoHero } from '@/components/pages/company/photo-hero'
@@ -23,10 +24,12 @@ import { TrustStrip } from '@/components/sections/trust-strip'
 import { PageBreadcrumb } from '@/components/sections/page-breadcrumb'
 import { ExploreMore } from '@/components/sections/explore-more'
 
-export const metadata: Metadata = {
-  title: 'Contact us',
-  description: 'Message ShipEast by WhatsApp or email about an order, delivery or payment.',
-}
+export const metadata: Metadata = pageMetadata({
+  title: 'Contact ShipEast by WhatsApp, Email or Phone',
+  path: '/contact',
+  description:
+    'Talk to a person at ShipEast about an order, a delivery or a payment. WhatsApp, email or phone; we are in St. Thomas, Jamaica and answer during business hours.',
+})
 
 const shortcuts = [
   { href: '/track', icon: PackageSearch, title: 'Track an order', body: 'Receipt and door photos' },

@@ -26,6 +26,12 @@ const GUIDES: Guide[] = [
     photo: 'basketFood',
   },
   {
+    href: '/blog',
+    title: 'Guides for senders',
+    body: 'Plain answers on sending groceries home to Jamaica.',
+    photo: 'homeBasketBags',
+  },
+  {
     href: '/gifts',
     title: 'Gifts for family',
     body: 'Birthdays, Christmas and back to school.',
