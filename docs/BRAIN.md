@@ -333,6 +333,18 @@ to the next guide pages). The footer gained "Pay in US dollars" badges, a secure
 a WhatsApp link; the support button now uses the official WhatsApp logo and colours. Search data
 added: FAQPage on the question blocks, WebSite with a site search box.
 
+**January 1, later: polish v1 (softness, smoothness, liveness).** Corners one step rounder
+(buttons and inputs 12px, cards 16px, panels 20px); every button's hover colour slides in, with a
+soft shadow and a gentle press; inputs get a soft focus glow; link cards lift (`soft-lift`).
+In-page links scroll smoothly (`data-scroll-behavior="smooth"`). The FAQ lists on /faq and
+/delivery glide open and shut like the home one, and every native `<details>` glides where the
+browser can. Moving between pages shows a thin signal-red loading line at the top and the new
+page fades up into place (`src/components/motion/route-motion.tsx`). Guide-page sections rise in
+as they scroll into view (CSS scroll-driven `scroll-reveal`), a back-to-top button appears on long
+pages, and the top strip shows a live "Same-day orders open, 2h 10m left" chip in Jamaica time.
+Section spacing is tighter (48-64px) and every page column lines up with the header edge
+(`--container-page` is now 80rem).
+
 **Done before this** (details in `docs/HANDOFF.md` and `docs/DESIGN-DECISIONS.md`): design
 system (#20), brain and skills (#21, #22), earlier home, header and footer (#23), `/shop`,
 `/baskets`, `/how-it-works`, `/about` (#24), light header, heroes and the shop listing

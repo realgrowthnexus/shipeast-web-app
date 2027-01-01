@@ -3,7 +3,7 @@ import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 
 const control =
-  'w-full rounded-md border-control border-line-strong bg-surface px-3.5 text-body text-ink placeholder:text-ink-muted transition-colors hover:border-ink-muted focus:border-crimson focus:ring-1 focus:ring-crimson focus:outline-none focus-visible:outline-none aria-[invalid=true]:border-danger disabled:border-line disabled:bg-page disabled:text-ink-muted'
+  'w-full rounded-md border-control border-line-strong bg-surface px-3.5 text-body text-ink placeholder:text-ink-muted transition-[border-color,box-shadow] duration-200 ease-out-soft hover:border-ink-muted focus:border-crimson focus:ring-4 focus:ring-surface-selected focus:outline-none focus-visible:outline-none aria-[invalid=true]:border-danger disabled:border-line disabled:bg-page disabled:text-ink-muted'
 
 /**
  * Label, control, help and error in one block. The label is always visible (never a

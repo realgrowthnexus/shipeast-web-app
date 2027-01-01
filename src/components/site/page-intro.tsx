@@ -21,7 +21,7 @@ export function PageIntro({
   const dark = tone === 'crimson'
   return (
     <div className={cn(dark ? 'bg-crimson text-on-dark' : 'border-b border-line')}>
-      <div className="mx-auto grid w-full max-w-6xl gap-8 gutter section-sm lg:grid-cols-[1fr_auto] lg:items-end">
+      <div className="mx-auto grid w-full max-w-wide gap-8 gutter section-sm lg:grid-cols-[1fr_auto] lg:items-end">
         <div className="max-w-2xl animate-rise">
           {eyebrow && (
             <p className={cn('mb-3 eyebrow', dark ? 'text-blush' : 'text-crimson')}>{eyebrow}</p>
@@ -41,5 +41,5 @@ export function PageIntro({
 
 /** Standard page width and side padding. */
 export function Container({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cn('mx-auto w-full max-w-6xl gutter', className)}>{children}</div>
+  return <div className={cn('mx-auto w-full max-w-wide gutter', className)}>{children}</div>
 }

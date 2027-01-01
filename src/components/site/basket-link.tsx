@@ -9,7 +9,7 @@ function BasketButton({ count, className }: { count: number | null; className?: 
     <Link
       href="/basket"
       className={cn(
-        'relative flex min-h-control items-center gap-2 rounded-full bg-crimson px-4 font-bold text-on-dark transition-colors duration-150 hover:bg-crimson-deep active:translate-y-px',
+        'btn-slide relative flex min-h-control items-center gap-2 rounded-full bg-crimson px-4 font-bold text-on-dark transition-shadow duration-250 [--slide:var(--color-crimson-deep)] hover:shadow-lift active:scale-98',
         className,
       )}
     >

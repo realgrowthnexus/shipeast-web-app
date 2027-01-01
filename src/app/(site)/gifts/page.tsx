@@ -85,7 +85,7 @@ export default async function GiftsPage() {
                 href="#gift-baskets"
                 variant="ghost"
                 size="lg"
-                className="text-on-dark hover:bg-crimson-deep"
+                className="text-on-dark [--slide:var(--color-crimson-deep)]"
               >
                 See gift baskets
               </ButtonLink>
