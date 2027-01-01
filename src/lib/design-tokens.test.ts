@@ -196,10 +196,14 @@ function sourceFiles(dir: string): string[] {
   })
 }
 
-const files = sourceFiles(join(process.cwd(), 'src')).map((path) => ({
-  path: path.replace(process.cwd() + '/', ''),
-  text: readFileSync(path, 'utf8'),
-}))
+// Email HTML can't use the site's classes: email apps need inline CSS with hex values, so
+// src/lib/email/ writes the role colours out by hand and is checked by its own test instead.
+const files = sourceFiles(join(process.cwd(), 'src'))
+  .map((path) => ({
+    path: path.replace(process.cwd() + '/', ''),
+    text: readFileSync(path, 'utf8'),
+  }))
+  .filter((f) => !f.path.startsWith('src/lib/email/'))
 
 describe('components use tokens', () => {
   it.each([

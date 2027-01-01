@@ -310,9 +310,18 @@ with an oxblood "Next step" panel: confirm a bank transfer (amount must match th
 recorded through `record_payment`), confirm, take it on as driver ("I'll shop and deliver it"),
 start shopping, tick items (got it, not in stock, bought instead), receipt photo and J$ total,
 set off, door photo and receiver, close; plus failed delivery, cancel and refund. Photos are
-shrunk in the browser before upload. Migration 0021 applied live. Still missing before launch:
-order emails to the sender and to Derion, our own sender for sign-up emails, live PayPal keys,
-SMS (or softer wording), and approval of the draft legal pages.
+shrunk in the browser before upload. Migration 0021 applied live.
+
+**January 1, later: order emails.** Each step emails the sender once (bank transfer details,
+payment received, shopped with the receipt link, on the way, delivered with the door photo,
+couldn't deliver, cancelled, refunded), and Derion gets an alert for each new bank-transfer
+order and each paid order (`src/lib/email/`, log table `order_emails`, migration 0022 applied
+live). It sends through Resend (`RESEND_API_KEY`) or any SMTP mailbox (`SMTP_*`); with
+neither set, nothing is sent and orders still work. **Not sending on the live site until the
+owner adds one of those in hPanel** (plus `EMAIL_FROM`, `ORDER_ALERT_EMAIL`). Still missing
+before launch: that mailbox or key, our own sender for sign-up emails (the same SMTP details go
+into Supabase Auth), live PayPal keys, SMS (or softer wording), and approval of the draft legal
+pages.
 
 **Done before this** (details in `docs/HANDOFF.md` and `docs/DESIGN-DECISIONS.md`): design
 system (#20), brain and skills (#21, #22), earlier home, header and footer (#23), `/shop`,

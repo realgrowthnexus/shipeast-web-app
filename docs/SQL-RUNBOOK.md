@@ -38,6 +38,7 @@ for "Success" before moving to the next file.
 | 19  | `supabase/migrations/0019_security_hardening.sql`          | Drivers change only their status; trigger functions off the API; upload limits      |
 | 20  | `supabase/migrations/0020_gct_and_one_store.sql`           | 15% GCT on items (not delivery) at checkout; one store per order                    |
 | 21  | `supabase/migrations/0021_admin_orders.sql`                | Staff add receipt and door photos, so orders can be run from the admin panel        |
+| 22  | `supabase/migrations/0022_order_emails.sql`                | A log of order emails sent, so each step emails the sender (and Derion) only once   |
 
 ## Applied to the live database
 
@@ -126,6 +127,13 @@ every step from `/admin/orders` until the driver app exists. Policies only; safe
 Tested live with a temporary admin and two test orders (the full path to "closed", and
 cancel then refund); both orders, their photos and the temporary account were deleted, and the
 order numbers restart at SE-10001.
+
+**0022: order emails** (January 1, 2027, applied live through the Supabase connector). One
+row per order and email kind; the app claims the row before sending, so a step reached twice
+never emails twice. Server only (row security on, no policies). Safe at any time. Tested with a
+local build against the live database and a local mail catcher: two test orders produced
+every email (transfer instructions, alert to ShipEast, payment received, new paid order,
+shopped, on the way, delivered, cancelled), each once.
 
 ## Admin accounts
 
