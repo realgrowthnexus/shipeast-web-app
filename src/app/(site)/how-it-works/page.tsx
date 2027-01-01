@@ -1,4 +1,7 @@
 import type { Metadata } from 'next'
+import { JsonLd } from '@/components/sections/json-ld'
+import { site } from '@/lib/site'
+import { pageMetadata } from '@/lib/seo'
 import { HomeClosing } from '@/components/pages/home/closing'
 import { HomeQuestions } from '@/components/pages/home/questions'
 import { HiwFamily } from '@/components/pages/how-it-works/hiw-family'
@@ -21,11 +24,12 @@ import { PageBreadcrumb } from '@/components/sections/page-breadcrumb'
 import { ExploreMore } from '@/components/sections/explore-more'
 import { AtAGlance } from '@/components/sections/at-a-glance'
 
-export const metadata: Metadata = {
-  title: 'How it works',
+export const metadata: Metadata = pageMetadata({
+  title: 'How to Send Groceries to Family in Jamaica',
+  path: '/how-it-works',
   description:
-    'Follow one order from your phone to a door in St. Thomas or Kingston: the seven steps you can track, the receipt and door photos, what happens if something is out of stock, and what your family gets by text.',
-}
+    'How ShipEast works: fill a basket online and pay in US dollars. A driver buys it in Jamaica and delivers it, with photos of the till receipt and the door.',
+})
 
 /** How many basket lines the drawn proof pair shows. */
 const PROOF_LINES = 3
@@ -72,6 +76,51 @@ export default async function HowItWorksPage() {
 
   return (
     <>
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'HowTo',
+          name: 'How to send groceries to family in Jamaica with ShipEast',
+          description:
+            'Order groceries online from abroad, pay in US dollars, and a ShipEast driver buys them in Jamaica and delivers them with photo proof.',
+          totalTime: 'P1D',
+          supply: [{ '@type': 'HowToSupply', name: 'A PayPal account or a debit or credit card' }],
+          step: [
+            [
+              'Fill a basket',
+              'Choose groceries, household, pharmacy or baby items, or a ready-made basket, from one store.',
+            ],
+            [
+              'Say who it is for',
+              'Enter your family member’s name, phone and address in St. Thomas or Kingston, and pick the community.',
+            ],
+            [
+              'Pay in US dollars',
+              'Pay with PayPal or a card through PayPal' +
+                (bankTransfer ? ', or by bank transfer' : '') +
+                '. You see the full total, GCT and delivery first.',
+            ],
+            [
+              'We shop in Jamaica',
+              'A ShipEast driver buys the items at the store and photographs the till receipt.',
+            ],
+            [
+              'Out of stock? We ask first',
+              'If an item is out, you choose a swap or a refund for that item.',
+            ],
+            [
+              'Delivered with proof',
+              'The driver delivers to the door and takes a photo there. You follow every step on your tracking link.',
+            ],
+          ].map(([name, text], i) => ({
+            '@type': 'HowToStep',
+            position: i + 1,
+            name,
+            text,
+            url: `${site.url}/how-it-works`,
+          })),
+        }}
+      />
       <PageBreadcrumb items={[{ label: 'How it works' }]} />
       <HiwHero parishList={parishList} earliestCutoff={cutoff} />
       <HiwJourney order={order} receipt={receipt} bankTransfer={bankTransfer} />

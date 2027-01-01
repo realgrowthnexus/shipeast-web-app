@@ -1,6 +1,7 @@
 import { TrustStrip } from '@/components/sections/trust-strip'
 import { ChevronLeft, ShoppingBasket } from 'lucide-react'
 import type { Metadata } from 'next'
+import { fitDescription, pageMetadata } from '@/lib/seo'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -13,6 +14,7 @@ import { ProductDetails } from '@/components/product/product-details'
 import { ProductDock } from '@/components/product/product-dock'
 import { RailSkeleton } from '@/components/product/product-skeleton'
 import { ProductStage } from '@/components/product/product-stage'
+import { JsonLd } from '@/components/sections/json-ld'
 import { Breadcrumb } from '@/components/shop/breadcrumb'
 import { ListingHelpRow } from '@/components/shop/listing/listing-help-row'
 import { ListingNavProvider } from '@/components/shop/listing/listing-nav'
@@ -47,18 +49,19 @@ export async function generateMetadata({
 }: PageProps<'/product/[slug]'>): Promise<Metadata> {
   const product = await getProduct((await params).slug)
   if (!product) return {}
-  return {
-    title: `${product.name}, ${product.size}`,
-    description: product.description,
-    alternates: { canonical: `/product/${product.slug}` },
-    openGraph: {
-      title: product.name,
-      description: product.description,
-      type: 'website',
-      // ShipEast's own product picture when there is one, otherwise the brand card.
-      images: [product.imagePath?.startsWith('/') ? product.imagePath : '/brand/og-default.png'],
-    },
-  }
+  const meta = pageMetadata({
+    title: `${product.name}, ${product.size}: Buy for Family in Jamaica`,
+    path: `/product/${product.slug}`,
+    description: fitDescription(
+      `${product.description} Bought at ${STORES[product.store].name} in Jamaica and delivered to your family's door. Pay in US dollars.`,
+    ),
+  })
+  // The product's own picture when there is one, otherwise the brand card.
+  const image =
+    product.imagePath && /^(\/|https:)/.test(product.imagePath)
+      ? product.imagePath
+      : '/brand/og-default.png'
+  return { ...meta, openGraph: { ...meta.openGraph, images: [image] } }
 }
 
 /** This product's quantity in the basket cookie (0 when it isn't there). */
@@ -103,12 +106,18 @@ export default async function ProductPage({ params }: PageProps<'/product/[slug]
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
-    name: product.name,
+    name: `${product.name}, ${product.size}`,
     description: product.description,
     category: category?.name,
+    sku: product.id,
+    ...(product.imagePath && /^(\/|https:)/.test(product.imagePath)
+      ? { image: new URL(product.imagePath, site.url).toString() }
+      : {}),
     offers: {
       '@type': 'Offer',
       url: `${site.url}/product/${product.slug}`,
+      itemCondition: 'https://schema.org/NewCondition',
+      seller: { '@id': `${site.url}/#business` },
       priceCurrency: 'USD',
       price: (product.priceCents / 100).toFixed(2),
       availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
@@ -118,6 +127,27 @@ export default async function ProductPage({ params }: PageProps<'/product/[slug]
 
   return (
     <>
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${site.url}/` },
+            { '@type': 'ListItem', position: 2, name: 'Shop', item: `${site.url}/shop` },
+            ...(category
+              ? [
+                  {
+                    '@type': 'ListItem',
+                    position: 3,
+                    name: category.name,
+                    item: `${site.url}/shop/${category.slug}`,
+                  },
+                ]
+              : []),
+            { '@type': 'ListItem', position: category ? 4 : 3, name: product.name },
+          ],
+        }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}

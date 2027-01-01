@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { fitDescription, pageMetadata } from '@/lib/seo'
 import { notFound } from 'next/navigation'
 import { TrustStrip } from '@/components/sections/trust-strip'
 import { ShopListing } from '@/components/shop/listing/shop-listing'
@@ -16,18 +17,22 @@ export async function generateMetadata({
 }: PageProps<'/shop/[category]'>): Promise<Metadata> {
   const slug = (await params).category
   if (isStore(slug))
-    return {
-      title: `Shop ${STORES[slug].name}`,
-      description: `${STORES[slug].description} Delivered to family in Jamaica; you pay in US dollars.`,
-      alternates: { canonical: `/shop/${slug}` },
-    }
+    return pageMetadata({
+      title: `${STORES[slug].name} Groceries Delivered in Jamaica`,
+      path: `/shop/${slug}`,
+      description: fitDescription(
+        `${STORES[slug].description} Pay in US dollars; we deliver to your family in St. Thomas and Kingston with receipt and door photos.`,
+      ),
+    })
   const category = await getCategory(slug)
   if (!category) return {}
-  return {
-    title: category.name,
-    description: `${category.description} Bought in Jamaica, and we aim to deliver the same day.`,
-    alternates: { canonical: `/shop/${category.slug}` },
-  }
+  return pageMetadata({
+    title: `${category.name} Delivered to Family in Jamaica`,
+    path: `/shop/${category.slug}`,
+    description: fitDescription(
+      `${category.description} Bought in Jamaica by ShipEast and delivered in St. Thomas and Kingston. Pay in US dollars.`,
+    ),
+  })
 }
 
 /**

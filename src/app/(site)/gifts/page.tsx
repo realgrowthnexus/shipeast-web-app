@@ -1,5 +1,6 @@
 import { CalendarClock } from 'lucide-react'
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
 import Link from 'next/link'
 import { Stagger, StaggerItem } from '@/components/motion/reveal'
 import { PhotoHero } from '@/components/pages/company/photo-hero'
@@ -17,11 +18,12 @@ import { TrustStrip } from '@/components/sections/trust-strip'
 import { PageBreadcrumb } from '@/components/sections/page-breadcrumb'
 import { ExploreMore } from '@/components/sections/explore-more'
 
-export const metadata: Metadata = {
-  title: 'Gifts and occasions',
+export const metadata: Metadata = pageMetadata({
+  title: 'Send Gift Baskets to Family in Jamaica',
+  path: '/gifts',
   description:
-    'Christmas hampers, birthdays, back to school and new baby baskets, delivered with a printed gift message.',
-}
+    'Send a birthday, Christmas, back-to-school or new baby basket to family in Jamaica. We shop locally, add your printed gift message and deliver to their door.',
+})
 
 const occasions: { photo: StockPhotoKey; title: string; body: string }[] = [
   {

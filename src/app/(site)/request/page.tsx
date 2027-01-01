@@ -10,6 +10,7 @@ import {
   ThumbsUp,
 } from 'lucide-react'
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
 import { Reveal, Stagger, StaggerItem } from '@/components/motion/reveal'
 import { PhotoHero } from '@/components/pages/company/photo-hero'
 import { Steps } from '@/components/pages/company/steps'
@@ -23,11 +24,12 @@ import { StoresWeShop } from '@/components/sections/stores-we-shop'
 import { PageBreadcrumb } from '@/components/sections/page-breadcrumb'
 import { ExploreMore } from '@/components/sections/explore-more'
 
-export const metadata: Metadata = {
-  title: 'Request an item',
+export const metadata: Metadata = pageMetadata({
+  title: 'Request an Item from a Store in Jamaica',
+  path: '/request',
   description:
-    'Need something we don’t list? Tell us and we’ll check the stores in Jamaica for you.',
-}
+    "Can't find it in our shop? Tell us what your family needs and we check the stores in Jamaica for it, then add it to your order at the shelf price.",
+})
 
 /** Kinds of item, not real requests: a prompt for what can be asked for. */
 const examples = [

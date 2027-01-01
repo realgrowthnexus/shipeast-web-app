@@ -42,17 +42,62 @@ export async function SiteShell({ children }: { children: ReactNode }) {
   preconnect('https://images.unsplash.com')
   const [settings, zones, faqs] = await Promise.all([getSettings(), getActiveZones(), getFaqs()])
   const parishList = joinParishes(zones.map((z) => z.parish))
+  const phone = formatJamaicanPhone(settings.phone)
+  const whatsappDigits = settings.whatsapp.replace(/\D/g, '')
+  const [street, locality] = (site.registeredAddress ?? '').split('\n')
+  // One business entity, the same on every page (docs/seo/PLAN.md §4): search engines and AI
+  // answer engines join the facts here to the company name, site and WhatsApp.
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'LocalBusiness',
+    '@type': ['LocalBusiness', 'Organization'],
+    '@id': `${site.url}/#business`,
     name: site.company,
-    alternateName: site.name,
+    alternateName: [site.name, 'ShipEast'],
     url: site.url,
+    logo: `${site.url}/brand/shipeast-logo.png`,
+    image: `${site.url}/brand/og-default.png`,
     email: site.email,
+    ...(phone ? { telephone: `+${phone.replace(/\D/g, '')}` } : {}),
     description: site.description,
-    address: { '@type': 'PostalAddress', addressRegion: 'St. Thomas', addressCountry: 'JM' },
-    areaServed: zones.map((z) => ({ '@type': 'AdministrativeArea', name: z.parish })),
+    slogan: 'We Shop. We Deliver. We Care.',
+    ...(site.trn ? { taxID: site.trn } : {}),
+    address: {
+      '@type': 'PostalAddress',
+      ...(street ? { streetAddress: street } : {}),
+      addressLocality: locality?.split(',')[0] || 'Morant Bay',
+      addressRegion: 'St. Thomas',
+      addressCountry: 'JM',
+    },
+    areaServed: zones.map((z) => ({ '@type': 'AdministrativeArea', name: `${z.parish}, Jamaica` })),
+    currenciesAccepted: 'USD',
+    paymentAccepted: 'PayPal, Credit Card, Debit Card, Bank Transfer',
+    priceRange: '$$',
+    openingHoursSpecification: [
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+        opens: '09:00',
+        closes: '17:00',
+      },
+    ],
+    contactPoint: [
+      {
+        '@type': 'ContactPoint',
+        contactType: 'customer service',
+        email: site.email,
+        ...(phone ? { telephone: `+${phone.replace(/\D/g, '')}` } : {}),
+        areaServed: ['US', 'GB', 'CA', 'JM'],
+        availableLanguage: 'English',
+      },
+    ],
+    ...(whatsappDigits ? { sameAs: [`https://wa.me/${whatsappDigits}`] } : {}),
+    knowsAbout: [
+      'Grocery delivery in Jamaica',
+      'Sending groceries to family in Jamaica from abroad',
+      'Care packages and gift baskets for Jamaica',
+    ],
   }
+
   return (
     <div
       data-home=""

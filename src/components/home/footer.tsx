@@ -24,6 +24,7 @@ const help: FooterLink[] = [
   { href: '/delivery', label: 'Delivery areas and fees' },
   { href: '/track', label: 'Track an order' },
   { href: '/faq', label: 'Questions and answers' },
+  { href: '/blog', label: 'Guides' },
 ]
 
 const company: FooterLink[] = [
