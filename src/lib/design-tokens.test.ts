@@ -74,6 +74,8 @@ const pairs: [string, string, number][] = [
   ['on-dark', 'ink-body', 4.5],
   ['on-dark', 'danger', 4.5],
   ['on-dark', 'danger-deep', 4.5],
+  ['on-dark', 'whatsapp-deep', 4.5],
+  ['on-dark', 'whatsapp-ink', 4.5],
   // Status text on its tint
   ['ok', 'ok-tint', 4.5],
   ['info', 'info-tint', 4.5],

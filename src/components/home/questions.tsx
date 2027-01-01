@@ -1,6 +1,8 @@
-import { ArrowRight, Mail, MessageCircle } from 'lucide-react'
+import { ArrowRight, Mail } from 'lucide-react'
 import Link from 'next/link'
+import { WhatsAppLogo } from '@/components/brand/whatsapp-logo'
 import { Reveal } from '@/components/motion/reveal'
+import { JsonLd } from '@/components/sections/json-ld'
 import { FaqAccordion } from '@/components/ui/faq-accordion'
 import type { Faq } from '@/lib/types'
 
@@ -29,7 +31,7 @@ export function HomeQuestions({
                 href={`https://wa.me/${whatsapp}`}
                 className="inline-flex min-h-control items-center gap-2 font-semibold text-leaf underline-offset-4 hover:underline"
               >
-                <MessageCircle className="size-icon" aria-hidden />
+                <WhatsAppLogo className="size-icon" />
                 Message us on WhatsApp
               </a>
             )}
@@ -55,6 +57,17 @@ export function HomeQuestions({
           />
         </div>
       </div>
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: faqs.map((f) => ({
+            '@type': 'Question',
+            name: f.question,
+            acceptedAnswer: { '@type': 'Answer', text: f.answer },
+          })),
+        }}
+      />
     </section>
   )
 }

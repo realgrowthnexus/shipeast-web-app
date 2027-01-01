@@ -1,3 +1,4 @@
+import { TrustStrip } from '@/components/sections/trust-strip'
 import { ChevronLeft, ShoppingBasket } from 'lucide-react'
 import type { Metadata } from 'next'
 import Image from 'next/image'
@@ -218,6 +219,7 @@ export default async function ProductPage({ params }: PageProps<'/product/[slug]
           </div>
         </ProductBuyProvider>
       </ListingNavProvider>
+      <TrustStrip title="Why families buy through ShipEast" />
     </>
   )
 }

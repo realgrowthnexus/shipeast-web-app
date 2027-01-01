@@ -19,6 +19,9 @@ import { Card } from '@/components/ui/card'
 import { getActiveZones, getSettings } from '@/lib/data/site'
 import { formatJamaicanPhone } from '@/lib/format'
 import { RequestForm } from './request-form'
+import { StoresWeShop } from '@/components/sections/stores-we-shop'
+import { PageBreadcrumb } from '@/components/sections/page-breadcrumb'
+import { ExploreMore } from '@/components/sections/explore-more'
 
 export const metadata: Metadata = {
   title: 'Request an item',
@@ -78,6 +81,7 @@ export default async function RequestPage() {
 
   return (
     <>
+      <PageBreadcrumb items={[{ label: 'Request an item' }]} />
       <PhotoHero
         eyebrow="Request an item"
         title="Can’t find it in the shop?"
@@ -164,6 +168,8 @@ export default async function RequestPage() {
           ))}
         </Stagger>
       </Section>
+      <StoresWeShop />
+      <ExploreMore current="/request" />
     </>
   )
 }

@@ -16,6 +16,10 @@ import {
   HOW_IT_WORKS_FAQ_IDS,
   shoppedItems,
 } from '@/lib/how-it-works'
+import { StoresWeShop } from '@/components/sections/stores-we-shop'
+import { PageBreadcrumb } from '@/components/sections/page-breadcrumb'
+import { ExploreMore } from '@/components/sections/explore-more'
+import { AtAGlance } from '@/components/sections/at-a-glance'
 
 export const metadata: Metadata = {
   title: 'How it works',
@@ -68,6 +72,7 @@ export default async function HowItWorksPage() {
 
   return (
     <>
+      <PageBreadcrumb items={[{ label: 'How it works' }]} />
       <HiwHero parishList={parishList} earliestCutoff={cutoff} />
       <HiwJourney order={order} receipt={receipt} bankTransfer={bankTransfer} />
       <HiwProof lines={proofLines} jmdPerUsd={settings.jmdPerUsd} />
@@ -79,6 +84,8 @@ export default async function HowItWorksPage() {
         bankTransfer={bankTransfer}
         hoursToPay={settings.bankTransferHoursToPay}
       />
+      <StoresWeShop />
+      <AtAGlance />
       {pageFaqs.length >= 3 && (
         <HomeQuestions
           faqs={pageFaqs}
@@ -86,6 +93,7 @@ export default async function HowItWorksPage() {
           whatsapp={settings.whatsapp.replace(/\D/g, '')}
         />
       )}
+      <ExploreMore current="/how-it-works" />
       <HomeClosing parishList={parishList} earliestCutoff={cutoff} />
     </>
   )

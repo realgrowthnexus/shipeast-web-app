@@ -13,6 +13,9 @@ import { ButtonLink } from '@/components/ui/button'
 import { getBaskets, getSettings } from '@/lib/data/site'
 import type { StockPhotoKey } from '@/lib/stock-photos'
 import { JamaicaFlag } from '@/components/site/jamaica'
+import { TrustStrip } from '@/components/sections/trust-strip'
+import { PageBreadcrumb } from '@/components/sections/page-breadcrumb'
+import { ExploreMore } from '@/components/sections/explore-more'
 
 export const metadata: Metadata = {
   title: 'Gifts and occasions',
@@ -66,6 +69,7 @@ export default async function GiftsPage() {
 
   return (
     <>
+      <PageBreadcrumb items={[{ label: 'Gifts and occasions' }]} />
       <PhotoHero
         eyebrow="Gifts"
         title="Gifts and occasions"
@@ -201,6 +205,8 @@ export default async function GiftsPage() {
         </div>
       </Section>
 
+      <TrustStrip />
+      <ExploreMore current="/gifts" />
       <CtaBand
         title="Make their day from wherever you are"
         photo="basketChristmas"

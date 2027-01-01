@@ -5,6 +5,7 @@ import { AnimatePresence, useReducedMotion } from 'motion/react'
 import * as m from 'motion/react-m'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useCookieChoiceMade } from '@/components/site/cookie-banner'
+import { WhatsAppLogo } from '@/components/brand/whatsapp-logo'
 import { cn } from '@/lib/cn'
 import { ease } from '@/lib/motion'
 
@@ -102,8 +103,11 @@ export function SupportChat({
             style={{ transformOrigin: 'bottom right' }}
             className="absolute right-0 bottom-18 flex max-h-[min(34rem,calc(100dvh-7rem))] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-float"
           >
-            <div className="flex items-start justify-between gap-3 bg-crimson py-4 pr-2 pl-5 text-on-dark on-dark-focus">
-              <div>
+            <div className="flex items-start justify-between gap-3 bg-whatsapp-deep py-4 pr-2 pl-4 text-on-dark on-dark-focus">
+              <span className="mt-0.5 grid size-10 shrink-0 place-items-center rounded-full bg-whatsapp text-on-dark">
+                <WhatsAppLogo className="size-6" />
+              </span>
+              <div className="flex-1">
                 <h2
                   id={`${panelId}-title`}
                   ref={heading}
@@ -112,15 +116,15 @@ export function SupportChat({
                 >
                   ShipEast support
                 </h2>
-                <p className="text-small text-on-crimson-muted">
-                  Answers right away. A person on WhatsApp.
+                <p className="text-small text-on-dark">
+                  A person replies on WhatsApp. Quick answers below.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={close}
                 aria-label="Close the support chat"
-                className="grid size-control shrink-0 cursor-pointer place-items-center rounded-md transition-colors duration-150 hover:bg-crimson-deep"
+                className="grid size-control shrink-0 cursor-pointer place-items-center rounded-md transition-colors duration-150 hover:bg-whatsapp-ink"
               >
                 <X className="size-icon" aria-hidden />
               </button>
@@ -184,9 +188,9 @@ export function SupportChat({
                   href={`https://wa.me/${whatsapp}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-slide flex min-h-control items-center justify-center gap-2 rounded-md bg-leaf px-4 text-small font-semibold text-on-dark [--slide:var(--color-leaf-deep)]"
+                  className="btn-slide flex min-h-control items-center justify-center gap-2 rounded-md bg-whatsapp-deep px-4 text-small font-semibold text-on-dark [--slide:var(--color-whatsapp-ink)]"
                 >
-                  <MessageCircle className="size-icon" aria-hidden />
+                  <WhatsAppLogo className="size-icon" />
                   Chat with a person on WhatsApp
                 </a>
               )}
@@ -213,18 +217,38 @@ export function SupportChat({
         )}
       </AnimatePresence>
 
+      {!open && whatsapp && (
+        <m.span
+          aria-hidden
+          initial={still ? false : { opacity: 0, x: 8 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.3, delay: still ? 0 : 0.6, ease: ease.outSoft }}
+          className="pointer-events-none absolute top-1/2 right-17 hidden -translate-y-1/2 rounded-full border border-line bg-surface px-3.5 py-2 text-small font-semibold whitespace-nowrap text-ink shadow-float sm:block"
+        >
+          Chat with us
+        </m.span>
+      )}
       <m.button
         ref={launcher}
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
-        aria-label={open ? 'Close the support chat' : 'Open the support chat'}
+        aria-label={
+          open
+            ? 'Close the support chat'
+            : whatsapp
+              ? 'Chat with us: WhatsApp and quick answers'
+              : 'Open the support chat'
+        }
         onClick={() => (open ? close() : setOpen(true))}
         initial={still ? false : { opacity: 0, scale: 0.8 }}
         animate={{ opacity: 1, scale: 1 }}
         whileTap={still ? undefined : { scale: 0.94 }}
         transition={{ duration: 0.3, ease: ease.outSoft }}
-        className="grid size-14 cursor-pointer place-items-center rounded-full bg-crimson text-on-dark shadow-float transition-colors duration-150 hover:bg-crimson-deep focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-signal"
+        className={cn(
+          'grid size-14 cursor-pointer place-items-center rounded-full text-on-dark shadow-float transition-colors duration-150 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-signal',
+          whatsapp ? 'bg-whatsapp hover:bg-whatsapp-deep' : 'bg-crimson hover:bg-crimson-deep',
+        )}
       >
         <AnimatePresence mode="wait" initial={false}>
           <m.span
@@ -237,6 +261,8 @@ export function SupportChat({
           >
             {open ? (
               <X className="size-6" aria-hidden />
+            ) : whatsapp ? (
+              <WhatsAppLogo className="size-8" />
             ) : (
               <MessageCircle className="size-6" aria-hidden />
             )}

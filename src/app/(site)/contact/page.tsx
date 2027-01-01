@@ -19,6 +19,9 @@ import { getSettings } from '@/lib/data/site'
 import { formatJamaicanPhone } from '@/lib/format'
 import { site } from '@/lib/site'
 import { ContactForm } from './contact-form'
+import { TrustStrip } from '@/components/sections/trust-strip'
+import { PageBreadcrumb } from '@/components/sections/page-breadcrumb'
+import { ExploreMore } from '@/components/sections/explore-more'
 
 export const metadata: Metadata = {
   title: 'Contact us',
@@ -59,6 +62,7 @@ export default async function ContactPage() {
 
   return (
     <>
+      <PageBreadcrumb items={[{ label: 'Contact us' }]} />
       <PhotoHero
         eyebrow="Help"
         title="Contact us"
@@ -182,6 +186,8 @@ export default async function ContactPage() {
           ))}
         </Stagger>
       </Section>
+      <TrustStrip />
+      <ExploreMore current="/contact" />
     </>
   )
 }

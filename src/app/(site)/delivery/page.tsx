@@ -25,6 +25,9 @@ import { getFaqs, getSettings, getZones } from '@/lib/data/site'
 import { formatClockTime, formatUsd, formatFee } from '@/lib/format'
 import type { DeliveryZone } from '@/lib/types'
 import { JamaicaFlag } from '@/components/site/jamaica'
+import { PageBreadcrumb } from '@/components/sections/page-breadcrumb'
+import { OrderJourney } from '@/components/sections/order-journey'
+import { ExploreMore } from '@/components/sections/explore-more'
 
 export const metadata: Metadata = {
   title: 'Delivery areas and fees',
@@ -106,6 +109,7 @@ export default async function DeliveryPage() {
 
   return (
     <>
+      <PageBreadcrumb items={[{ label: 'Delivery areas and fees' }]} />
       <GuideHero
         eyebrow="Delivery"
         title="Delivery areas and fees"
@@ -352,6 +356,8 @@ export default async function DeliveryPage() {
         </Section>
       )}
 
+      <OrderJourney />
+      <ExploreMore current="/delivery" />
       <CtaBand
         title="Send a basket home today"
         photo="guideKitchen"

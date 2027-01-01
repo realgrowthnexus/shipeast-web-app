@@ -133,6 +133,12 @@
   --color-jm-gold: #fed100;
   --color-jm-black: #000000;
 
+  /* WhatsApp (owner, January 1, 2027): the official mark on the support button. The bright
+     green only fills the round launcher behind the white logo; text buttons use the deep teal. */
+  --color-whatsapp: #25d366;
+  --color-whatsapp-deep: #075e54;
+  --color-whatsapp-ink: #054a42; /* hover on whatsapp-deep */
+
   /* Typeface: Figtree only (the client PDFs' font), weights 400–900. */
   --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
   /* Home v3: a chunky grotesque for headings (shop signage) and one handwritten accent for the

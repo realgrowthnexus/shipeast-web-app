@@ -323,6 +323,16 @@ before launch: that mailbox or key, our own sender for sign-up emails (the same 
 into Supabase Auth), live PayPal keys, SMS (or softer wording), and approval of the draft legal
 pages.
 
+**January 1, later: site-wide sections for trust and search (the owner's gift to Derion).**
+Shared sections in `src/components/sections/`: a breadcrumb trail with BreadcrumbList data on
+every guide page, "Why families trust ShipEast" (six true facts), "ShipEast at a glance" (a
+receipt-style ledger counted live: products, stores, departments, parishes, communities,
+cut-off, rate, GCT), "The stores we shop at for you" (PriceSmart and Gibbo with live counts),
+"What you will see as your order moves" (the tracker stages), and "Keep exploring" (photo links
+to the next guide pages). The footer gained "Pay in US dollars" badges, a secure-checkout line and
+a WhatsApp link; the support button now uses the official WhatsApp logo and colours. Search data
+added: FAQPage on the question blocks, WebSite with a site search box.
+
 **Done before this** (details in `docs/HANDOFF.md` and `docs/DESIGN-DECISIONS.md`): design
 system (#20), brain and skills (#21, #22), earlier home, header and footer (#23), `/shop`,
 `/baskets`, `/how-it-works`, `/about` (#24), light header, heroes and the shop listing

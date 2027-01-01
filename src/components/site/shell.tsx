@@ -6,6 +6,7 @@ import { HomeHeader } from '@/components/home/header'
 import { HomeHydrated } from '@/components/home/hydrated'
 import { SupportChat } from '@/components/home/support-chat'
 import { MotionProvider } from '@/components/motion/motion-provider'
+import { JsonLd } from '@/components/sections/json-ld'
 import { CookieBanner } from '@/components/site/cookie-banner'
 import { DemoBanner } from '@/components/site/demo-banner'
 import { getActiveZones, getFaqs, getSettings } from '@/lib/data/site'
@@ -58,6 +59,22 @@ export async function SiteShell({ children }: { children: ReactNode }) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+      />
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'WebSite',
+          name: site.name,
+          url: site.url,
+          potentialAction: {
+            '@type': 'SearchAction',
+            target: {
+              '@type': 'EntryPoint',
+              urlTemplate: `${site.url}/search?q={search_term_string}`,
+            },
+            'query-input': 'required name=search_term_string',
+          },
+        }}
       />
       <a
         href="#main"

@@ -27,6 +27,7 @@ import { getActiveZones, getBaskets, getSettings } from '@/lib/data/site'
 import { atLeastOne } from '@/lib/static-params'
 import { formatClockTime, formatUsd } from '@/lib/format'
 import { basketPhotos } from '@/lib/stock-photos'
+import { TrustStrip } from '@/components/sections/trust-strip'
 
 export async function generateStaticParams() {
   return atLeastOne(
@@ -270,6 +271,7 @@ export default async function BasketPage({ params }: PageProps<'/baskets/[slug]'
           </Stagger>
         </Section>
       )}
+      <TrustStrip />
     </>
   )
 }

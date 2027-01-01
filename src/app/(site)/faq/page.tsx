@@ -10,6 +10,9 @@ import { getFaqs, getSettings } from '@/lib/data/site'
 import { formatJamaicanPhone } from '@/lib/format'
 import { site } from '@/lib/site'
 import type { Faq } from '@/lib/types'
+import { TrustStrip } from '@/components/sections/trust-strip'
+import { PageBreadcrumb } from '@/components/sections/page-breadcrumb'
+import { ExploreMore } from '@/components/sections/explore-more'
 
 export const metadata: Metadata = {
   title: 'Questions and answers',
@@ -46,6 +49,7 @@ export default async function FaqPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
+      <PageBreadcrumb items={[{ label: 'Questions and answers' }]} />
       <GuideHero
         eyebrow="Help"
         title="Questions and answers"
@@ -161,6 +165,8 @@ export default async function FaqPage() {
           </div>
         </Reveal>
       </Section>
+      <TrustStrip />
+      <ExploreMore current="/faq" />
     </>
   )
 }

@@ -1,6 +1,7 @@
-import { Mail, Phone } from 'lucide-react'
+import { Lock, Mail, Phone } from 'lucide-react'
 import { cacheLife } from 'next/cache'
 import Link from 'next/link'
+import { WhatsAppLogo } from '@/components/brand/whatsapp-logo'
 import { JamaicaFlag } from '@/components/site/jamaica'
 import { formatJamaicanPhone } from '@/lib/format'
 import { site } from '@/lib/site'
@@ -78,6 +79,7 @@ export function HomeFooter({
 }) {
   const phone = settings.phone ? formatJamaicanPhone(settings.phone) : null
   const bank = Boolean(settings.bankTransfer.bankName)
+  const whatsappDigits = settings.whatsapp.replace(/\D/g, '')
   return (
     <footer className="bg-oxblood text-on-dark on-dark-focus print:hidden">
       <div className="mx-auto max-w-wide gutter pt-10 md:pt-12">
@@ -97,6 +99,19 @@ export function HomeFooter({
                   {settings.email}
                 </a>
               </li>
+              {whatsappDigits && (
+                <li>
+                  <a
+                    href={`https://wa.me/${whatsappDigits}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={linkClass + ' gap-2'}
+                  >
+                    <WhatsAppLogo className="size-icon" />
+                    WhatsApp us
+                  </a>
+                </li>
+              )}
               {phone && (
                 <li>
                   <a href={`tel:+${phone.replace(/\D/g, '')}`} className={linkClass + ' gap-2'}>
@@ -114,11 +129,33 @@ export function HomeFooter({
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-4 border-t border-line-on-dark pt-8 pb-10 text-small text-on-oxblood-muted lg:flex-row lg:items-center lg:justify-between">
-          <p>
-            Prices in US dollars. Pay with PayPal or a debit or credit card through PayPal
-            {bank ? ', or by bank transfer' : ''}.
+        <div className="mt-12 flex flex-col gap-4 border-t border-line-on-dark pt-8 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <p className="text-small font-semibold text-on-dark">Pay in US dollars</p>
+            <ul className="flex flex-wrap gap-2" aria-label="Ways to pay">
+              {[
+                'PayPal',
+                'Visa',
+                'Mastercard',
+                'American Express',
+                ...(bank ? ['Bank transfer'] : []),
+              ].map((way) => (
+                <li
+                  key={way}
+                  className="rounded-md bg-crimson-deep px-3 py-1.5 text-xs font-semibold text-on-dark"
+                >
+                  {way}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <p className="inline-flex items-center gap-2 text-small text-on-oxblood-muted">
+            <Lock className="size-icon-sm" aria-hidden />
+            Secure checkout through PayPal. Your card details never reach us.
           </p>
+        </div>
+
+        <div className="mt-6 flex flex-col gap-4 border-t border-line-on-dark pt-6 pb-10 text-small text-on-oxblood-muted lg:flex-row lg:items-center">
           <p className="flex items-start gap-3">
             <JamaicaFlag className="mt-1 w-6" />
             <span>
