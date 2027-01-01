@@ -295,8 +295,7 @@ are GCT-exempt in Jamaica; for now 15% applies to every item, as he asked.
 **December 31: shipeastja.com is live on Hostinger.** The owner dropped Vercel (paused account).
 The site runs as a Node.js app on the owner's Hostinger account (Business plan, user u543295433,
 which also hosts an unrelated site: leave it alone). GitHub is connected in hPanel, so pushes to the
-auto-deploy branch rebuild the site (it was set to the PR #48 branch; after that PR merges, point it
-at `main`). Hostinger's build servers refuse loopback connections, so `next.config.ts` runs
+auto-deploy branch rebuild the site (it follows `main`). Hostinger's build servers refuse loopback connections, so `next.config.ts` runs
 Turbopack's PostCSS in worker threads. Behind Hostinger's proxy `request.url` is `0.0.0.0:3000`,
 so the public address comes from `NEXT_PUBLIC_SITE_URL` (`https://shipeastja.com`) and the
 visitor's Host header; never build links or origin checks from `request.url`. Environment
@@ -304,6 +303,16 @@ variables are set in hPanel (`SUPABASE_SERVICE_ROLE_KEY` must be there or the bu
 PayPal keys are sandbox (`PAYPAL_ENV=sandbox`) until Derion's live keys arrive. Tested live: pages,
 security headers, both stores, GCT, one store per order, a bank-transfer order and a PayPal
 sandbox order (test orders deleted). `admin.shipeastja.com` in the DNS belongs to the other app.
+
+**January 1, 2027: admin orders (launch blocker, Derion launches January 5).** `/admin/orders`
+lists orders by what they need (To do, On the way, Delivered, Cancelled); each order page opens
+with an oxblood "Next step" panel: confirm a bank transfer (amount must match the total;
+recorded through `record_payment`), confirm, take it on as driver ("I'll shop and deliver it"),
+start shopping, tick items (got it, not in stock, bought instead), receipt photo and J$ total,
+set off, door photo and receiver, close; plus failed delivery, cancel and refund. Photos are
+shrunk in the browser before upload. Migration 0021 applied live. Still missing before launch:
+order emails to the sender and to Derion, our own sender for sign-up emails, live PayPal keys,
+SMS (or softer wording), and approval of the draft legal pages.
 
 **Done before this** (details in `docs/HANDOFF.md` and `docs/DESIGN-DECISIONS.md`): design
 system (#20), brain and skills (#21, #22), earlier home, header and footer (#23), `/shop`,

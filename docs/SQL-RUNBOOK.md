@@ -37,6 +37,7 @@ for "Success" before moving to the next file.
 | 18  | `supabase/migrations/0018_stores.sql`                      | Two stores (PriceSmart, Gibbo Trading), the catalogue import and one-step repricing |
 | 19  | `supabase/migrations/0019_security_hardening.sql`          | Drivers change only their status; trigger functions off the API; upload limits      |
 | 20  | `supabase/migrations/0020_gct_and_one_store.sql`           | 15% GCT on items (not delivery) at checkout; one store per order                    |
+| 21  | `supabase/migrations/0021_admin_orders.sql`                | Staff add receipt and door photos, so orders can be run from the admin panel        |
 
 ## Applied to the live database
 
@@ -117,6 +118,13 @@ may get "a price changed" and go through on the next try. It also stops an order
 items from both PriceSmart and Gibbo Trading. Tested on a scratch database with all 20 files:
 GCT of USD$23.44 on USD$156.24 of items, none on delivery; old code refused; mixed stores
 refused; a total without GCT refused by the table check.
+
+**0021: admin orders** (January 1, 2027, applied live through the Supabase connector). Staff
+may upload the till receipt and door photos and record them on an order, so the admin runs
+every step from `/admin/orders` until the driver app exists. Policies only; safe at any time.
+Tested live with a temporary admin and two test orders (the full path to "closed", and
+cancel then refund); both orders, their photos and the temporary account were deleted, and the
+order numbers restart at SE-10001.
 
 ## Admin accounts
 

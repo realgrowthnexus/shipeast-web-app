@@ -33,6 +33,9 @@ const nextConfig: NextConfig = {
     // Run PostCSS (Tailwind) in worker threads, not child processes on a loopback port: Hostinger's
     // build servers refuse loopback connections, so the child-process mode fails there.
     turbopackPluginRuntimeStrategy: 'workerThreads',
+    // Receipt and door photos are posted to server actions. The browser shrinks them first, but a
+    // photo it can't shrink (some HEIC files) still has to fit.
+    serverActions: { bodySizeLimit: '9mb' },
   },
   partialPrefetching: true,
   turbopack: {

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { LogOut } from 'lucide-react'
 import Link from 'next/link'
 import { Suspense } from 'react'
-import { AdminNav } from '@/components/admin/admin-nav'
+import { AdminNav, AdminNavList } from '@/components/admin/admin-nav'
 import { Wordmark } from '@/components/site/wordmark'
 import { adminSignOut } from '@/lib/admin/actions'
 import { requireAdmin } from '@/lib/admin/guard'
@@ -11,6 +11,8 @@ import { requireAdmin } from '@/lib/admin/guard'
  * The admin frame: a crimson sidebar (a top bar on phones) and a white work area. Every page
  * inside checks the admin again; this layout only draws the frame and who is signed in.
  */
+const NAV_CLASS = 'overflow-x-auto px-3 pb-3 lg:flex-1 lg:overflow-visible lg:pb-0'
+
 export default function PanelLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col lg:flex-row">
@@ -27,7 +29,9 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
             Admin
           </span>
         </div>
-        <AdminNav className="overflow-x-auto px-3 pb-3 lg:flex-1 lg:overflow-visible lg:pb-0" />
+        <Suspense fallback={<AdminNavList className={NAV_CLASS} path={null} />}>
+          <AdminNav className={NAV_CLASS} />
+        </Suspense>
         <Suspense fallback={null}>
           <WhoIsSignedIn />
         </Suspense>
