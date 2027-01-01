@@ -12,6 +12,9 @@ import { buildBasketRows } from '@/lib/baskets'
 import { getProducts } from '@/lib/data/catalogue'
 import { getActiveZones, getBaskets, getSettings } from '@/lib/data/site'
 import { earliestCutoff } from '@/lib/home'
+import { TrustStrip } from '@/components/sections/trust-strip'
+import { PageBreadcrumb } from '@/components/sections/page-breadcrumb'
+import { ExploreMore } from '@/components/sections/explore-more'
 
 export const metadata: Metadata = {
   title: 'Ready-made baskets',
@@ -36,6 +39,7 @@ export default async function BasketsPage() {
 
   return (
     <>
+      <PageBreadcrumb items={[{ label: 'Ready-made baskets' }]} />
       <BasketsHero rows={rows} jmdPerUsd={settings.jmdPerUsd} cutoff={cutoff} />
 
       <section aria-labelledby="whats-inside" className="section">
@@ -83,6 +87,8 @@ export default async function BasketsPage() {
         </>
       )}
 
+      <TrustStrip />
+      <ExploreMore current="/baskets" />
       <ClosingPanel
         id="closing-title"
         title="Rather choose every item yourself?"

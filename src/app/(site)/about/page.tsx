@@ -8,6 +8,10 @@ import { HomeClosing } from '@/components/pages/home/closing'
 import { getActiveZones, getSettings } from '@/lib/data/site'
 import { earliestCutoff, joinParishes } from '@/lib/home'
 import { site } from '@/lib/site'
+import { StoresWeShop } from '@/components/sections/stores-we-shop'
+import { PageBreadcrumb } from '@/components/sections/page-breadcrumb'
+import { ExploreMore } from '@/components/sections/explore-more'
+import { AtAGlance } from '@/components/sections/at-a-glance'
 
 export const metadata: Metadata = {
   title: 'About ShipEast',
@@ -26,11 +30,15 @@ export default async function AboutPage() {
 
   return (
     <>
+      <PageBreadcrumb items={[{ label: 'About us' }]} />
       <AboutHero />
       <AboutStory parishList={parishList} />
+      <StoresWeShop />
       <AboutPromise parishList={parishList} bankTransfer={bankTransfer} />
       <AboutWhere zones={zones} parishList={parishList} earliestCutoff={cutoff} />
       <AboutDetails settings={settings} parishList={parishList} />
+      <AtAGlance />
+      <ExploreMore current="/about" />
       <HomeClosing parishList={parishList} earliestCutoff={cutoff} />
     </>
   )

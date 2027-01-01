@@ -8,6 +8,9 @@ import { HomeProof } from '@/components/home/proof'
 import { HomeQuestions } from '@/components/home/questions'
 import { HomeShelf } from '@/components/home/shelf'
 import { HomeSteps } from '@/components/home/steps'
+import { AtAGlance } from '@/components/sections/at-a-glance'
+import { StoresWeShop } from '@/components/sections/stores-we-shop'
+import { TrustStrip } from '@/components/sections/trust-strip'
 import { hasProductPhoto } from '@/components/shop/product-image'
 import { buildBasketRows } from '@/lib/baskets'
 import { getProducts } from '@/lib/data/catalogue'
@@ -72,6 +75,7 @@ export default async function HomePage() {
       {categories.length > 0 && (
         <HomeDepartments categories={categories.filter((c) => c.store === 'pricesmart')} />
       )}
+      <StoresWeShop />
       {groceries && shelf.length >= 3 && (
         <HomeShelf
           products={shelf}
@@ -86,7 +90,9 @@ export default async function HomePage() {
       <HomeGiftNote />
       <HomeProof receipt={receipt} />
       <HomeSteps payLine={bankTransfer ? 'PayPal, a card or bank transfer' : 'PayPal or a card'} />
+      <TrustStrip />
       <HomeJamaica zones={zones} parishList={parishList} />
+      <AtAGlance />
       {homeFaqs.length >= 3 && (
         <HomeQuestions
           faqs={homeFaqs}

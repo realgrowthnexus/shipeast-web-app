@@ -16,6 +16,9 @@ import { PhotoFeature } from '@/components/site/photo-feature'
 import { Section, SectionHeader } from '@/components/site/section'
 import { ButtonLink } from '@/components/ui/button'
 import { getSettings } from '@/lib/data/site'
+import { TrustStrip } from '@/components/sections/trust-strip'
+import { PageBreadcrumb } from '@/components/sections/page-breadcrumb'
+import { ExploreMore } from '@/components/sections/explore-more'
 
 export const metadata: Metadata = {
   title: 'Monthly orders',
@@ -84,6 +87,7 @@ export default async function MonthlyPage() {
 
   return (
     <>
+      <PageBreadcrumb items={[{ label: 'Monthly orders' }]} />
       <PhotoHero
         eyebrow="Monthly orders"
         title={monthly ? 'Set up their basket once' : 'Sending every month?'}
@@ -159,6 +163,8 @@ export default async function MonthlyPage() {
         </PhotoFeature>
       </Section>
 
+      <TrustStrip />
+      <ExploreMore current="/monthly" />
       <CtaBand
         title="Start their first basket"
         href="/baskets"

@@ -6,6 +6,10 @@ import { isDemoMode } from '@/lib/env'
 import { ORDER_STATUS } from '@/lib/order-status'
 import { demoOrders } from '@/lib/demo/orders'
 import { TrackForm } from './track-form'
+import { TrustStrip } from '@/components/sections/trust-strip'
+import { PageBreadcrumb } from '@/components/sections/page-breadcrumb'
+import { OrderJourney } from '@/components/sections/order-journey'
+import { ExploreMore } from '@/components/sections/explore-more'
 
 export const metadata: Metadata = {
   title: 'Track an order',
@@ -16,6 +20,7 @@ export const metadata: Metadata = {
 export default function TrackPage() {
   return (
     <>
+      <PageBreadcrumb items={[{ label: 'Track an order' }]} />
       <PageIntro eyebrow="Your order" title="Track an order">
         Use the link in your order email, or enter your order number and email below. Your family
         can use the same link; no account needed.
@@ -43,6 +48,9 @@ export default function TrackPage() {
           </aside>
         )}
       </Container>
+      <OrderJourney />
+      <TrustStrip />
+      <ExploreMore current="/track" />
     </>
   )
 }

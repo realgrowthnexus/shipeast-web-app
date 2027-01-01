@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { TrustStrip } from '@/components/sections/trust-strip'
 import { ShopListing } from '@/components/shop/listing/shop-listing'
 import { getCategory } from '@/lib/data/catalogue'
 import { getCategories } from '@/lib/data/site'
@@ -39,8 +40,18 @@ export default async function CategoryPage({
 }: PageProps<'/shop/[category]'>) {
   const slug = (await params).category
   if (isStore(slug))
-    return <ShopListing scope={{ kind: 'store', store: slug }} searchParams={searchParams} />
+    return (
+      <>
+        <ShopListing scope={{ kind: 'store', store: slug }} searchParams={searchParams} />
+        <TrustStrip title="Shop with confidence" />
+      </>
+    )
   const category = await getCategory(slug)
   if (!category) notFound()
-  return <ShopListing scope={{ kind: 'department', category }} searchParams={searchParams} />
+  return (
+    <>
+      <ShopListing scope={{ kind: 'department', category }} searchParams={searchParams} />
+      <TrustStrip title="Shop with confidence" />
+    </>
+  )
 }
