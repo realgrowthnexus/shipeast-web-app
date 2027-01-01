@@ -207,7 +207,7 @@ async function Results({ searchParams }: { searchParams: PageProps<'/search'>['s
                 <ButtonLink
                   href="/shop"
                   variant="ghost"
-                  className="text-on-dark hover:bg-crimson-deep"
+                  className="text-on-dark [--slide:var(--color-crimson-deep)]"
                 >
                   Browse the shop
                 </ButtonLink>

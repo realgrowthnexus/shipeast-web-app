@@ -10,6 +10,7 @@ import { getSettings, getStoreLinks } from '@/lib/data/site'
 import { formatClockTime, formatJamaicanPhone } from '@/lib/format'
 import { AisleLink } from './aisle-link'
 import { TickerToggle } from './ticker-toggle'
+import { LiveStatus } from '@/components/site/live-status'
 import { HomeWordmark } from './wordmark'
 
 const menuLinks = [
@@ -111,6 +112,7 @@ export async function HomeHeader({
             </div>
           </div>
           <TickerToggle targetId="home-ticker" />
+          {cutoff && <LiveStatus cutoff={cutoff} />}
           <nav aria-label="Orders" className="hidden shrink-0 items-center gap-5 lg:flex">
             <Link href="/track" className={stripLink}>
               Track an order

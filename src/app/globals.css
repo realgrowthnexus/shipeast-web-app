@@ -203,9 +203,10 @@
 
   /* Corners. Bigger surfaces get bigger corners. */
   --radius-sm: 0.25rem; /* 4px: tags, marks, checkboxes */
-  --radius-md: 0.5rem; /* 8px: buttons, inputs, thumbnails */
-  --radius-lg: 0.75rem; /* 12px: cards, panels, menus, dialogs */
-  --radius-xl: 1rem; /* 16px: feature panels, brand blocks */
+  /* Softened January 1, 2027 (owner: "soft boxes"): one step rounder, 24px ceiling kept. */
+  --radius-md: 0.75rem; /* 12px: buttons, inputs, thumbnails */
+  --radius-lg: 1rem; /* 16px: cards, panels, menus, dialogs */
+  --radius-xl: 1.25rem; /* 20px: feature panels, brand blocks */
   --radius-2xl: 1.5rem; /* 24px: hero frames, full-width bands */
   --radius-3xl: 2rem; /* 32px: home v3 colour blocks */
   --radius-4xl: 2.5rem; /* 40px: home v3 full-bleed bands */
@@ -230,7 +231,9 @@
   --duration-reveal: 500ms; /* the one page-load rise, scroll reveals */
 
   /* Page widths. */
-  --container-page: 72rem; /* max-w-page: the normal page column */
+  /* One edge for the whole site (polish v1): the page column now lines up with the header,
+     breadcrumb and footer. Reading widths are set inside, with max-w-2xl and the like. */
+  --container-page: 80rem; /* max-w-page: the normal page column */
   --container-wide: 80rem; /* max-w-wide: header, footer, full-width bands */
 }
 
@@ -254,6 +257,8 @@
   html {
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
+    /* In-page links glide. Next turns it off for route changes (data-scroll-behavior). */
+    scroll-behavior: smooth;
   }
 
   body {
@@ -291,14 +296,16 @@
  * ------------------------------------------------------------------------------------------ */
 
 /* Page rhythm. */
+/* Tightened January 1, 2027 to the home page's rhythm (owner: 40-48px between sections on
+   phones), so guide pages no longer feel zoomed in next to the home page. */
 @utility section-sm {
-  padding-block: clamp(3rem, 2.423rem + 2.465vw, 4rem); /* 48 → 64px */
+  padding-block: clamp(2.5rem, 2.212rem + 1.232vw, 3rem); /* 40 → 48px */
 }
 @utility section {
-  padding-block: clamp(4rem, 2.844rem + 4.931vw, 6rem); /* 64 → 96px */
+  padding-block: clamp(3rem, 2.423rem + 2.465vw, 4rem); /* 48 → 64px */
 }
 @utility section-lg {
-  padding-block: clamp(5rem, 3.267rem + 7.396vw, 8rem); /* 80 → 128px, heroes only */
+  padding-block: clamp(3.5rem, 2.635rem + 3.697vw, 5rem); /* 56 → 80px */
 }
 @utility p-card {
   padding: clamp(1.25rem, 1.106rem + 0.616vw, 1.5rem); /* 20 → 24px */
@@ -576,8 +583,11 @@
   & svg {
     transition: transform var(--duration-base) var(--ease-out-soft);
   }
-  &:hover svg {
+  &:hover :is(.lucide-arrow-right, .lucide-chevron-right) {
     transform: translateX(3px);
+  }
+  &:hover .lucide-arrow-up-right {
+    transform: translate(2px, -2px);
   }
 }
 
@@ -677,5 +687,118 @@
   }
   html:has([data-product-dock]:not([data-hidden])) {
     --dock-offset: 4.5rem;
+  }
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Polish v1 (January 1, 2027): softness, smooth disclosure, page transitions, scroll reveals.
+ * Every rule here is progressive: a browser without the feature gets the plain page.
+ * ------------------------------------------------------------------------------------------ */
+
+/* Every native <details> (filters, admin lists, the shared Accordion) glides open and shut
+   where the browser can animate to `auto` height; elsewhere it opens at once as before. */
+@supports (interpolate-size: allow-keywords) {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      block-size var(--duration-panel) var(--ease-out-soft),
+      opacity 200ms var(--ease-out-soft),
+      content-visibility var(--duration-panel) allow-discrete;
+  }
+  details[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+}
+
+/* The loading line at the very top while the next page is on its way. */
+@keyframes nav-progress {
+  0% {
+    transform: scaleX(0);
+  }
+  40% {
+    transform: scaleX(0.55);
+  }
+  100% {
+    transform: scaleX(0.92);
+  }
+}
+
+/* Sections glide into place as they scroll into view. Pure CSS, scroll-driven, so it never
+   waits for JavaScript and never hides content in a browser that lacks it. */
+@utility scroll-reveal {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: scroll-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0px entry 200px;
+    }
+  }
+}
+@keyframes scroll-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+/* Cards and tiles that are links: a soft lift under the pointer, a firm press. */
+@utility soft-lift {
+  transition:
+    transform 350ms var(--ease-hover),
+    box-shadow 350ms var(--ease-hover),
+    border-color var(--duration-base) var(--ease-hover);
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lift);
+    border-color: var(--color-line-hover);
+  }
+  &:active {
+    transform: translateY(-1px);
+    transition-duration: var(--duration-fast);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:hover,
+    &:active {
+      transform: none;
+    }
+  }
+}
+
+/* A live dot: a steady centre with a ring that breathes out. Only for things that are live. */
+@utility live-dot {
+  position: relative;
+  display: inline-block;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 9999px;
+  background: currentColor;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: currentColor;
+    animation: live-ring 1.8s var(--ease-out-soft) infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      animation: none;
+    }
+  }
+}
+@keyframes live-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
   }
 }

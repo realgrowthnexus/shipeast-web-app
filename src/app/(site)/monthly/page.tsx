@@ -106,7 +106,7 @@ export default async function MonthlyPage() {
               href="/signup"
               variant="ghost"
               size="lg"
-              className="text-on-dark hover:bg-crimson-deep"
+              className="text-on-dark [--slide:var(--color-crimson-deep)]"
             >
               Create a free account
             </ButtonLink>

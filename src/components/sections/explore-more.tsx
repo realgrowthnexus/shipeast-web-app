@@ -76,7 +76,7 @@ export function ExploreMore({ current, count = 4 }: { current: string; count?: n
           <Reveal as="li" key={g.href} delay={i * 0.06}>
             <Link
               href={g.href}
-              className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-colors duration-150 hover:border-line-hover"
+              className="group flex h-full soft-lift flex-col overflow-hidden rounded-2xl border border-line bg-surface"
             >
               <StockPhoto
                 name={g.photo}

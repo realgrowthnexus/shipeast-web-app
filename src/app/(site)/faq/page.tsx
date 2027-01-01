@@ -137,7 +137,7 @@ export default async function FaqPage() {
               {wa && (
                 <a
                   href={`https://wa.me/${wa}`}
-                  className="inline-flex min-h-control-lg items-center gap-3 rounded-md bg-crimson px-6 font-semibold text-on-dark transition-colors duration-150 hover:bg-crimson-deep"
+                  className="btn-slide inline-flex min-h-control-lg items-center gap-3 rounded-md bg-crimson px-6 font-semibold text-on-dark [--slide:var(--color-crimson-deep)] hover:shadow-lift"
                 >
                   <MessageCircle className="size-5 shrink-0" aria-hidden />
                   WhatsApp {formatJamaicanPhone(settings.whatsapp) ?? settings.whatsapp}
@@ -148,7 +148,7 @@ export default async function FaqPage() {
                 className={
                   wa
                     ? 'inline-flex min-h-control-lg items-center gap-3 rounded-md border-control border-crimson px-6 font-semibold text-crimson transition-colors duration-150 hover:bg-surface-muted'
-                    : 'inline-flex min-h-control-lg items-center gap-3 rounded-md bg-crimson px-6 font-semibold text-on-dark transition-colors duration-150 hover:bg-crimson-deep'
+                    : 'btn-slide inline-flex min-h-control-lg items-center gap-3 rounded-md bg-crimson px-6 font-semibold text-on-dark [--slide:var(--color-crimson-deep)] hover:shadow-lift'
                 }
               >
                 <Mail className="size-5 shrink-0" aria-hidden />

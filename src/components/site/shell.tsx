@@ -1,12 +1,14 @@
 import { Bricolage_Grotesque, Caveat } from 'next/font/google'
-import type { ReactNode } from 'react'
+import { Suspense, type ReactNode } from 'react'
 import { preconnect } from 'react-dom'
 import { HomeFooter } from '@/components/home/footer'
 import { HomeHeader } from '@/components/home/header'
 import { HomeHydrated } from '@/components/home/hydrated'
 import { SupportChat } from '@/components/home/support-chat'
+import { RouteMotion } from '@/components/motion/route-motion'
 import { MotionProvider } from '@/components/motion/motion-provider'
 import { JsonLd } from '@/components/sections/json-ld'
+import { BackToTop } from '@/components/site/back-to-top'
 import { CookieBanner } from '@/components/site/cookie-banner'
 import { DemoBanner } from '@/components/site/demo-banner'
 import { getActiveZones, getFaqs, getSettings } from '@/lib/data/site'
@@ -88,9 +90,13 @@ export async function SiteShell({ children }: { children: ReactNode }) {
       </noscript>
       <MotionProvider>
         <HomeHydrated />
+        <Suspense fallback={null}>
+          <RouteMotion />
+        </Suspense>
+        <BackToTop />
         {isDemoMode() && <DemoBanner />}
         <HomeHeader parishList={parishList} cutoff={earliestCutoff(zones)} />
-        <main id="main" className="flex-1">
+        <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
           {children}
         </main>
         <HomeFooter settings={settings} parishList={parishList} />
