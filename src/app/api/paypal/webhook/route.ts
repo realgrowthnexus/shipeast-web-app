@@ -1,4 +1,5 @@
 import { fromPayPalAmount, verifyWebhook } from '@/lib/payments/paypal'
+import { queueOrderEmails } from '@/lib/email/notify'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 
 /**
@@ -50,5 +51,6 @@ export async function POST(request: Request) {
     // A non-2xx makes PayPal retry later, which is what we want for a database hiccup.
     return new Response('Retry later', { status: 500 })
   }
+  queueOrderEmails(orderNo)
   return new Response('OK', { status: 200 })
 }

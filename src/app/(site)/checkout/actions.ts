@@ -10,6 +10,7 @@ import { CHECKOUT_FIELDS, checkoutSchema, type CheckoutField } from '@/lib/order
 import { deliveryOptions } from '@/lib/orders/delivery'
 import { availablePaymentMethods } from '@/lib/orders/payment-methods'
 import { placeOrder } from '@/lib/orders/store'
+import { queueOrderEmails } from '@/lib/email/notify'
 import { saveAddress } from '@/lib/account/store'
 import type { Account } from '@/lib/account/types'
 import { getAccount } from '@/lib/auth/session'
@@ -83,6 +84,7 @@ export async function placeOrderAction(
     customerId: account && !account.preview ? account.id : null,
   })
   if (!result.ok) return fail({}, PLACE_ORDER_ERRORS[result.error])
+  queueOrderEmails(result.orderNo)
 
   if (account && !form.get('savedAddressId') && form.get('saveAddress') === 'on') {
     await saveCheckoutAddress(account, parsed.data, priced.zone.parish)

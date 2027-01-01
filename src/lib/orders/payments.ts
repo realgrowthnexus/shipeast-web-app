@@ -6,6 +6,7 @@ import {
   PayPalError,
   type CaptureResult,
 } from '@/lib/payments/paypal'
+import { queueOrderEmails } from '@/lib/email/notify'
 import { supabaseAdmin } from '@/lib/supabase/admin'
 import type { PaymentMethod } from '@/lib/types'
 import { getSenderOrder, updateDemoOrder } from './store'
@@ -60,6 +61,7 @@ async function recordPayment(
     p_raw: raw ?? null,
   })
   if (error) throw new Error(`record_payment failed: ${error.message}`)
+  queueOrderEmails(orderNo)
 }
 
 const captureStatus = (s: CaptureResult['status']) =>
@@ -117,6 +119,7 @@ export async function changePaymentMethod(token: string, method: PaymentMethod):
       p_method: method,
     })
     if (error) throw new Error(`change_payment_method failed: ${error.message}`)
+    queueOrderEmails(order.orderNo)
   }
   return method === 'bank_transfer' ? bankPath(order) : payPath(order)
 }

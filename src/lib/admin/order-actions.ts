@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { queueOrderEmails } from '@/lib/email/notify'
 import { getAccount } from '@/lib/auth/session'
 import type { ActionResult } from '@/lib/admin/actions'
 import { getAdmin } from '@/lib/admin/guard'
@@ -74,6 +75,7 @@ function isRefusal(x: unknown): x is ActionResult {
 }
 
 function done(orderNo: string, message: string): ActionResult {
+  queueOrderEmails(orderNo)
   revalidatePath('/admin/orders')
   revalidatePath(`/admin/orders/${orderNo}`)
   revalidatePath('/admin')
