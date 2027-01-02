@@ -17,7 +17,7 @@ checks, tables scroll or turn into rows on phones, empty search shows a next ste
   `SectionHead`; card titles `text-body font-semibold`; body `text-small`/`text-body`; no weights
   above 600, no eyebrows, no uppercase.
 - Buttons, cards, chips, fields, icon discs only from `kit.ts`. Photos only through `StockPhoto`,
-  at most two per page (one exception flagged in /gifts), every well with a fixed aspect and
+  at most two per page, every well with a fixed aspect and
   `photo-loading`.
 - Motion: opening text `animate-rise`, opening photo/tiles `animate-settle` (60ms steps); section
   heads fade (`SectionHead`); grids `Stagger`/`StaggerItem` (≤6); cards `card-rise` via
@@ -28,7 +28,7 @@ checks, tables scroll or turn into rows on phones, empty search shows a next ste
 - The end: `ExploreMore` (4 links) on the four info pages; the two buying pages (`/gifts`,
   `/monthly`) end with their own next step and `PageEnd`.
 - Neighbour openings (nav order baskets → gifts → monthly → how-it-works → delivery → track →
-  faq; about in the footer): gifts = crimson stacked (text row, then 4 photo tiles); monthly =
+  faq; about in the footer): gifts = crimson stacked (text row, then 2 photo tiles); monthly =
   crimson centred statement, no picture; how-it-works = oxblood editorial split with a framed
   photo; delivery = white split with parish chips and a framed photo; faq = white centred
   statement with topic chips; about = full photo band under a 65% oxblood overlay. None repeats
@@ -107,16 +107,17 @@ Job: send something for a day they can't be there. Cut: PhotoHero, the 2×2 gian
 photos with h2-size titles, the gift-card photo, the Easter bun section, the oxblood Christmas
 band, TrustStrip, CtaBand.
 
-| #   | Section                   | Pattern                                                                                                                                        | Columns                | Blocks                                                                                                                                                                                                                                                                                      |
-| --- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Opening                   | `HeroFrame tone="crimson"`, stacked: text row, then a four-up strip of framed photo tiles (white tiles with `shadow-lift`), `lg:min-h-[26rem]` | tiles 2 / 4 / 4 / 4    | h1 "Gifts for the days you can't be there"; line; `btn.onDark lg` See gift baskets, `btn.outlineOnDark lg` Start shopping. Tiles: Christmas, Birthdays, Back to school, New baby (`giftChristmas`, `giftBirthday`, `giftSchool`, `catBaby`), label under each photo, settling in 60ms steps |
-| 2   | Pick the occasion         | `PageSection`, four link cards                                                                                                                 | 1 / 2 / 4 / 4          | `linkCard` + iconDisc + name + 1 line + arrow; each goes to the right place (gift baskets anchor, or the live department: snacks, baby care; falls back to /shop if the department is gone)                                                                                                 |
-| 3   | Baskets for the occasion  | `PageSection`, the home basket look (rail on phones, 3-up from lg)                                                                             | rail / rail / 3 / 3    | photo + crimson price tag, name, items and J$, saving, soft add button. Only if such baskets exist                                                                                                                                                                                          |
-| 4   | Your words, at their door | One white card split 6/6                                                                                                                       | 1 / 1 / 6+6            | Left: h2, line, 3 numbered steps (a real sequence). Right: grey well with a drawn gift note ("Example"), no photo                                                                                                                                                                           |
-| 5   | Next step                 | white card row                                                                                                                                 | 1 / 1 / text + buttons | "Something they love that isn't in the shop?" `btn.primary` Ask us to find an item (`/request` when the feature is on, else `/contact`), `btn.outline` Browse the shop; Christmas line "Order a few days ahead in Christmas week"                                                           |
+| #   | Section                   | Pattern                                                                                                                         | Columns                | Blocks                                                                                                                                                                                                                            |
+| --- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Opening                   | `HeroFrame tone="crimson"`, stacked: text row, then two framed photo tiles (white tiles with `shadow-lift`), `lg:min-h-[26rem]` | tiles 2 / 2 / 2 / 2    | h1 "Gifts for the days you can't be there"; line; `btn.onDark lg` See gift baskets, `btn.outlineOnDark lg` Start shopping. Tiles: Birthdays, New baby (`giftBirthday`, `catBaby`), label under each photo, settling in 60ms steps |
+| 2   | Pick the occasion         | `PageSection`, four link cards                                                                                                  | 1 / 2 / 4 / 4          | `linkCard` + iconDisc + name + 1 line + arrow; each goes to the right place (gift baskets anchor, or the live department: snacks, baby care; falls back to /shop if the department is gone)                                       |
+| 3   | Baskets for the occasion  | `PageSection`, the home basket look (rail on phones, 3-up from lg)                                                              | rail / rail / 3 / 3    | photo + crimson price tag, name, items and J$, saving, soft add button. Only if such baskets exist                                                                                                                                |
+| 4   | Your words, at their door | One white card split 6/6                                                                                                        | 1 / 1 / 6+6            | Left: h2, line, 3 numbered steps (a real sequence). Right: grey well with a drawn gift note ("Example"), no photo                                                                                                                 |
+| 5   | Next step                 | white card row                                                                                                                  | 1 / 1 / text + buttons | "Something they love that isn't in the shop?" `btn.primary` Ask us to find an item (`/request` when the feature is on, else `/contact`), `btn.outline` Browse the shop; Christmas line "Order a few days ahead in Christmas week" |
 
-Photo exception: the four occasion tiles are the page's subject, so /gifts shows 4 stock photos,
-all in the opening; no other section has a photo.
+Photos: two occasion tiles in the opening (Birthdays, New baby; year-round, so the page never
+looks out of season), within the two-per-page rule. The four occasions stay as the link cards in
+section 2. No other section has a photo. (Trimmed from four tiles, January 2, 2027.)
 
 ## 6. `/monthly`
 

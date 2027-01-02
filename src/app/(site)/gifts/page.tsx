@@ -32,10 +32,9 @@ export const metadata: Metadata = pageMetadata({
 /** Basket occasions that make a gift. */
 const GIFT_OCCASIONS: string[] = ['christmas', 'baby', 'school']
 
+/** Two year-round occasions; PAGE-RULES allows two stock photos per page. */
 const tiles: { photo: StockPhotoKey; label: string }[] = [
-  { photo: 'giftChristmas', label: 'Christmas' },
   { photo: 'giftBirthday', label: 'Birthdays' },
-  { photo: 'giftSchool', label: 'Back to school' },
   { photo: 'catBaby', label: 'New baby' },
 ]
 
@@ -53,7 +52,7 @@ const noteSteps = [
 
 /**
  * Gifts and occasions, pages v4 (docs/pages-v4/PLAN-B-guides.md §5): a crimson opening with
- * the four occasions as photo tiles, the occasions as links, the gift baskets in the home look,
+ * two occasion photo tiles, the occasions as links, the gift baskets in the home look,
  * the gift note, and the page's own next step.
  */
 export default async function GiftsPage() {
@@ -139,7 +138,7 @@ export default async function GiftsPage() {
             </Link>
           </div>
         </div>
-        <ul className="grid grid-cols-2 gap-3 px-6 pt-8 pb-6 sm:px-10 sm:pb-10 md:grid-cols-4 md:gap-4 lg:px-14 lg:pb-12">
+        <ul className="grid grid-cols-2 gap-3 px-6 pt-8 pb-6 sm:px-10 sm:pb-10 md:gap-4 lg:px-14 lg:pb-12">
           {tiles.map((t, i) => (
             <li
               key={t.label}
@@ -149,9 +148,9 @@ export default async function GiftsPage() {
               <StockPhoto
                 name={t.photo}
                 alt=""
-                preload={i < 2}
-                sizes="(min-width: 1280px) 280px, (min-width: 768px) 22vw, 44vw"
-                className="photo-loading aspect-[4/3] rounded-lg"
+                preload
+                sizes="(min-width: 1280px) 600px, 44vw"
+                className="photo-loading aspect-[4/3] rounded-lg md:aspect-[2/1]"
               />
               <p className="px-2 pt-2 pb-1 text-small font-semibold text-ink">{t.label}</p>
             </li>
