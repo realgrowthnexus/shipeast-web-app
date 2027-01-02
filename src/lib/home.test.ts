@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Faq } from '@/lib/types'
 import {
+  pickFavourites,
+  pickHomeDepartments,
   basketsLead,
   SPEED_LABEL,
   buildReceipt,
@@ -196,5 +198,34 @@ describe('pickFeaturedBaskets', () => {
   it('keeps at most size', () => {
     const all = ['a', 'b', 'c', 'd', 'e'].map((id) => b(id, true))
     expect(pickFeaturedBaskets(all, new Set())).toHaveLength(3)
+  })
+})
+
+describe('home v4 pickers', () => {
+  const cats = [
+    { slug: 'a', count: 3 },
+    { slug: 'b', count: 0 },
+    { slug: 'c', count: 5 },
+    { slug: 'd', count: 1 },
+  ]
+
+  it('departments: the wanted ones first, empty ones never, topped up to size', () => {
+    expect(pickHomeDepartments(cats, ['c', 'b', 'x'], 3).map((c) => c.slug)).toEqual([
+      'c',
+      'a',
+      'd',
+    ])
+  })
+
+  it('favourites: curated and on sale first, topped up without repeats', () => {
+    const p = (id: string, status = 'visible') => ({ id, slug: id, status })
+    const all = [p('a'), p('b', 'out_of_stock'), p('c')]
+    const fallback = [p('c'), p('e'), p('f')]
+    expect(pickFavourites(all, ['a', 'b', 'c'], fallback, 4).map((x) => x.id)).toEqual([
+      'a',
+      'c',
+      'e',
+      'f',
+    ])
   })
 })

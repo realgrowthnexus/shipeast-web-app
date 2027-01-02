@@ -66,9 +66,50 @@ describe('home v3.3 page rules', () => {
     expect(offenders.map((f) => f.path)).toEqual([])
   })
 
-  it('the proof headline is the one display-size moment', () => {
+  it('compact type: no display-size headline on the home page (home v4)', () => {
     const display = homeFiles.filter((f) => f.text.includes('text-display'))
-    expect(display.map((f) => f.path)).toEqual(['src/components/home/proof.tsx'])
+    expect(display.map((f) => f.path)).toEqual([])
+  })
+})
+
+describe('home v4: a calm shop window', () => {
+  const page = homeFiles.find((f) => f.path === 'src/app/(home)/page.tsx')!.text
+  const sections = [...page.matchAll(/^\s*(?:\{[^<]*)?<Home([A-Z]\w+)/gm)].map((m) => m[1])
+
+  it('keeps the page to nine sections, in shop-window order', () => {
+    expect(sections).toEqual([
+      'Hero',
+      'PromiseBar',
+      'Departments',
+      'Stores',
+      'Shelf',
+      'Baskets',
+      'Proof',
+      'Questions',
+      'Delivery',
+    ])
+  })
+
+  it('drops the extra colour fields: no mango, leaf bands or pink discs', () => {
+    // The page's own sections; the shell (header, chat, wordmark) keeps its small states.
+    const sectionFiles = homeFiles.filter((f) =>
+      /home\/(hero|promise-bar|departments|stores|shelf|baskets|proof|questions|delivery|rail|pack-shot)\.tsx$/.test(
+        f.path,
+      ),
+    )
+    expect(sectionFiles).toHaveLength(11)
+    const offenders = sectionFiles.filter((f) =>
+      /bg-mango|bg-leaf|leaf-soft|bg-surface-selected/.test(f.text),
+    )
+    expect(offenders.map((f) => f.path)).toEqual([])
+  })
+
+  it('every curated pack shot is a file in public/', () => {
+    const picks = readFileSync(join(process.cwd(), 'src/lib/home-picks.ts'), 'utf8')
+    const slugs = [...picks.matchAll(/shot\(\s*'([^']+)'/g)].map((m) => m[1])
+    expect(slugs.length).toBeGreaterThan(20)
+    const files = new Set(readdirSync(join(process.cwd(), 'public/home/products')))
+    expect(slugs.filter((slug) => !files.has(`${slug}.webp`))).toEqual([])
   })
 })
 

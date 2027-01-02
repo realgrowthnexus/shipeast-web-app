@@ -360,6 +360,17 @@ they have no WhatsApp); no Twilio. There is no WhatsApp API: the admin order pag
 WhatsApp with the message written (`src/lib/admin/family-whatsapp.ts`); Derion presses send from
 ShipEast's number.
 
+**January 2, later: home v4, the shop window** (owner: the home page felt messy, crowded and
+static; `docs/home-v4/PLAN.md`). Nine sections instead of fifteen: a crimson hero with eight real
+Jamaican pantry products on white tiles, a four-part promise bar, twelve department tiles with real
+pack shots and a crimson bottom edge, a white store band, a "Jamaican favourites" rail with arrows,
+simpler basket cards, one oxblood proof band with the three steps, the FAQ, and a delivery card.
+Cut from the home page: the trust strip, at-a-glance ledger, green Jamaica band, gift band and
+closing block. Curated pictures live in `src/lib/home-picks.ts` with copies in
+`public/home/products/`. The header search button now nests inside its field, the basket is a quiet
+44px button that turns crimson once it holds items, the footer shows the real PayPal, Visa,
+Mastercard and Amex marks, and the cookie notice is a corner card on desktop.
+
 **Done before this** (details in `docs/HANDOFF.md` and `docs/DESIGN-DECISIONS.md`): design
 system (#20), brain and skills (#21, #22), earlier home, header and footer (#23), `/shop`,
 `/baskets`, `/how-it-works`, `/about` (#24), light header, heroes and the shop listing

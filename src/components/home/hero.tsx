@@ -1,191 +1,76 @@
-import { ArrowRight, MapPin, ReceiptText } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import { JamaicaFlag } from '@/components/site/jamaica'
-import { StockPhoto } from '@/components/site/stock-photo'
-import { formatUsd } from '@/lib/format'
-import type { Receipt } from '@/lib/home'
-import type { DeliveryZone } from '@/lib/types'
+import { heroShots } from '@/lib/home-picks'
+import { HomePackShot } from './pack-shot'
 
-/** The three small cards share one anatomy: words on the left, one small picture on the right. */
-const card =
-  'group grid h-full card-rise grid-cols-[1fr_auto] items-center gap-4 rounded-xl p-5 animate-rise'
-/** The picture slot: hidden on tablets, where three cards sit side by side and run narrow. */
-const visual = 'size-16 shrink-0 sm:size-20 md:max-lg:hidden lg:max-xl:size-16'
+/** How far each column of tiles sits down, so the window reads as shelves, not a grid. */
+const drop = ['lg:translate-y-0', 'lg:translate-y-10', 'lg:translate-y-3', 'lg:translate-y-14']
 
 /**
- * The hero (docs/home-v3/audits/layout.md §3.2, owner's v3.5 note): one full-width shop banner
- * with the three small cards in an even row under it, from tablets up; stacked on phones. In the banner, red and the photo meet on one
- * clean seam; on phones the photo comes first, so the first screen shows food. Everything
- * here moves with CSS, so nothing waits for JavaScript; the headline never moves.
+ * The hero (docs/home-v4/PLAN.md): one crimson stage. On the left the promise in a few words and
+ * two ways in; on the right a shop window of real products we sell, the tiles settling in one
+ * after another (the page's one load moment). Phones show the food first.
  */
-export function HomeHero({
-  parishList,
-  zones,
-  fromBasketCents,
-  receipt,
-}: {
-  parishList: string
-  zones: DeliveryZone[]
-  /** The lowest featured basket price, or null with no baskets. */
-  fromBasketCents: number | null
-  receipt: Receipt | null
-}) {
-  const lowestFee = zones.length ? Math.min(...zones.map((z) => z.feeCents)) : null
+export function HomeHero({ parishList }: { parishList: string }) {
+  const shots = heroShots.slice(0, 8)
   return (
     <section aria-labelledby="home-h1" className="mx-auto max-w-wide gutter pt-4 md:pt-6">
-      <div className="grid gap-3 sm:gap-4 md:grid-cols-3">
-        <div className="relative grid overflow-hidden rounded-2xl bg-crimson text-on-dark on-dark-focus md:col-span-3 md:min-h-[400px] md:grid-cols-12 lg:min-h-[440px] xl:min-h-[460px]">
-          {/* The groceries: edge to edge in their half, no frame, no tilt. */}
-          <div className="relative aspect-[16/10] md:order-last md:col-span-5 md:aspect-auto">
-            <StockPhoto
-              name="homeAisle"
-              imgClassName="object-cover object-center"
-              sizes="(min-width: 1280px) 340px, (min-width: 768px) 42vw, 100vw"
-              preload
-              className="photo-loading absolute inset-0 rounded-none"
-            />
-            <p className="absolute top-4 right-4 grid size-20 animate-settle place-items-center rounded-full bg-mango p-2 text-center font-display text-xs leading-tight font-semibold text-ink shadow-lift [--settle-rotate:10deg] [animation-delay:100ms] sm:top-5 sm:right-5 sm:size-24 sm:text-small">
-              <span>
-                Bought in Jamaica.
-                <span className="mt-0.5 block font-sans text-xs font-semibold">
-                  Nothing is shipped.
-                </span>
-              </span>
-            </p>
-            {/* The note crosses the seam between red and photo, where it reads as a gift. */}
-            <figure className="absolute bottom-8 -left-10 z-raised hidden w-44 animate-settle rounded-md bg-surface px-4 pt-3 pb-4 text-ink shadow-float [--settle-rotate:-4deg] [animation-delay:180ms] lg:block">
-              <figcaption className="text-xs font-medium text-ink-muted">
-                Example gift note, printed and put in the bag
-              </figcaption>
-              <blockquote className="mt-1 font-hand text-[1.35rem] leading-[1.05] text-crimson-deep">
-                For Mummy. Cook something nice. Love, Marcia
-              </blockquote>
-            </figure>
-          </div>
-
-          <div className="flex flex-col justify-center px-6 py-8 md:col-span-7 md:px-10 md:py-10 xl:px-12 xl:py-12">
-            {parishList && (
-              <p className="mb-5 hidden items-center gap-2 self-start rounded-full bg-crimson-deep py-2 pr-4 pl-3 text-small font-medium sm:inline-flex">
-                <JamaicaFlag />
-                For family in {parishList}
-              </p>
-            )}
-            <h1 id="home-h1" className="font-display text-h1 font-semibold text-balance">
-              Shop for your family in Jamaica.
-            </h1>
-            <p className="mt-4 max-w-xl text-body text-on-crimson-muted">
-              Order from overseas. We shop at a store in Jamaica and deliver to their door, with a
-              photo of the till receipt and a photo at the door.
-            </p>
-            <div className="mt-8 flex flex-col gap-x-6 gap-y-2 sm:flex-row sm:flex-wrap sm:items-center">
-              <Link
-                href="/shop"
-                className="btn-slide inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-surface px-6 text-small font-semibold whitespace-nowrap text-crimson-deep [--slide:var(--color-mango)] active:translate-y-px"
+      <div className="grid overflow-hidden rounded-2xl bg-crimson text-on-dark on-dark-focus lg:min-h-[30rem] lg:grid-cols-12">
+        <div className="relative px-5 pt-6 sm:px-10 sm:pt-8 lg:order-last lg:col-span-6 lg:flex lg:items-center lg:py-10 lg:pr-10 lg:pl-0">
+          {/* The window: eight real products. Phones: two rows of four. Tablets: one row of
+              eight. Wide screens: four columns of two, each column set a little lower. */}
+          <ul
+            aria-hidden
+            className="grid w-full grid-cols-4 gap-2.5 sm:grid-cols-8 sm:gap-3 lg:-mt-10 lg:grid-flow-col lg:grid-cols-4 lg:grid-rows-2 lg:gap-4"
+          >
+            {shots.map((s, i) => (
+              <li
+                key={s.slug}
+                className={`group/tile relative aspect-[4/5] animate-settle overflow-hidden rounded-xl bg-surface shadow-lift motion-reduce:animate-none ${drop[Math.floor(i / 2)]}`}
+                style={{ animationDelay: `${140 + i * 60}ms` }}
               >
-                Start shopping
-                <ArrowRight className="size-icon" aria-hidden />
-              </Link>
-              <Link
-                href="/baskets"
-                className="inline-flex min-h-control items-center justify-center font-semibold whitespace-nowrap text-on-dark underline decoration-blush decoration-2 underline-offset-4 hover:decoration-on-dark"
-              >
-                See ready-made baskets
-              </Link>
-            </div>
-          </div>
+                <HomePackShot
+                  shot={s}
+                  preload={i < 4}
+                  sizes="(min-width: 1024px) 150px, (min-width: 640px) 12vw, 22vw"
+                  className="absolute inset-[6%]"
+                  imgClassName="mix-blend-multiply transition-transform duration-500 ease-hover group-hover/tile:scale-108 motion-reduce:transition-none"
+                />
+              </li>
+            ))}
+          </ul>
         </div>
 
-        {/* The quick way in. */}
-        <Link
-          href="/baskets"
-          className={`${card} border border-line bg-surface text-ink [animation-delay:240ms]`}
-        >
-          <div>
-            <h2 className="font-display text-lead leading-tight font-semibold text-balance">
-              Baskets ready to go
-            </h2>
-            <p className="mt-1 text-small text-ink-body">Put together for you, one price.</p>
-            {fromBasketCents !== null && (
-              <p className="mt-2 inline-block -rotate-2 rounded-full bg-mango px-3 py-1 text-small font-semibold text-ink">
-                from {formatUsd(fromBasketCents)}
-              </p>
-            )}
-          </div>
-          <StockPhoto
-            name="homeBasketBags"
-            alt=""
-            zoom
-            sizes="80px"
-            className={`${visual} rotate-3 rounded-md shadow-lift`}
-          />
-        </Link>
-
-        {/* The proof. */}
-        <Link
-          href="/how-it-works"
-          className={`${card} bg-oxblood text-on-dark [animation-delay:300ms]`}
-        >
-          <div>
-            <h2 className="font-display text-lead leading-tight font-semibold text-balance">
-              <span className="block">See the receipt.</span>
-              <span className="block">See the door.</span>
-            </h2>
-            <p className="mt-1 text-small text-on-oxblood-muted">Two photos with every order.</p>
-            <p className="mt-2 inline-flex items-center gap-2 text-small font-semibold text-mango">
-              How proof works
-              <ArrowRight
-                className="size-icon transition-transform duration-250 group-hover:translate-x-1"
-                aria-hidden
-              />
+        <div className="flex flex-col justify-center px-6 pt-7 pb-8 sm:px-10 sm:pt-8 sm:pb-10 lg:col-span-6 lg:py-12 lg:pr-6 xl:pl-14">
+          {parishList && (
+            <p className="mb-5 inline-flex items-center gap-2 self-start rounded-full bg-crimson-deep py-1.5 pr-3.5 pl-2.5 text-xs font-semibold sm:text-small">
+              <JamaicaFlag />
+              Delivering in {parishList}
             </p>
-          </div>
-          {receipt && (
-            <div
-              aria-hidden
-              className={`${visual} flex rotate-3 flex-col gap-1.5 rounded-t-sm bg-surface px-2.5 pt-2.5 pb-4 shadow-lift paper-edge`}
-            >
-              <ReceiptText className="size-icon-sm text-crimson" />
-              {[80, 64, 72, 56].map((w) => (
-                <span key={w} className="h-1 rounded-full bg-line" style={{ width: `${w}%` }} />
-              ))}
-              <span className="mt-auto h-1.5 w-full rounded-full bg-ink-muted" />
-            </div>
           )}
-        </Link>
-
-        {/* Where and how much. */}
-        <Link
-          href="/delivery"
-          className={`${card} border border-line bg-surface text-ink [animation-delay:360ms]`}
-        >
-          <div>
-            <h2 className="font-display text-lead leading-tight font-semibold text-balance">
-              Delivered to their door
-            </h2>
-            <p className="mt-1 text-small text-ink-body">
-              {parishList || 'In Jamaica'}
-              {lowestFee !== null && (
-                <>
-                  {', from '}
-                  <strong className="font-semibold text-ink">{formatUsd(lowestFee)}</strong>
-                </>
-              )}
-            </p>
-            <p className="mt-2 inline-flex items-center gap-2 text-small font-semibold text-crimson">
-              Areas and fees
-              <ArrowRight
-                className="size-icon transition-transform duration-250 group-hover:translate-x-1"
-                aria-hidden
-              />
-            </p>
+          <h1 id="home-h1" className="max-w-[16ch] font-display text-h1 font-semibold text-balance">
+            Shop for your family in Jamaica.
+          </h1>
+          <p className="mt-4 max-w-md text-body text-on-crimson-muted">
+            Pay in US dollars. We buy it in Jamaica and deliver it to their door.
+          </p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Link
+              href="/shop"
+              className="group btn-slide inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-surface px-6 text-small font-semibold whitespace-nowrap text-crimson-deep shadow-lift [--slide:var(--color-blush)] active:translate-y-px"
+            >
+              Start shopping
+              <ArrowRight className="size-icon" aria-hidden />
+            </Link>
+            <Link
+              href="/baskets"
+              className="inline-flex min-h-12 items-center justify-center rounded-md border border-blush px-6 text-small font-semibold whitespace-nowrap text-on-dark transition-colors duration-250 hover:bg-crimson-deep active:translate-y-px"
+            >
+              Ready-made baskets
+            </Link>
           </div>
-          <span
-            aria-hidden
-            className={`${visual} grid place-items-center rounded-full bg-surface-selected text-crimson`}
-          >
-            <MapPin className="size-icon-lg" />
-          </span>
-        </Link>
+        </div>
       </div>
     </section>
   )

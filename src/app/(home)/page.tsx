@@ -1,27 +1,26 @@
 import { pageMetadata } from '@/lib/seo'
 import { site } from '@/lib/site'
 import { HomeBaskets } from '@/components/home/baskets'
-import { HomeClosing } from '@/components/home/closing'
+import { HomeDelivery } from '@/components/home/delivery'
 import { HomeDepartments } from '@/components/home/departments'
-import { HomeGiftNote } from '@/components/home/gift-note'
 import { HomeHero } from '@/components/home/hero'
-import { HomeJamaica } from '@/components/home/jamaica'
+import { HomePromiseBar } from '@/components/home/promise-bar'
 import { HomeProof } from '@/components/home/proof'
 import { HomeQuestions } from '@/components/home/questions'
 import { HomeShelf } from '@/components/home/shelf'
-import { HomeSteps } from '@/components/home/steps'
-import { AtAGlance } from '@/components/sections/at-a-glance'
-import { StoresWeShop } from '@/components/sections/stores-we-shop'
-import { TrustStrip } from '@/components/sections/trust-strip'
+import { HomeStores } from '@/components/home/stores'
 import { hasProductPhoto } from '@/components/shop/product-image'
 import { buildBasketRows } from '@/lib/baskets'
 import { getProducts } from '@/lib/data/catalogue'
 import { getActiveZones, getBaskets, getCategories, getFaqs, getSettings } from '@/lib/data/site'
+import { favouriteSlugs, homeDepartments } from '@/lib/home-picks'
 import {
   buildReceipt,
   earliestCutoff,
   joinParishes,
+  pickFavourites,
   pickFeaturedBaskets,
+  pickHomeDepartments,
   pickHomeFaqs,
   pickShelf,
 } from '@/lib/home'
@@ -37,9 +36,9 @@ export const metadata = pageMetadata({
 const RECEIPT_BASKET = 'family-food-basket'
 
 /**
- * The home page is a shop window (docs/home-v3/PLAN.md): what we are and the food, the
- * departments, a shelf you can buy from, the baskets, then the proof, the steps, where we
- * deliver, the doubts and one last ask. Every loader is cached, so the body prerenders.
+ * The home page is a shop window (docs/home-v4/PLAN.md): the food first, then the four things to
+ * know, the departments, the stores, a shelf you can buy from, the baskets, the proof, the
+ * doubts and where we deliver. Every loader is cached, so the body prerenders.
  */
 export default async function HomePage() {
   const [settings, zones, categories, allBaskets, products, faqs] = await Promise.all([
@@ -62,46 +61,34 @@ export default async function HomePage() {
     allBaskets.find((b) => b.basket.slug === RECEIPT_BASKET)?.basket ?? featured[0]?.basket
   const receipt = receiptBasket ? buildReceipt(receiptBasket, products, settings.jmdPerUsd) : null
   const homeFaqs = pickHomeFaqs(faqs)
-  const bankTransfer = Boolean(settings.bankTransfer.bankName)
+  const departments = pickHomeDepartments(categories, homeDepartments)
   const groceries = categories.find((c) => c.slug === 'groceries') ?? categories[0]
-  const shelf = groceries
-    ? pickShelf(
-        products.filter((p) => p.categoryId === groceries.id),
-        hasProductPhoto,
-      )
-    : []
+  const favourites = pickFavourites(
+    products,
+    favouriteSlugs,
+    pickShelf(
+      groceries ? products.filter((p) => p.categoryId === groceries.id) : products,
+      hasProductPhoto,
+    ),
+  )
 
   return (
     <>
-      <HomeHero
-        parishList={parishList}
-        zones={zones}
-        fromBasketCents={
-          featured.length ? Math.min(...featured.map((b) => b.basket.priceCents)) : null
-        }
-        receipt={receipt}
-      />
-      {categories.length > 0 && (
-        <HomeDepartments categories={categories.filter((c) => c.store === 'pricesmart')} />
-      )}
-      <StoresWeShop />
-      {groceries && shelf.length >= 3 && (
+      <HomeHero parishList={parishList} />
+      <HomePromiseBar cutoff={cutoff} />
+      <HomeDepartments categories={departments} />
+      <HomeStores />
+      {favourites.length >= 3 && (
         <HomeShelf
-          products={shelf}
+          title="Jamaican favourites"
+          products={favourites}
           jmdPerUsd={settings.jmdPerUsd}
-          allHref={`/shop/${groceries.slug}`}
-          allLabel={`All ${groceries.name.toLowerCase()}`}
+          allHref="/shop"
+          allLabel="Shop everything"
         />
       )}
-      {featured.length > 0 && (
-        <HomeBaskets baskets={featured} products={products} jmdPerUsd={settings.jmdPerUsd} />
-      )}
-      <HomeGiftNote />
+      {featured.length > 0 && <HomeBaskets baskets={featured} jmdPerUsd={settings.jmdPerUsd} />}
       <HomeProof receipt={receipt} />
-      <HomeSteps payLine={bankTransfer ? 'PayPal, a card or bank transfer' : 'PayPal or a card'} />
-      <TrustStrip />
-      <HomeJamaica zones={zones} parishList={parishList} />
-      <AtAGlance />
       {homeFaqs.length >= 3 && (
         <HomeQuestions
           faqs={homeFaqs}
@@ -109,7 +96,7 @@ export default async function HomePage() {
           whatsapp={settings.whatsapp.replace(/\D/g, '')}
         />
       )}
-      <HomeClosing parishList={parishList} cutoff={cutoff} />
+      <HomeDelivery zones={zones} parishList={parishList} cutoff={cutoff} />
     </>
   )
 }

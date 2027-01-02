@@ -172,6 +172,23 @@ shoppers learn what it means.
 Use the flag through `src/components/site/jamaica.tsx` (`JamaicaFlag`). No
 striped flag bars.
 
+### Payment marks
+
+The official colours of the PayPal, Visa, Mastercard and American Express logos. They live
+only inside `src/components/site/payment-marks.tsx` (`PaymentMarks`), on white chips; never
+use them for text, fills or buttons anywhere else.
+
+| Role           | Hex       | Its one job                               |
+| -------------- | --------- | ----------------------------------------- |
+| `paypal`       | `#003087` | PayPal monogram (front P) and "Pay"       |
+| `paypal-light` | `#009CDE` | PayPal monogram (back P) and "Pal"        |
+| `paypal-deep`  | `#012169` | PayPal monogram, where the two Ps overlap |
+| `visa`         | `#1434CB` | The Visa wordmark                         |
+| `mc-red`       | `#EB001B` | Mastercard's left circle                  |
+| `mc-yellow`    | `#F79E1B` | Mastercard's right circle                 |
+| `mc-orange`    | `#FF5F00` | Mastercard's overlap                      |
+| `amex`         | `#006FCF` | The American Express blue box             |
+
 ### Produce (home page, v3.4)
 
 The home page's only colours outside crimson and grey. The page itself is `page` (grey);

@@ -3,6 +3,7 @@ import { cacheLife } from 'next/cache'
 import Link from 'next/link'
 import { WhatsAppLogo } from '@/components/brand/whatsapp-logo'
 import { JamaicaFlag } from '@/components/site/jamaica'
+import { PaymentMarks } from '@/components/site/payment-marks'
 import { formatJamaicanPhone } from '@/lib/format'
 import { site } from '@/lib/site'
 import type { SiteSettings } from '@/lib/types'
@@ -133,22 +134,7 @@ export function HomeFooter({
         <div className="mt-12 flex flex-col gap-4 border-t border-line-on-dark pt-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <p className="text-small font-semibold text-on-dark">Pay in US dollars</p>
-            <ul className="flex flex-wrap gap-2" aria-label="Ways to pay">
-              {[
-                'PayPal',
-                'Visa',
-                'Mastercard',
-                'American Express',
-                ...(bank ? ['Bank transfer'] : []),
-              ].map((way) => (
-                <li
-                  key={way}
-                  className="rounded-md bg-crimson-deep px-3 py-1.5 text-xs font-semibold text-on-dark"
-                >
-                  {way}
-                </li>
-              ))}
-            </ul>
+            <PaymentMarks bankTransfer={Boolean(bank)} />
           </div>
           <p className="inline-flex items-center gap-2 text-small text-on-oxblood-muted">
             <Lock className="size-icon-sm" aria-hidden />

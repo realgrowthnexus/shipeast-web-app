@@ -4,24 +4,34 @@ import { readBasket } from '@/lib/basket/cookie'
 import { countItems } from '@/lib/basket/state'
 import { cn } from '@/lib/cn'
 
+/**
+ * The header basket (home v4, docs/home-v4/PLAN.md Phase 3): a quiet 44px button, ink on white,
+ * that only turns solid crimson, with a white count badge, once something is in it, so an empty
+ * basket never outshouts the search field.
+ */
 function BasketButton({ count, className }: { count: number | null; className?: string }) {
+  const filled = (count ?? 0) > 0
   return (
     <Link
       href="/basket"
       className={cn(
-        'btn-slide relative flex min-h-control items-center gap-2 rounded-full bg-crimson px-4 font-bold text-on-dark transition-shadow duration-250 [--slide:var(--color-crimson-deep)] hover:shadow-lift active:scale-98',
+        'relative flex min-h-control items-center gap-2 rounded-md px-3 text-small font-semibold transition-colors duration-150 active:scale-98',
+        filled
+          ? 'btn-slide bg-crimson text-on-dark [--slide:var(--color-crimson-deep)]'
+          : 'text-ink hover:bg-surface-muted hover:text-crimson',
         className,
       )}
     >
-      <ShoppingBasket className="size-5" aria-hidden />
-      <span className="hidden sm:inline">Basket</span>
-      <span
-        className="grid min-w-6 place-items-center rounded-full bg-surface px-1.5 text-xs font-bold text-crimson-deep tabular-nums"
-        aria-hidden={count === null}
-      >
-        {count ?? ' '}
-      </span>
-      {count !== null && <span className="sr-only">{count === 1 ? 'item' : 'items'}</span>}
+      <ShoppingBasket className="size-icon" aria-hidden />
+      <span className="sr-only xl:not-sr-only">Basket</span>
+      {filled && (
+        <span className="grid h-5 min-w-5 place-items-center rounded-full bg-surface px-1.5 text-xs leading-none font-semibold text-crimson-deep tabular-nums">
+          {count}
+        </span>
+      )}
+      {count !== null && (
+        <span className="sr-only">, {count === 1 ? '1 item' : `${count} items`}</span>
+      )}
     </Link>
   )
 }
