@@ -139,6 +139,17 @@
   --color-whatsapp-deep: #075e54;
   --color-whatsapp-ink: #054a42; /* hover on whatsapp-deep */
 
+  /* Payment marks (owner, January 2, 2027): each brand's official colours, used only inside
+     the logos of src/components/site/payment-marks.tsx. Never for text, fills or buttons. */
+  --color-paypal: #003087;
+  --color-paypal-light: #009cde;
+  --color-paypal-deep: #012169;
+  --color-visa: #1434cb;
+  --color-mc-red: #eb001b;
+  --color-mc-yellow: #f79e1b;
+  --color-mc-orange: #ff5f00;
+  --color-amex: #006fcf;
+
   /* Typeface: Figtree only (the client PDFs' font), weights 400–900. */
   --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
   /* Home v3: a chunky grotesque for headings (shop signage) and one handwritten accent for the
@@ -218,6 +229,8 @@
   --shadow-lift: 0 1px 2px rgb(43 35 38 / 0.06), 0 10px 24px -12px rgb(43 35 38 / 0.22);
   --shadow-float: 0 2px 4px rgb(43 35 38 / 0.06), 0 18px 40px -16px rgb(43 35 38 / 0.28);
   --shadow-overlay: 0 4px 8px rgb(43 35 38 / 0.08), 0 32px 64px -24px rgb(43 35 38 / 0.4);
+  /* Home v4: under a cut-out pack shot standing on the crimson hero (follows its outline). */
+  --drop-shadow-pack: 0 12px 14px rgb(43 35 38 / 0.32);
 
   /* Motion. JavaScript animations read the same values from src/lib/motion.ts. */
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);

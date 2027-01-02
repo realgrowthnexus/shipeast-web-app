@@ -26,7 +26,7 @@ const menuLinks = [
 const stripLink =
   'inline-flex min-h-11 items-center font-medium text-on-dark underline-offset-4 hover:underline'
 
-const basketClass = 'rounded-md font-semibold lg:min-h-12 lg:px-5'
+const basketClass = ''
 
 const aisleLink =
   'inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-small font-medium whitespace-nowrap text-ink transition-colors duration-150 hover:bg-surface-muted hover:text-crimson aria-[current=page]:bg-surface-selected aria-[current=page]:text-crimson-deep'
@@ -39,7 +39,7 @@ function HomeSearch({ id, className }: { id: string; className?: string }) {
       </label>
       <div className="relative">
         <Search
-          className="pointer-events-none absolute top-1/2 left-4 size-icon -translate-y-1/2 text-ink-muted"
+          className="pointer-events-none absolute top-1/2 left-3.5 size-icon -translate-y-1/2 text-ink-muted"
           aria-hidden
         />
         <input
@@ -49,11 +49,11 @@ function HomeSearch({ id, className }: { id: string; className?: string }) {
           enterKeyHint="search"
           placeholder="Search rice, diapers, detergent…"
           maxLength={80}
-          className="min-h-control w-full rounded-md border border-line-strong bg-surface pr-28 pl-12 text-body text-ink transition-colors duration-150 placeholder:text-ink-muted hover:border-ink-muted focus:border-crimson focus:bg-surface focus:outline-none lg:min-h-12"
+          className="h-12 w-full rounded-md border border-line-strong bg-surface pr-[6.5rem] pl-11 text-body text-ink transition-[border-color,box-shadow] duration-200 placeholder:text-ink-muted hover:border-ink-muted focus:border-crimson focus:ring-4 focus:ring-surface-selected focus:outline-none lg:text-small"
         />
         <button
           type="submit"
-          className="btn-slide absolute top-1 right-1 bottom-1 cursor-pointer rounded-sm bg-crimson px-5 text-small font-semibold text-on-dark [--slide:var(--color-oxblood)]"
+          className="btn-slide absolute inset-y-1 right-1 inline-flex cursor-pointer items-center rounded-[0.5rem] bg-crimson px-5 text-small font-semibold text-on-dark [--slide:var(--color-crimson-deep)] active:scale-98"
         >
           Search
         </button>
@@ -102,7 +102,7 @@ export async function HomeHeader({
                       {i === 0 ? (
                         <JamaicaFlag />
                       ) : (
-                        <span className="size-1.5 rounded-full bg-mango" aria-hidden />
+                        <span className="size-1 rounded-full bg-blush" aria-hidden />
                       )}
                       <span className="font-medium">{line}</span>
                     </li>
@@ -133,7 +133,7 @@ export async function HomeHeader({
           <HomeSearch id="home-q" className="hidden max-w-2xl flex-1 lg:block" />
           <Link
             href="/account"
-            className="flex min-h-control shrink-0 items-center gap-2 rounded-md px-3 font-medium text-ink transition-colors duration-150 hover:bg-surface-muted hover:text-crimson lg:ml-auto lg:min-h-12"
+            className="flex min-h-control shrink-0 items-center gap-2 rounded-md px-3 text-small font-semibold text-ink transition-colors duration-150 hover:bg-surface-muted hover:text-crimson lg:ml-auto"
           >
             <User className="size-icon" aria-hidden />
             <span className="sr-only xl:not-sr-only">Account</span>

@@ -138,3 +138,40 @@ export function pickFeaturedBaskets<T extends { basket: { id: string; featured: 
     ...buyable.filter((b) => !b.basket.featured),
   ].slice(0, size)
 }
+
+/**
+ * The home page's department tiles (home v4): the curated ones in their order, as long as they
+ * are in the shop and hold something; any gap is filled from the rest, never more than `size`.
+ */
+export function pickHomeDepartments<C extends { slug: string; count: number }>(
+  categories: C[],
+  wanted: readonly string[],
+  size = 12,
+): C[] {
+  const live = categories.filter((c) => c.count > 0)
+  const bySlug = new Map(live.map((c) => [c.slug, c]))
+  const picked = wanted.flatMap((slug) => bySlug.get(slug) ?? [])
+  const rest = live.filter((c) => !picked.includes(c))
+  return [...picked, ...rest].slice(0, size)
+}
+
+/**
+ * The favourites rail (home v4): the curated products that are on sale today, in their order,
+ * topped up from `fallback` (without repeats) to at least `min`, never more than `max`.
+ */
+export function pickFavourites<P extends { id: string; slug: string; status: string }>(
+  products: P[],
+  slugs: readonly string[],
+  fallback: P[],
+  min = 6,
+  max = 12,
+): P[] {
+  const bySlug = new Map(products.map((p) => [p.slug, p]))
+  const picked = slugs.flatMap((s) => {
+    const p = bySlug.get(s)
+    return p && p.status === 'visible' ? [p] : []
+  })
+  const ids = new Set(picked.map((p) => p.id))
+  const topUp = fallback.filter((p) => !ids.has(p.id)).slice(0, Math.max(0, min - picked.length))
+  return [...picked, ...topUp].slice(0, max)
+}

@@ -35,7 +35,7 @@ export function CookieBanner() {
     <div
       role="region"
       aria-label="Cookie choice"
-      className="fixed inset-x-3 bottom-3 z-overlay mx-auto max-w-2xl rounded-lg border border-line bg-surface p-3 shadow-float sm:flex sm:items-center sm:gap-4 sm:p-4 print:hidden"
+      className="fixed inset-x-3 bottom-3 z-overlay mx-auto max-w-2xl rounded-lg border border-line bg-surface p-3 shadow-float sm:flex sm:items-center sm:gap-4 sm:p-4 lg:right-auto lg:bottom-6 lg:left-6 lg:mx-0 lg:block lg:max-w-sm lg:p-5 print:hidden"
     >
       {/* Phones get the short version, so the banner covers as little of the page as it can. */}
       <p className="text-small text-ink sm:hidden">
@@ -51,7 +51,7 @@ export function CookieBanner() {
           Cookie notice
         </Link>
       </p>
-      <div className="mt-2 grid shrink-0 grid-cols-2 gap-2 sm:mt-0 sm:flex">
+      <div className="mt-2 grid shrink-0 grid-cols-2 gap-2 sm:mt-0 sm:flex lg:mt-4 lg:grid">
         <Button size="sm" variant="secondary" onClick={() => choose('essential')}>
           Essential only
         </Button>

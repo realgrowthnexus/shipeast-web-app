@@ -18,7 +18,7 @@ export function HomeQuestions({
   whatsapp: string
 }) {
   return (
-    <section aria-labelledby="home-questions" className="mx-auto max-w-wide gutter py-10 md:py-12">
+    <section aria-labelledby="home-questions" className="mx-auto max-w-wide gutter pt-12 md:pt-16">
       <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
         <Reveal y={0} className="lg:col-span-4">
           <h2 id="home-questions" className="font-display text-title font-semibold text-balance">
@@ -29,7 +29,7 @@ export function HomeQuestions({
             {whatsapp && (
               <a
                 href={`https://wa.me/${whatsapp}`}
-                className="inline-flex min-h-control items-center gap-2 font-semibold text-leaf underline-offset-4 hover:underline"
+                className="inline-flex min-h-control items-center gap-2 font-semibold text-whatsapp-deep underline-offset-4 hover:underline"
               >
                 <WhatsAppLogo className="size-icon" />
                 Message us on WhatsApp
