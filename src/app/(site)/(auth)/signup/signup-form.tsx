@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useActionState } from 'react'
 import { FormStatus, stateFields } from '@/components/account/form-status'
 import { PasswordInput } from '@/components/account/password-input'
-import { Button } from '@/components/ui/button'
+import { KitButton } from '@/components/account/kit-button'
 import { describedBy, Field, Input } from '@/components/ui/field'
 import { idle } from '@/lib/account/schemas'
 import { signUpAction } from '@/lib/auth/actions'
@@ -69,9 +69,9 @@ export function SignUpForm({ next, email }: { next: string; email?: string }) {
           required
         />
       </Field>
-      <Button type="submit" size="lg" loading={pending}>
+      <KitButton type="submit" lg block loading={pending}>
         Create account
-      </Button>
+      </KitButton>
       <p className="text-small text-ink-muted">
         By creating an account you agree to our{' '}
         <Link href="/legal/terms" className={link}>
@@ -83,7 +83,7 @@ export function SignUpForm({ next, email }: { next: string; email?: string }) {
         </Link>
         .
       </p>
-      <p className="text-ink-body">
+      <p className="text-small text-ink-body">
         Already have an account?{' '}
         <Link href={withNext('/signin', next)} className={link}>
           Sign in

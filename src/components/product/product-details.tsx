@@ -41,12 +41,12 @@ export function ProductDetails({
   return (
     <section
       aria-labelledby="details-title"
-      className="mt-8 rounded-xl border border-line bg-surface p-card"
+      className="mt-4 rounded-xl border border-line bg-surface p-5 sm:p-7"
     >
-      <h2 id="details-title" className="font-display text-lead font-semibold text-ink">
+      <h2 id="details-title" className="font-display text-h3 font-semibold text-ink">
         About this item
       </h2>
-      <dl className="mt-3 grid gap-x-8 gap-y-3 md:grid-cols-2">
+      <dl className="mt-4 grid gap-x-8 gap-y-3 md:grid-cols-2">
         {rows.map((row) => (
           <div key={row.label} className="flex flex-col">
             <dt className="text-xs font-medium text-ink-muted">{row.label}</dt>

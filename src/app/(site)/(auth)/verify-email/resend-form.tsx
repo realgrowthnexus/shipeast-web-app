@@ -2,7 +2,7 @@
 
 import { useActionState } from 'react'
 import { FormStatus } from '@/components/account/form-status'
-import { Button } from '@/components/ui/button'
+import { KitButton } from '@/components/account/kit-button'
 import { idle } from '@/lib/account/schemas'
 import { resendVerificationAction } from '@/lib/auth/actions'
 
@@ -13,9 +13,9 @@ export function ResendForm({ email }: { email: string }) {
       <input type="hidden" name="email" value={email} />
       <p className="font-semibold text-ink">Nothing yet?</p>
       <FormStatus state={state} />
-      <Button type="submit" variant="outline" loading={pending} disabled={state.status === 'ok'}>
+      <KitButton type="submit" variant="outline" loading={pending} disabled={state.status === 'ok'}>
         Send the link again
-      </Button>
+      </KitButton>
     </form>
   )
 }

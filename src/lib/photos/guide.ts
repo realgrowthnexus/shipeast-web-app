@@ -10,7 +10,7 @@ export const guidePhotos = {
     alt: 'A couple cooking together in their kitchen at home',
     photographer: 'AllGo - An App For Plus Size People',
     username: 'canweallgo',
-    usedOn: 'Delivery',
+    usedOn: 'Delivery, sign-in pages',
   }),
   // Photos v2. Download registered through the Unsplash API on November 14, 2026.
   hiwSender: photo({

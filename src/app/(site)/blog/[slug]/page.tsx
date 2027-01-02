@@ -7,9 +7,12 @@ import { RichText } from '@/components/blog/rich-text'
 import { Reveal } from '@/components/motion/reveal'
 import { JsonLd } from '@/components/sections/json-ld'
 import { PageBreadcrumb } from '@/components/sections/page-breadcrumb'
-import { TrustStrip } from '@/components/sections/trust-strip'
 import { StockPhoto } from '@/components/site/stock-photo'
 import { FaqAccordion } from '@/components/ui/faq-accordion'
+import { arrow, btn, chip, iconDisc } from '@/components/ui/kit'
+import { PageEnd, PageSection } from '@/components/ui/page-section'
+import { coverCard } from '@/components/blog/cover'
+import { cn } from '@/lib/cn'
 import { getPost, POSTS, readingMinutes } from '@/lib/blog/posts'
 import type { Block } from '@/lib/blog/types'
 import { formatDate } from '@/lib/format'
@@ -20,10 +23,6 @@ import { stockPhotos } from '@/lib/stock-photos'
 export function generateStaticParams() {
   return POSTS.map((p) => ({ slug: p.slug }))
 }
-
-/** The cover as a 1200 x 630 share card, cropped by Unsplash's CDN. */
-const coverCard = (key: (typeof POSTS)[number]['cover']) =>
-  `${stockPhotos[key].src}?auto=format&fit=crop&w=1200&h=630&q=70`
 
 export async function generateMetadata({ params }: PageProps<'/blog/[slug]'>): Promise<Metadata> {
   const post = getPost((await params).slug)
@@ -45,10 +44,10 @@ export async function generateMetadata({ params }: PageProps<'/blog/[slug]'>): P
       section: post.category,
       tags: post.keywords,
       images: [
-        { url: coverCard(post.cover), width: 1200, height: 630, alt: stockPhotos[post.cover].alt },
+        { url: coverCard(post), width: 1200, height: 630, alt: stockPhotos[post.cover].alt },
       ],
     },
-    twitter: { ...meta.twitter, images: [coverCard(post.cover)] },
+    twitter: { ...meta.twitter, images: [coverCard(post)] },
   }
 }
 
@@ -58,7 +57,7 @@ function BlockView({ block }: { block: Block }) {
       return (
         <h2
           id={block.id}
-          className="mt-10 scroll-mt-header font-display text-h2 font-semibold text-ink"
+          className="mt-10 scroll-mt-header font-display text-h2 font-semibold text-balance text-ink"
         >
           {block.text}
         </h2>
@@ -92,8 +91,10 @@ function BlockView({ block }: { block: Block }) {
     }
     case 'tip':
       return (
-        <aside className="mt-6 flex gap-4 rounded-xl border border-line bg-surface-selected p-5">
-          <Lightbulb className="mt-0.5 size-icon shrink-0 text-crimson" aria-hidden />
+        <aside className="mt-6 flex gap-4 rounded-xl bg-surface-muted p-5">
+          <span className={cn(iconDisc, 'bg-surface')}>
+            <Lightbulb aria-hidden />
+          </span>
           <div>
             <p className="font-semibold text-ink">{block.title}</p>
             <p className="mt-1 text-small">
@@ -106,8 +107,10 @@ function BlockView({ block }: { block: Block }) {
 }
 
 /**
- * One guide (docs/seo/PLAN.md §7): the short answer first, a contents list beside the article on
- * wide screens, the questions it answers as an accordion with FAQPage data, then where to go next.
+ * One guide (pages v4, docs/pages-v4/PLAN-C-content.md §1.2): a centred header and one framed
+ * photo, then the short answer and the article in a reading column, with the contents and a
+ * "Start shopping" card beside it on wide screens, the questions it answers (FAQPage data) and
+ * the other guides.
  */
 export default async function BlogPostPage({ params }: PageProps<'/blog/[slug]'>) {
   const post = getPost((await params).slug)
@@ -116,6 +119,7 @@ export default async function BlogPostPage({ params }: PageProps<'/blog/[slug]'>
   const contents = post.body.filter((b): b is Extract<Block, { type: 'h2' }> => b.type === 'h2')
   const more = POSTS.filter((p) => p.slug !== post.slug).slice(0, 3)
   const url = `${site.url}/blog/${post.slug}`
+  const date = post.updated ?? post.published
 
   return (
     <>
@@ -126,9 +130,9 @@ export default async function BlogPostPage({ params }: PageProps<'/blog/[slug]'>
           headline: post.title,
           description: post.description,
           abstract: post.answer,
-          image: coverCard(post.cover),
+          image: coverCard(post),
           datePublished: post.published,
-          dateModified: post.updated ?? post.published,
+          dateModified: date,
           author: { '@type': 'Organization', name: site.company, url: site.url },
           publisher: { '@id': `${site.url}/#business` },
           mainEntityOfPage: url,
@@ -152,18 +156,21 @@ export default async function BlogPostPage({ params }: PageProps<'/blog/[slug]'>
       )}
       <PageBreadcrumb items={[{ href: '/blog', label: 'Guides' }, { label: post.title }]} />
 
-      <article>
-        <header className="mx-auto max-w-wide gutter pt-10 md:pt-14">
-          <div className="max-w-3xl animate-rise">
-            <p className="text-small font-semibold text-crimson">{post.category}</p>
-            <h1 className="mt-2 font-display text-h1 font-semibold text-balance text-ink">
+      <article aria-labelledby="page-h1">
+        <header className="mx-auto w-full max-w-wide gutter pt-6 md:pt-10">
+          <div className="mx-auto flex max-w-3xl animate-rise flex-col items-center text-center motion-reduce:animate-none">
+            <p className={chip}>{post.category}</p>
+            <h1
+              id="page-h1"
+              className="mt-4 max-w-[22ch] font-display text-h1 font-semibold text-balance text-ink"
+            >
               {post.title}
             </h1>
-            <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-small text-ink-muted">
+            <p className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-small text-ink-muted">
               <span>By the ShipEast team</span>
-              <time dateTime={post.updated ?? post.published}>
+              <time dateTime={date}>
                 {post.updated ? 'Updated ' : ''}
-                {formatDate(`${post.updated ?? post.published}T12:00:00`)}
+                {formatDate(`${date}T12:00:00`)}
               </time>
               <span className="inline-flex items-center gap-1.5">
                 <Clock className="size-icon-sm" aria-hidden />
@@ -174,74 +181,77 @@ export default async function BlogPostPage({ params }: PageProps<'/blog/[slug]'>
           <StockPhoto
             name={post.cover}
             sizes="(min-width: 1280px) 80rem, 100vw"
-            className="mt-8 aspect-16/9 rounded-2xl md:aspect-21/9"
+            className="photo-loading mt-8 aspect-16/10 animate-settle rounded-2xl motion-reduce:animate-none md:aspect-21/9"
             preload
           />
         </header>
 
-        <div className="mx-auto grid max-w-wide gap-10 gutter py-10 md:py-12 lg:grid-cols-12">
-          <div className="text-body text-ink-body lg:col-span-8">
+        <div className="mx-auto grid w-full max-w-wide gap-8 gutter pt-8 md:pt-12 lg:grid-cols-12 lg:gap-12">
+          <div className="min-w-0 text-body leading-relaxed text-ink-body lg:col-span-8">
             <section
               aria-label="The short answer"
-              className="rounded-2xl border-l-4 border-crimson bg-surface p-6"
+              className="rounded-xl border border-line bg-surface p-5 sm:p-7"
             >
               <p className="text-small font-semibold text-crimson">The short answer</p>
-              <p className="mt-2 text-lead text-ink">{post.answer}</p>
+              <p className="mt-2 text-lead leading-relaxed text-ink">{post.answer}</p>
             </section>
-            <div className="max-w-2xl">
+            <div className="max-w-[70ch]">
               {post.body.map((block, i) => (
                 <BlockView key={i} block={block} />
               ))}
             </div>
 
             {post.faqs.length > 0 && (
-              <section aria-labelledby="post-faqs" className="mt-12">
-                <h2 id="post-faqs" className="font-display text-h2 font-semibold text-ink">
+              <section aria-labelledby="post-faqs" className="mt-12 max-w-[70ch]">
+                <h2 id="post-faqs" className="mb-6 font-display text-title font-semibold text-ink">
                   Questions people ask
                 </h2>
-                <div className="mt-5">
-                  <FaqAccordion
-                    defaultOpen={null}
-                    items={post.faqs.map((f, i) => ({
-                      id: `q${i}`,
-                      title: f.q,
-                      body: <p>{f.a}</p>,
-                    }))}
-                  />
-                </div>
+                <FaqAccordion
+                  defaultOpen={null}
+                  items={post.faqs.map((f, i) => ({
+                    id: `q${i}`,
+                    title: f.q,
+                    body: <p>{f.a}</p>,
+                  }))}
+                />
               </section>
             )}
 
-            <nav aria-label="Read next on ShipEast" className="mt-10 flex flex-wrap gap-2">
-              {post.related.map((r) => (
-                <Link
-                  key={r.href}
-                  href={r.href}
-                  className="inline-flex min-h-control items-center gap-2 rounded-full border border-line bg-surface px-4 text-small font-semibold text-crimson-deep transition-colors duration-200 hover:border-crimson hover:bg-surface-selected"
-                >
-                  {r.label}
-                  <ArrowRight className="size-icon-sm" aria-hidden />
-                </Link>
-              ))}
-            </nav>
+            {post.related.length > 0 && (
+              <nav aria-label="Read next on ShipEast" className="mt-10 flex flex-wrap gap-2">
+                {post.related.map((r) => (
+                  <Link
+                    key={r.href}
+                    href={r.href}
+                    className={cn(
+                      chip,
+                      'group min-h-control px-4 text-small transition-colors duration-200 hover:border-crimson hover:text-crimson',
+                    )}
+                  >
+                    {r.label}
+                    <ArrowRight className={cn(arrow, 'size-icon-sm')} aria-hidden />
+                  </Link>
+                ))}
+              </nav>
+            )}
           </div>
 
           <aside className="lg:col-span-4">
-            <div className="flex flex-col gap-5 lg:sticky lg:top-[calc(var(--header-height)+1.5rem)]">
+            <div className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--header-height)+1.5rem)]">
               {contents.length > 1 && (
                 <nav
                   aria-labelledby="toc"
-                  className="rounded-2xl border border-line bg-surface p-5"
+                  className="hidden rounded-xl border border-line bg-surface p-5 lg:block"
                 >
                   <p id="toc" className="text-small font-semibold text-ink">
                     In this guide
                   </p>
-                  <ol className="mt-3 flex flex-col gap-1 text-small">
+                  <ol className="mt-3 flex flex-col gap-0.5 text-small">
                     {contents.map((h) => (
                       <li key={h.id}>
                         <a
                           href={`#${h.id}`}
-                          className="flex min-h-9 items-center rounded-md px-2 text-ink-body transition-colors duration-150 hover:bg-surface-muted hover:text-crimson"
+                          className="flex min-h-10 items-center rounded-md px-2.5 text-ink-body transition-colors duration-200 hover:bg-surface-muted hover:text-crimson"
                         >
                           {h.text}
                         </a>
@@ -250,18 +260,17 @@ export default async function BlogPostPage({ params }: PageProps<'/blog/[slug]'>
                   </ol>
                 </nav>
               )}
-              <div className="rounded-2xl bg-crimson p-6 text-on-dark on-dark-focus">
-                <ShoppingBasket className="size-icon-lg" aria-hidden />
-                <p className="mt-3 font-display text-h3 font-semibold">Ready to send groceries?</p>
+              <div className="rounded-xl bg-crimson p-5 text-on-dark on-dark-focus sm:p-7">
+                <span className="grid size-10 place-items-center rounded-full bg-crimson-deep text-blush">
+                  <ShoppingBasket className="size-icon" aria-hidden />
+                </span>
+                <p className="mt-4 font-display text-h3 font-semibold">Ready to send groceries?</p>
                 <p className="mt-1 text-small text-on-crimson-muted">
                   Pay in US dollars. We shop in Jamaica and deliver with photo proof.
                 </p>
-                <Link
-                  href="/shop"
-                  className="btn-slide mt-4 inline-flex min-h-control items-center gap-2 rounded-md bg-surface px-5 text-small font-semibold text-crimson-deep [--slide:var(--color-surface-muted)]"
-                >
+                <Link href="/shop" className={cn(btn.onDark, 'group mt-5')}>
                   Start shopping
-                  <ArrowRight className="size-icon-sm" aria-hidden />
+                  <ArrowRight className={arrow} aria-hidden />
                 </Link>
               </div>
             </div>
@@ -269,21 +278,18 @@ export default async function BlogPostPage({ params }: PageProps<'/blog/[slug]'>
         </div>
       </article>
 
-      <section aria-labelledby="more-guides" className="mx-auto max-w-wide gutter pb-12">
-        <Reveal y={0}>
-          <h2 id="more-guides" className="font-display text-title font-semibold">
-            More guides
-          </h2>
-        </Reveal>
-        <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {more.map((p, i) => (
-            <Reveal as="li" key={p.slug} delay={i * 0.06}>
-              <PostCard post={p} />
-            </Reveal>
-          ))}
-        </ul>
-      </section>
-      <TrustStrip />
+      {more.length > 0 && (
+        <PageSection id="more-guides" title="More guides" sub="Keep reading before you shop.">
+          <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+            {more.map((p, i) => (
+              <Reveal as="li" key={p.slug} delay={i * 0.08}>
+                <PostCard post={p} />
+              </Reveal>
+            ))}
+          </ul>
+        </PageSection>
+      )}
+      <PageEnd />
     </>
   )
 }

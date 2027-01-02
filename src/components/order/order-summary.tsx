@@ -2,7 +2,10 @@ import type { ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 import { formatJmd, formatUsd, usdCentsToJmd } from '@/lib/format'
 
-/** Item lines and totals, shared by checkout, payment and confirmation pages. */
+/**
+ * Item lines and totals, shared by checkout, payment, confirmation and account order pages: a
+ * white card, lines in 14px, the total in the price size with J$ under it (PAGE-RULES §5).
+ */
 export function OrderSummary({
   lines,
   subtotalCents,
@@ -34,24 +37,24 @@ export function OrderSummary({
     <section
       aria-labelledby="order-summary"
       className={cn(
-        'flex flex-col gap-4 rounded-lg border border-line bg-surface p-card-lg',
+        'flex flex-col gap-4 rounded-xl border border-line bg-surface p-5 sm:p-7',
         className,
       )}
     >
-      <h2 id="order-summary" className="text-h3 text-ink">
+      <h2 id="order-summary" className="text-h3 font-semibold text-ink">
         Order summary
       </h2>
-      <ul className="flex flex-col gap-2 text-small text-ink">
+      <ul className="flex flex-col gap-2 text-small text-ink-body">
         {lines.map((l) => (
           <li key={l.key} className={row}>
-            <span>
-              {l.name} <span className="text-ink-muted">× {l.quantity}</span>
+            <span className="min-w-0">
+              {l.name} <span className="whitespace-nowrap text-ink-muted">× {l.quantity}</span>
             </span>
-            <span className="tabular-nums">{formatUsd(l.totalCents)}</span>
+            <span className="shrink-0 text-ink tabular-nums">{formatUsd(l.totalCents)}</span>
           </li>
         ))}
       </ul>
-      <dl className="flex flex-col gap-2 border-t border-line pt-4 text-ink">
+      <dl className="flex flex-col gap-2 border-t border-line pt-4 text-small text-ink-body">
         <div className={row}>
           <dt>Items</dt>
           <dd className="tabular-nums">{formatUsd(subtotalCents)}</dd>
@@ -75,11 +78,13 @@ export function OrderSummary({
           </dt>
           <dd className="tabular-nums">{formatUsd(deliveryCents)}</dd>
         </div>
-        <div className={cn(row, 'items-baseline border-t border-line pt-3')}>
-          <dt className="text-h3">Total</dt>
+        <div className={cn(row, 'mt-1 items-baseline border-t border-line pt-3')}>
+          <dt className="text-body font-semibold text-ink">Total</dt>
           <dd className="text-right leading-tight">
-            <span className="block text-h2 tabular-nums">{formatUsd(totalCents)}</span>
-            <span className="block text-small text-ink-muted tabular-nums">
+            <span className="block text-price font-semibold text-ink tabular-nums">
+              {formatUsd(totalCents)}
+            </span>
+            <span className="mt-0.5 block text-xs text-ink-muted tabular-nums">
               about {formatJmd(usdCentsToJmd(totalCents, jmdPerUsd))}
             </span>
           </dd>

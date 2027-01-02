@@ -1,4 +1,7 @@
 import { ArrowLeft, CalendarDays, Gift, MapPin, ReceiptText, Truck } from 'lucide-react'
+import { flowCard } from '@/components/account/flow'
+import { KitLink } from '@/components/account/kit-button'
+import { actionLink, iconDisc } from '@/components/ui/kit'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Suspense } from 'react'
@@ -9,7 +12,6 @@ import { ProofSlot } from '@/components/order/proof-slot'
 import { TrackingTimeline } from '@/components/order/tracking-timeline'
 import { Alert } from '@/components/ui/alert'
 import { StatusPill } from '@/components/ui/badge'
-import { ButtonLink } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/card'
 import { accountOrder } from '@/lib/account/order'
 import { isActive } from '@/lib/account/types'
@@ -27,14 +29,14 @@ export async function generateMetadata({
 export default function AccountOrderPage(props: PageProps<'/account/orders/[orderRef]'>) {
   return (
     <div className="flex flex-col gap-6">
-      <Link
-        href="/account/orders"
-        className="inline-flex min-h-control items-center gap-1.5 self-start font-semibold text-crimson underline-offset-2 hover:underline"
-      >
-        <ArrowLeft className="size-4" aria-hidden />
+      <Link href="/account/orders" className={`${actionLink} -mt-2 -mb-4 self-start`}>
+        <ArrowLeft
+          className="size-icon transition-transform duration-200 ease-hover group-hover:-translate-x-0.5 motion-reduce:transition-none"
+          aria-hidden
+        />
         All orders
       </Link>
-      <Suspense fallback={<Skeleton className="h-[40rem]" />}>
+      <Suspense fallback={<Skeleton className="h-[40rem] rounded-xl" />}>
         <OrderDetail {...props} />
       </Suspense>
     </div>
@@ -49,22 +51,26 @@ async function OrderDetail({ params, searchParams }: PageProps<'/account/orders/
   const paid = order.paymentStatus !== 'pending' && order.paymentStatus !== 'failed'
 
   return (
-    <div className="flex flex-col gap-8">
-      <header className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
+      <header className="flex animate-rise flex-col gap-4">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-h1 text-ink">Order {order.orderNo}</h1>
+          <h1 className="font-display text-h1 font-semibold text-ink">Order {order.orderNo}</h1>
           <StatusPill status={order.status} />
         </div>
-        <ul className="flex flex-col gap-x-6 gap-y-1.5 text-ink-body sm:flex-row sm:flex-wrap">
-          <li className="flex gap-2">
-            <MapPin className="mt-0.5 size-5 shrink-0 text-crimson" aria-hidden />
+        <ul className="flex flex-col gap-x-8 gap-y-3 text-small text-ink-body sm:flex-row sm:flex-wrap">
+          <li className="flex items-center gap-3">
+            <span className={iconDisc}>
+              <MapPin aria-hidden />
+            </span>
             <span>
               For {order.recipientName}, {order.community},{' '}
               <span className="whitespace-nowrap">{order.parish}</span>
             </span>
           </li>
-          <li className="flex gap-2">
-            <CalendarDays className="mt-0.5 size-5 shrink-0 text-crimson" aria-hidden />
+          <li className="flex items-center gap-3">
+            <span className={iconDisc}>
+              <CalendarDays aria-hidden />
+            </span>
             {order.deliveredAt
               ? `Delivered ${formatDateTime(order.deliveredAt)}`
               : `Delivery day ${formatDate(`${order.deliveryDate}T17:00:00Z`)}`}
@@ -73,16 +79,16 @@ async function OrderDetail({ params, searchParams }: PageProps<'/account/orders/
         <div className="flex flex-wrap gap-3">
           <ReorderButton orderNo={order.orderNo} />
           {live && (
-            <ButtonLink href={trackingPath(order)} variant="outline">
+            <KitLink href={trackingPath(order)} variant="outline">
               <Truck aria-hidden />
               Track live
-            </ButtonLink>
+            </KitLink>
           )}
           {paid && (
-            <ButtonLink href={`/account/orders/${order.orderNo}/receipt`} variant="ghost">
+            <KitLink href={`/account/orders/${order.orderNo}/receipt`} variant="soft">
               <ReceiptText aria-hidden />
               Receipt
-            </ButtonLink>
+            </KitLink>
           )}
         </div>
       </header>
@@ -103,17 +109,20 @@ async function OrderDetail({ params, searchParams }: PageProps<'/account/orders/
         </Alert>
       )}
 
-      <div className="grid gap-8 xl:grid-cols-[18rem_1fr] xl:gap-12">
-        <section aria-labelledby="progress" className="flex flex-col gap-4">
-          <h2 id="progress" className="text-h3 text-ink">
+      <div className="grid animate-rise items-start gap-4 [animation-delay:120ms] xl:grid-cols-[18rem_minmax(0,1fr)] xl:gap-6">
+        <section
+          aria-labelledby="progress"
+          className={`${flowCard} flex flex-col gap-4 xl:sticky xl:top-28`}
+        >
+          <h2 id="progress" className="text-h3 font-semibold text-ink">
             Progress
           </h2>
           <TrackingTimeline status={order.status} times={stageTimes(order.events)} />
         </section>
 
-        <div className="flex flex-col gap-8">
-          <section aria-labelledby="proof" className="flex flex-col gap-4">
-            <h2 id="proof" className="text-h3 text-ink">
+        <div className="flex flex-col gap-4">
+          <section aria-labelledby="proof" className={`${flowCard} flex flex-col gap-4`}>
+            <h2 id="proof" className="text-h3 font-semibold text-ink">
               Proof photos
             </h2>
             <div className="grid max-w-xl grid-cols-2 gap-3 sm:gap-5">
@@ -129,31 +138,37 @@ async function OrderDetail({ params, searchParams }: PageProps<'/account/orders/
               />
             </div>
             {order.receiverName && (
-              <p className="text-small text-ink">
-                Received by <strong>{order.receiverName}</strong>
+              <p className="text-small text-ink-body">
+                Received by <strong className="font-semibold text-ink">{order.receiverName}</strong>
                 {order.deliveredAt && ` at ${formatDateTime(order.deliveredAt)}`}.
               </p>
             )}
           </section>
 
-          <section aria-labelledby="items" className="flex flex-col gap-3">
-            <h2 id="items" className="text-h3 text-ink">
+          <section
+            aria-labelledby="items"
+            className="overflow-hidden rounded-xl border border-line bg-surface"
+          >
+            <h2
+              id="items"
+              className="border-b border-line px-5 py-4 text-h3 font-semibold text-ink sm:px-7"
+            >
               Items
             </h2>
-            <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
+            <ul className="divide-y divide-line">
               {order.items.map((item, i) => (
                 <li
                   key={i}
-                  className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 p-3"
+                  className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 px-5 py-3 sm:px-7"
                 >
-                  <div className="flex min-w-0 flex-col">
+                  <div className="flex min-w-0 flex-col text-small">
                     <span className="font-semibold text-ink">
                       {item.name}{' '}
                       <span className="font-normal text-ink-muted">× {item.quantity}</span>
                     </span>
-                    <span className="text-small text-ink-muted">{item.size}</span>
+                    <span className="text-xs text-ink-muted">{item.size}</span>
                     {item.substituteNote && (
-                      <span className="text-small text-ink">Swapped: {item.substituteNote}</span>
+                      <span className="text-xs text-ink-body">Swapped: {item.substituteNote}</span>
                     )}
                   </div>
                   <ItemOutcome item={item} />
@@ -163,16 +178,15 @@ async function OrderDetail({ params, searchParams }: PageProps<'/account/orders/
           </section>
 
           {order.giftMessage && (
-            <section
-              aria-labelledby="gift"
-              className="flex gap-3 rounded-xl bg-crimson p-card text-on-dark"
-            >
-              <Gift className="mt-0.5 size-5 shrink-0 text-blush" aria-hidden />
-              <div>
-                <h2 id="gift" className="font-bold">
+            <section aria-labelledby="gift" className={`${flowCard} flex gap-3`}>
+              <span className={iconDisc}>
+                <Gift aria-hidden />
+              </span>
+              <div className="pt-0.5">
+                <h2 id="gift" className="text-body font-semibold text-ink">
                   Gift message
                 </h2>
-                <p className="mt-1">{order.giftMessage}</p>
+                <p className="mt-1 text-small text-ink-body">{order.giftMessage}</p>
               </div>
             </section>
           )}

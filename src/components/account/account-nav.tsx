@@ -23,20 +23,20 @@ export function AccountNavLinks({ active }: { active?: string }) {
   const current = (href: string) =>
     href === '/account' ? active === href : !!active?.startsWith(href)
   return (
-    <ul className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:px-0">
+    <ul className="-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:gap-0.5 lg:px-0 lg:pb-0">
       {ACCOUNT_LINKS.map(({ href, label, icon: Icon }) => (
         <li key={href} className="shrink-0">
           <Link
             href={href}
             aria-current={current(href) ? 'page' : undefined}
             className={cn(
-              'flex min-h-control items-center gap-2.5 rounded-md px-3 font-semibold whitespace-nowrap transition-colors',
+              'flex min-h-control items-center gap-2.5 rounded-full border px-4 text-small font-semibold whitespace-nowrap transition-colors duration-200 lg:rounded-md lg:border-0 lg:px-3',
               current(href)
-                ? 'bg-crimson text-on-dark'
-                : 'text-ink hover:bg-surface-muted hover:text-crimson',
+                ? 'border-crimson bg-surface-selected text-crimson'
+                : 'border-line bg-surface text-ink hover:border-line-hover hover:text-crimson lg:bg-transparent lg:hover:bg-surface-muted',
             )}
           >
-            <Icon className="size-5 shrink-0" aria-hidden />
+            <Icon className="size-icon shrink-0" aria-hidden />
             {label}
           </Link>
         </li>

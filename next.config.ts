@@ -24,6 +24,8 @@ const securityHeaders = [
 ]
 
 const nextConfig: NextConfig = {
+  // Lets parallel local dev servers each keep their own build folder (NEXT_DIST_DIR=.next-a).
+  ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   poweredByHeader: false,
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }]

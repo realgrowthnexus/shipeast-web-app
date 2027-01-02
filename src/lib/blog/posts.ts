@@ -15,7 +15,7 @@ export const POSTS: Post[] = [
       'The quickest way to send groceries to family in Jamaica is to order from a service that buys them in Jamaica and delivers to the door. With ShipEast you fill a basket online, pay in US dollars, and a driver shops at a Jamaican store and delivers in St. Thomas or Kingston, with a photo of the till receipt and a photo at the door.',
     category: 'Guides',
     published: '2027-01-01',
-    cover: 'homeSenderPhone',
+    cover: 'homeBags',
     keywords: [
       'send groceries to Jamaica',
       'how to send groceries to family in Jamaica',
@@ -382,7 +382,7 @@ export const POSTS: Post[] = [
       'The most reliable way to look after elderly parents in Jamaica from abroad is a regular routine: a grocery and household order every week or month, pharmacy basics included, delivered to their door. With ShipEast you pay in US dollars and get a photo at the door each time, so you know they have what they need.',
     category: 'Guides',
     published: '2027-01-01',
-    cover: 'familyPhone',
+    cover: 'whyFamily',
     keywords: [
       'elderly parents in Jamaica',
       'care for parents in Jamaica from abroad',

@@ -4,8 +4,9 @@ import { Suspense } from 'react'
 import { AccountHeading } from '@/components/account/account-heading'
 import { AddressCard } from '@/components/account/address-card'
 import { Alert } from '@/components/ui/alert'
-import { Button, ButtonLink } from '@/components/ui/button'
-import { EmptyState, Skeleton } from '@/components/ui/card'
+import { flowCard } from '@/components/account/flow'
+import { KitButton, KitLink } from '@/components/account/kit-button'
+import { Skeleton } from '@/components/ui/card'
 import { listAddresses } from '@/lib/account/store'
 import { param } from '@/lib/auth/redirect'
 import { requireAccount } from '@/lib/auth/session'
@@ -19,15 +20,15 @@ export default function AddressesPage({ searchParams }: PageProps<'/account/addr
       <AccountHeading
         title="Family addresses"
         action={
-          <ButtonLink href="/account/addresses/new">
+          <KitLink href="/account/addresses/new">
             <Plus aria-hidden />
             Add an address
-          </ButtonLink>
+          </KitLink>
         }
       >
         The people you send to. Pick one at checkout and the delivery details fill themselves in.
       </AccountHeading>
-      <Suspense fallback={<Skeleton className="h-72" />}>
+      <Suspense fallback={<Skeleton className="h-72 rounded-xl" />}>
         <Addresses searchParams={searchParams} />
       </Suspense>
     </>
@@ -42,28 +43,28 @@ async function Addresses({
   const account = await requireAccount('/account/addresses')
   const [addresses, sp] = await Promise.all([listAddresses(account), searchParams])
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       {param(sp.saved) && <Alert tone="ok" title="Address saved" />}
       {param(sp.deleted) && <Alert tone="ok" title="Address deleted" />}
       {addresses.length ? (
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="grid gap-3 sm:gap-4 md:grid-cols-2">
           {addresses.map((a) => (
             <li key={a.id}>
               <AddressCard
                 address={a}
                 actions={
                   <>
-                    <ButtonLink href={`/account/addresses/${a.id}`} variant="secondary" size="sm">
+                    <KitLink href={`/account/addresses/${a.id}`} variant="soft">
                       <Pencil aria-hidden />
                       Edit
-                    </ButtonLink>
+                    </KitLink>
                     {!a.isDefault && (
                       <form action={makeDefaultAddressAction}>
                         <input type="hidden" name="id" value={a.id} />
-                        <Button type="submit" variant="ghost" size="sm">
+                        <KitButton type="submit" variant="quiet">
                           <Star aria-hidden />
                           Make default
-                        </Button>
+                        </KitButton>
                       </form>
                     )}
                   </>
@@ -73,13 +74,18 @@ async function Addresses({
           ))}
         </ul>
       ) : (
-        <EmptyState
-          icon={<MapPin aria-hidden />}
-          title="No saved addresses yet"
-          action={<ButtonLink href="/account/addresses/new">Add an address</ButtonLink>}
-        >
-          Save Mum, Grandma or anyone you send to, with a landmark the driver can look for.
-        </EmptyState>
+        <div className={`${flowCard} flex flex-col items-center gap-3 py-10 text-center`}>
+          <span className="grid size-14 place-items-center rounded-full bg-surface-muted text-crimson">
+            <MapPin className="size-7" aria-hidden />
+          </span>
+          <h2 className="text-h3 font-semibold text-ink">No saved addresses yet</h2>
+          <p className="max-w-sm text-small text-ink-muted">
+            Save Mum, Grandma or anyone you send to, with a landmark the driver can look for.
+          </p>
+          <KitLink href="/account/addresses/new" className="mt-2">
+            Add an address
+          </KitLink>
+        </div>
       )}
     </div>
   )

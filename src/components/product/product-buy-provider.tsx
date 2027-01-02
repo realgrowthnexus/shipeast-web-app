@@ -1,7 +1,7 @@
 'use client'
 
 import { createContext, type ReactNode, use } from 'react'
-import { useListingNav } from '@/components/shop/listing/listing-nav'
+import { useListingNav } from '@/components/pages/shop/listing/listing-nav'
 import { useQuantityAction } from '@/lib/basket/use-quantity-control'
 
 type QuantityAction = ReturnType<typeof useQuantityAction>

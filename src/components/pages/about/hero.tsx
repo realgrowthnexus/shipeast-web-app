@@ -1,69 +1,47 @@
+import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
-import { onDarkLink } from '@/components/site/links'
-import { ButtonLink } from '@/components/ui/button'
+import { StockPhoto } from '@/components/site/stock-photo'
+import { arrow, btn } from '@/components/ui/kit'
+import { HeroFrame } from '@/components/ui/page-section'
 import { site } from '@/lib/site'
 
-const numeral = 'w-10 shrink-0 text-h1 text-blush tabular-nums md:w-16 lg:w-24'
-
 /**
- * S1 "The dictionary entry": type only on solid oxblood. The word "bearer" from our registered
- * name at poster size, its part of speech, and two numbered senses on a hanging indent; sense 2
- * is the page's h1. Then the lead, the origin note and the actions on the same indent.
+ * The opening (docs/pages-v4/PLAN-B-guides.md §4): a photo band. The grocer with fresh tomatoes
+ * fills the frame under a flat oxblood overlay at 65% (white text stays above 5:1 even over a
+ * white pixel), and the promise sits bottom-left. No gradient.
  */
 export function AboutHero() {
   return (
-    <section
-      aria-labelledby="about-title"
-      className="bg-oxblood section-lg text-on-dark on-dark-focus"
-    >
-      <div className="mx-auto max-w-wide gutter">
-        <p lang="en" className="text-poster text-blush">
-          bearer
+    <HeroFrame id="about-title" tone="none" className="relative isolate text-on-dark on-dark-focus">
+      <StockPhoto
+        name="companyGrocer"
+        alt=""
+        preload
+        sizes="(min-width: 1280px) 1216px, 100vw"
+        className="absolute inset-0 -z-10 rounded-none"
+      />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-oxblood opacity-65" />
+      <div className="flex min-h-[26rem] animate-rise flex-col justify-end px-6 py-8 sm:px-10 sm:py-10 lg:min-h-[28rem] lg:px-14 lg:py-12">
+        <h1
+          id="about-title"
+          className="max-w-[18ch] font-display text-h1 font-semibold text-balance"
+        >
+          A St. Thomas courier, shopping for your family
+        </h1>
+        <p className="mt-4 max-w-lg text-body text-on-dark">
+          {site.company} runs errands for people who can&rsquo;t be there themselves. Now we shop
+          for yours, and deliver to the door.
         </p>
-        <span className="mt-4 inline-flex rounded-sm bg-crimson px-2 py-0.5 text-xs font-bold text-on-dark md:ml-16 lg:ml-24">
-          noun
-        </span>
-
-        <div className="mt-8 max-w-5xl lg:mt-10">
-          <div className="flex animate-rise [animation-delay:80ms]">
-            <span aria-hidden className={numeral}>
-              1
-            </span>
-            <p className="text-h1 text-balance text-on-oxblood-muted">
-              Someone who carries something to another person, on your behalf.
-            </p>
-          </div>
-          <div className="mt-6 flex animate-rise [animation-delay:160ms] lg:mt-8">
-            <span aria-hidden className={numeral}>
-              2
-            </span>
-            <h1 id="about-title" className="text-h1 text-balance text-on-dark">
-              A St. Thomas courier, shopping for your family.
-            </h1>
-          </div>
-        </div>
-
-        <div className="mt-8 max-w-2xl md:ml-16 lg:mt-10 lg:ml-24">
-          <p className="text-lead text-on-dark">
-            {site.company} is a courier and errand business based in St. Thomas, Jamaica, also
-            serving Kingston. You choose the groceries and essentials and pay in US dollars. Our
-            driver buys them at a local store and brings them to the door, with a photo of the
-            receipt and a photo at the door.
-          </p>
-          <p className="mt-4 border-t border-line-on-dark pt-4 text-body text-on-oxblood-muted">
-            From our registered name, {site.company}. We run errands and deliver for people who
-            can&apos;t be there themselves.
-          </p>
-          <div className="mt-8 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-6">
-            <ButtonLink href="/shop" variant="onDark" size="lg" className="w-full sm:w-auto">
-              Start shopping
-            </ButtonLink>
-            <Link href="#company-details" className={`${onDarkLink} self-start sm:self-auto`}>
-              Company details and contact
-            </Link>
-          </div>
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <Link href="/shop" className={`group ${btn.onDark} ${btn.lg}`}>
+            Start shopping
+            <ArrowRight className={arrow} aria-hidden />
+          </Link>
+          <a href="#company-details" className={`${btn.outlineOnDark} ${btn.lg}`}>
+            Company details
+          </a>
         </div>
       </div>
-    </section>
+    </HeroFrame>
   )
 }

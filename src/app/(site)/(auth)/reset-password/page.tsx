@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { AuthHeading } from '@/components/account/auth-heading'
 import { Alert } from '@/components/ui/alert'
-import { ButtonLink } from '@/components/ui/button'
+import { KitLink } from '@/components/account/kit-button'
 import { Skeleton } from '@/components/ui/card'
 import { getAccount } from '@/lib/auth/session'
 import { ResetPasswordForm } from './reset-password-form'
@@ -32,7 +32,7 @@ async function Reset() {
       <Alert
         tone="warn"
         title="Open the link from your email first"
-        action={<ButtonLink href="/forgot-password">Send a new link</ButtonLink>}
+        action={<KitLink href="/forgot-password">Send a new link</KitLink>}
       >
         This page works from the reset link we email you. Links work once, for one hour.
       </Alert>

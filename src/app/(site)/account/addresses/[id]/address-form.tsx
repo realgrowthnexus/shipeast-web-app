@@ -2,7 +2,7 @@
 
 import { useActionState } from 'react'
 import { FormStatus, stateFields } from '@/components/account/form-status'
-import { Button, ButtonLink } from '@/components/ui/button'
+import { KitButton, KitLink } from '@/components/account/kit-button'
 import {
   Checkbox,
   describedBy,
@@ -141,16 +141,12 @@ export function AddressForm({
         label="Use this address first at checkout"
       />
       <div className="flex flex-wrap gap-3">
-        <Button type="submit" size="lg" loading={pending}>
+        <KitButton type="submit" lg loading={pending}>
           {address ? 'Save changes' : 'Save address'}
-        </Button>
-        <ButtonLink
-          href={next === 'checkout' ? '/checkout' : '/account/addresses'}
-          variant="ghost"
-          size="lg"
-        >
+        </KitButton>
+        <KitLink href={next === 'checkout' ? '/checkout' : '/account/addresses'} variant="quiet" lg>
           Cancel
-        </ButtonLink>
+        </KitLink>
       </div>
     </form>
   )

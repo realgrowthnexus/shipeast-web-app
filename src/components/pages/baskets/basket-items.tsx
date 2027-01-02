@@ -9,12 +9,12 @@ import { formatUsd } from '@/lib/format'
 export function BasketItems({ row }: { row: BasketRow }) {
   const { basket, separateCents } = row.summary
   return (
-    <div className="rounded-lg bg-page p-4 md:p-5">
+    <div>
       <table className="w-full text-left text-small text-ink-body tabular-nums">
         <caption className="sr-only">
           What&apos;s inside the {basket.name}, at today&apos;s shop prices
         </caption>
-        <thead className="text-xs font-bold text-ink-muted">
+        <thead className="text-xs font-semibold text-ink-muted">
           <tr>
             <th scope="col" className="pb-2">
               <span className="sr-only">Quantity</span>
@@ -30,11 +30,11 @@ export function BasketItems({ row }: { row: BasketRow }) {
         <tbody>
           {row.lines.map(({ product, quantity, lineCents }) => (
             <tr key={product.id} className="border-t border-line">
-              <td className="w-10 py-2.5 pr-2 align-top font-bold whitespace-nowrap text-ink">
+              <td className="w-10 py-2.5 pr-2 align-top font-semibold whitespace-nowrap text-ink">
                 {quantity} ×
               </td>
               <td className="py-2.5 align-top">
-                <span className="block font-semibold text-ink">{product.name}</span>
+                <span className="block font-medium text-ink">{product.name}</span>
                 <span className="text-ink-muted">{product.size}</span>
                 {product.status !== 'visible' && (
                   <Badge tone="warn" className="ml-2">
@@ -72,7 +72,7 @@ export function BasketItems({ row }: { row: BasketRow }) {
             </td>
           </tr>
           {row.savingCents > 0 && (
-            <tr className="font-semibold text-crimson">
+            <tr className="font-semibold text-ok">
               <th scope="row" colSpan={2} className="pt-1">
                 You save
               </th>

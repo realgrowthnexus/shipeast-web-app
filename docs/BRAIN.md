@@ -371,6 +371,13 @@ closing block. Curated pictures live in `src/lib/home-picks.ts` with copies in
 44px button that turns crimson once it holds items, the footer shows the real PayPal, Visa,
 Mastercard and Amex marks, and the cookie notice is a corner card on desktop.
 
+**January 2, later: every page in the home v4 look** (owner liked home v4: "plan and do all the
+pages... each page must follow the things homepage have"). The rule set is `docs/PAGE-RULES.md`
+(MUST for every page), with the shared kit in `src/components/ui/` (`kit.ts`, `page-section.tsx`).
+Plans per group are in `docs/pages-v4/`: shop, guides, content and help, and flows (basket,
+checkout, sign-in, account; look only, logic unchanged). Every page has its own opening. Repeated
+trust blocks are cut (AtAGlance only on /about), and old page components are deleted.
+
 **Done before this** (details in `docs/HANDOFF.md` and `docs/DESIGN-DECISIONS.md`): design
 system (#20), brain and skills (#21, #22), earlier home, header and footer (#23), `/shop`,
 `/baskets`, `/how-it-works`, `/about` (#24), light header, heroes and the shop listing

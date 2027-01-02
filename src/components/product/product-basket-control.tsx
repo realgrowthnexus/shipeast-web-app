@@ -3,7 +3,7 @@
 import { LoaderCircle, Minus, Plus, Trash2 } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
-import { stepButton } from '@/components/shop/listing/tile-basket-control'
+import { stepButton } from '@/components/pages/shop/listing/tile-basket-control'
 import { cn } from '@/lib/cn'
 import { MAX_QUANTITY } from '@/lib/basket/state'
 import { useFocusFollow } from '@/lib/basket/use-quantity-control'
@@ -105,7 +105,7 @@ export function ProductBasketControl({
         </div>
       ) : full ? (
         <div className="flex gap-2">
-          <div className="inline-flex h-control shrink-0 items-center rounded-md border-control border-line-strong bg-surface">
+          <div className="inline-flex h-12 shrink-0 items-center rounded-md border-control border-line-strong bg-surface">
             <button
               type="button"
               onClick={() => setPicked((n) => Math.max(1, n - 1))}
@@ -139,7 +139,7 @@ export function ProductBasketControl({
             value={picked}
             onClick={tap(picked)}
             aria-busy={adding || undefined}
-            className="btn-slide inline-flex h-control flex-1 cursor-pointer items-center justify-center gap-2 rounded-md bg-crimson px-5 text-small font-semibold text-on-dark [--slide:var(--color-crimson-deep)] active:translate-y-px"
+            className="btn-slide inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-md bg-crimson px-5 text-small font-semibold text-on-dark [--slide:var(--color-crimson-deep)] active:translate-y-px"
           >
             {adding ? (
               <LoaderCircle className="size-icon-sm animate-spin" aria-hidden />

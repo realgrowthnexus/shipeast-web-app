@@ -6,14 +6,15 @@ import { Skeleton } from '@/components/ui/card'
  */
 export default function Loading() {
   return (
-    <div className="mx-auto w-full max-w-page gutter section-sm" role="status" aria-label="Loading">
+    <div
+      className="mx-auto w-full max-w-wide gutter pt-4 lg:pt-7"
+      role="status"
+      aria-label="Loading"
+    >
       <Skeleton className="h-5 w-40 rounded-md" />
-      <div className="mt-6 grid gap-10 lg:grid-cols-12">
-        <div className="flex flex-col gap-4 lg:col-span-7">
-          <Skeleton className="h-10 w-80 max-w-full rounded-md" />
-          <Skeleton className="aspect-video w-full rounded-2xl" />
-        </div>
-        <Skeleton className="h-72 rounded-2xl lg:col-span-5" />
+      <div className="mt-4 grid gap-4 lg:grid-cols-12 lg:gap-8">
+        <Skeleton className="aspect-[4/3] w-full rounded-2xl lg:col-span-7" />
+        <Skeleton className="h-96 rounded-xl lg:col-span-5" />
       </div>
     </div>
   )

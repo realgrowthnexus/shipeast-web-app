@@ -5,6 +5,8 @@ import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 import { AccountHeading } from '@/components/account/account-heading'
 import { ConfirmSubmit } from '@/components/account/confirm-submit'
+import { flowCard } from '@/components/account/flow'
+import { actionLink } from '@/components/ui/kit'
 import { Skeleton } from '@/components/ui/card'
 import { getAddress } from '@/lib/account/store'
 import { addressTitle } from '@/lib/account/types'
@@ -22,15 +24,15 @@ export async function generateMetadata({
 
 export default function AddressEditorPage(props: PageProps<'/account/addresses/[id]'>) {
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
-      <Link
-        href="/account/addresses"
-        className="inline-flex min-h-control items-center gap-1.5 self-start font-semibold text-crimson underline-offset-2 hover:underline"
-      >
-        <ArrowLeft className="size-4" aria-hidden />
+    <div className="flex max-w-3xl flex-col">
+      <Link href="/account/addresses" className={`${actionLink} -mt-2 mb-1 self-start`}>
+        <ArrowLeft
+          className="size-icon transition-transform duration-200 ease-hover group-hover:-translate-x-0.5 motion-reduce:transition-none"
+          aria-hidden
+        />
         Family addresses
       </Link>
-      <Suspense fallback={<Skeleton className="h-[36rem]" />}>
+      <Suspense fallback={<Skeleton className="h-[36rem] rounded-xl" />}>
         <Editor {...props} />
       </Suspense>
     </div>
@@ -53,16 +55,15 @@ async function Editor({ params, searchParams }: PageProps<'/account/addresses/[i
         {isNew &&
           'Who are you sending to? Add a landmark: many roads in Jamaica have no house numbers.'}
       </AccountHeading>
-      <AddressForm
-        address={address}
-        parishes={zones.map((z) => z.parish)}
-        next={param(sp.next) === 'checkout' ? 'checkout' : undefined}
-      />
+      <div className={`${flowCard} animate-rise [animation-delay:60ms]`}>
+        <AddressForm
+          address={address}
+          parishes={zones.map((z) => z.parish)}
+          next={param(sp.next) === 'checkout' ? 'checkout' : undefined}
+        />
+      </div>
       {address && (
-        <form
-          action={deleteAddressAction}
-          className="flex flex-col gap-3 border-t border-line pt-6"
-        >
+        <form action={deleteAddressAction} className="mt-4 flex flex-col gap-2 px-1">
           <input type="hidden" name="id" value={address.id} />
           <ConfirmSubmit
             label="Delete this address"

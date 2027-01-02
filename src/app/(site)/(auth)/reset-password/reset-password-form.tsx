@@ -3,7 +3,7 @@
 import { useActionState } from 'react'
 import { FormStatus, stateFields } from '@/components/account/form-status'
 import { PasswordInput } from '@/components/account/password-input'
-import { Button } from '@/components/ui/button'
+import { KitButton } from '@/components/account/kit-button'
 import { describedBy, Field } from '@/components/ui/field'
 import { idle } from '@/lib/account/schemas'
 import { resetPasswordAction } from '@/lib/auth/actions'
@@ -36,9 +36,9 @@ export function ResetPasswordForm() {
           required
         />
       </Field>
-      <Button type="submit" size="lg" loading={pending}>
+      <KitButton type="submit" lg block loading={pending}>
         Save new password
-      </Button>
+      </KitButton>
     </form>
   )
 }
