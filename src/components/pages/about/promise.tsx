@@ -80,8 +80,8 @@ export function AboutPromise({
       body: `PayPal, or a debit or credit card through PayPal${bankTransfer ? ', or bank transfer' : ''}. You see the Jamaican dollar amount too.`,
     },
     {
-      title: 'Text your family.',
-      body: 'On any phone, when the order is on its way and when it’s delivered.',
+      title: 'Message your family on WhatsApp.',
+      body: 'When the order is on its way and when it’s delivered. No WhatsApp? We call.',
     },
   ]
   const donts: Item[] = [

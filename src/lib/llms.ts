@@ -48,7 +48,7 @@ export async function buildLlmsText({ full = false } = {}): Promise<string> {
       `Same-day delivery: orders paid by ${formatClockTime(cutoff)} Jamaica time aim to be delivered the same day. Delivery times are estimates. Hours 9:00 AM to 5:00 PM, Monday to Saturday.`,
     `Proof: the sender gets a photo of the store's till receipt and a photo at the door.`,
     `Out of stock: by default ShipEast asks the sender before swapping an item; the sender can also choose a similar item or a refund for that item.`,
-    `The family in Jamaica installs nothing and needs no account.`,
+    `The family in Jamaica needs no account: ShipEast messages them on WhatsApp when the driver sets off and when it is delivered, or calls if they do not use WhatsApp.`,
     `Contact: ${site.email}${settings.whatsapp ? `, WhatsApp ${formatJamaicanPhone(settings.whatsapp) || settings.whatsapp}` : ''}.`,
     `Independence: ShipEast is not owned by or partnered with the stores it shops at.`,
   ].filter(Boolean)

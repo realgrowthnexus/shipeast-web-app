@@ -198,7 +198,7 @@ export const faqs: Faq[] = [
     id: 'faq-9',
     group: 'Delivery',
     question: 'Does my family need to install an app?',
-    answer: 'No. They get a text when the driver is on the way and when the order is delivered.',
+    answer: 'No. They get a WhatsApp message when the driver is on the way and when the order is delivered. If they don’t use WhatsApp, the driver calls them.',
     sort: 9,
   },
   {

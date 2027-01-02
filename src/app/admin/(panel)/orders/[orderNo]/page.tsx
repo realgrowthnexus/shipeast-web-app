@@ -18,7 +18,9 @@ import {
 import { OutcomeTag } from '@/components/order/item-outcome'
 import { StatusPill } from '@/components/ui/badge'
 import { requireAdmin } from '@/lib/admin/guard'
+import { familyMessage, type FamilyMessage, whatsappLink } from '@/lib/admin/family-whatsapp'
 import { canCancel, nextStep } from '@/lib/admin/order-flow'
+import { WhatsAppLogo } from '@/components/brand/whatsapp-logo'
 import { type AdminOrder, getAdminOrder, listDrivers } from '@/lib/admin/orders'
 import { formatDate, formatDateTime, formatJamaicanPhone, formatJmd, formatUsd } from '@/lib/format'
 import { ORDER_STATUS } from '@/lib/order-status'
@@ -285,6 +287,16 @@ function NextStep({
   const n = order.orderNo
   let form: ReactNode = null
   let extra: ReactNode = null
+  // The family's WhatsApp message for this step: before or while the driver is out, then after.
+  const familyKind: FamilyMessage | null =
+    order.status === 'shopped' || order.status === 'out_for_delivery'
+      ? 'on_the_way'
+      : order.status === 'delivered'
+        ? 'delivered'
+        : null
+  const familyHref = familyKind
+    ? whatsappLink(order.recipientPhone, familyMessage(familyKind, order))
+    : null
   switch (order.status) {
     case 'awaiting_payment':
       if (order.paymentMethod === 'bank_transfer') {
@@ -369,8 +381,27 @@ function NextStep({
           {text}
         </h2>
       </div>
-      {(form || extra) && (
+      {(form || extra || familyHref) && (
         <div className="flex flex-col gap-4 rounded-lg bg-surface p-card text-ink">
+          {familyHref && (
+            <div className="flex flex-col gap-2 rounded-md border border-line p-4">
+              <p className="text-small text-ink-body">
+                {familyKind === 'on_the_way'
+                  ? `Tell ${order.recipientName} the order is on the way.`
+                  : `Tell ${order.recipientName} it was delivered.`}{' '}
+                WhatsApp opens with the message written; press send. No WhatsApp? Call them.
+              </p>
+              <a
+                href={familyHref}
+                target="_blank"
+                rel="noreferrer"
+                className="btn-slide inline-flex min-h-control w-fit items-center gap-2 rounded-md bg-whatsapp-deep px-5 text-small font-semibold text-on-dark [--slide:var(--color-whatsapp-ink)]"
+              >
+                <WhatsAppLogo className="size-icon" />
+                Message the family on WhatsApp
+              </a>
+            </div>
+          )}
           {form}
           {extra}
         </div>

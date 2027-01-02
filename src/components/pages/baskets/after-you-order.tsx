@@ -20,8 +20,8 @@ const rows = [
   },
   {
     icon: DoorOpen,
-    title: 'A photo at the door, a text for them.',
-    body: 'You get a photo when the basket is handed over. Your family gets a text and installs nothing.',
+    title: 'A photo at the door, a WhatsApp for them.',
+    body: 'You get a photo when the basket is handed over. Your family gets a WhatsApp message and signs up for nothing.',
   },
 ]
 

@@ -25,11 +25,11 @@ export function HiwFamily() {
       <div className="mx-auto max-w-page gutter lg:grid lg:grid-cols-12 lg:items-center lg:gap-x-12">
         <div className="lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:self-end">
           <h2 id="family-h" className="scroll-mt-header text-h2 text-balance text-ink">
-            Your family installs nothing
+            Your family signs up for nothing
           </h2>
           <p className="mt-3 max-w-2xl text-lead text-ink-body">
-            No app, no account and no smartphone needed. They get a text when the driver sets off
-            and another when the order is delivered.
+            No account and no new app. They get a WhatsApp message when the driver sets off and
+            another when the order is delivered. No WhatsApp? The driver calls them instead.
           </p>
         </div>
 
@@ -47,10 +47,10 @@ export function HiwFamily() {
           <SmsPreview
             className="mt-8 max-w-md border border-line bg-page"
             messages={exampleTexts}
-            label="Examples of the two text messages your family gets"
+            label="Examples of the two WhatsApp messages your family gets"
           />
           <p className="mt-3 text-small text-ink-muted">
-            Examples. The real texts use your names and times.
+            Examples. The real messages use your names and times.
           </p>
           <ul className="mt-8 grid gap-4 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
             {tips.map(({ icon: Icon, text }) => (

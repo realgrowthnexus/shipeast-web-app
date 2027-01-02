@@ -24,7 +24,7 @@ export function HomeWhy({ bankTransfer }: { bankTransfer: boolean }) {
     {
       icon: MessageSquareText,
       title: 'Nothing for them to install',
-      body: 'Your family gets a text on any phone. No app, no account, no password.',
+      body: 'Your family gets a WhatsApp message. No account, no password.',
     },
     {
       icon: DollarSign,

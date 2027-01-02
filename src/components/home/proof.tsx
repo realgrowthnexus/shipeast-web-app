@@ -6,14 +6,14 @@ import { formatJmd } from '@/lib/format'
 import type { Receipt } from '@/lib/home'
 
 const texts = [
-  'ShipEast: Your groceries from Marcia are on the way. The driver will deliver today.',
-  'ShipEast: Delivered. Your groceries from Marcia were dropped off at 2:41 PM.',
+  'Hi, this is ShipEast. Your groceries from Marcia are on the way. The driver will deliver today.',
+  'Delivered. Your groceries from Marcia were dropped off at 2:41 PM.',
 ]
 
 /**
  * Proof (docs/home-v3/audits/layout.md §3.6): the reason to choose us, and the one BIG moment
  * on the page. The headline goes large; then the things themselves, side by side: the till
- * receipt, the photo at the door and the two texts the family gets. They arrive in that order,
+ * receipt, the photo at the door and the two WhatsApp messages the family gets. They arrive in that order,
  * the page's one choreographed scroll sequence.
  */
 export function HomeProof({ receipt }: { receipt: Receipt | null }) {
@@ -99,7 +99,7 @@ export function HomeProof({ receipt }: { receipt: Receipt | null }) {
               ))}
             </Stagger>
             <p className="mt-3 text-small font-medium text-on-oxblood-muted">
-              3. What your family gets by text. Example wording. No app, no account.
+              3. What your family gets on WhatsApp. Example wording. Nothing to sign up for.
             </p>
           </div>
         </div>

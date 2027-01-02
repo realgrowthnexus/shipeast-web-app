@@ -63,7 +63,7 @@ export function AddressForm({
         <Field
           id="phone"
           label="Their phone"
-          help="They get a text before the driver arrives."
+          help="They get a WhatsApp message before the driver arrives, or a call."
           error={errors.phone}
         >
           <PhoneInput

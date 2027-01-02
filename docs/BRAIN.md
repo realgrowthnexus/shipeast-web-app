@@ -320,7 +320,7 @@ live). It sends through Resend (`RESEND_API_KEY`) or any SMTP mailbox (`SMTP_*`)
 neither set, nothing is sent and orders still work. **Not sending on the live site until the
 owner adds one of those in hPanel** (plus `EMAIL_FROM`, `ORDER_ALERT_EMAIL`). Still missing
 before launch: that mailbox or key, our own sender for sign-up emails (the same SMTP details go
-into Supabase Auth), live PayPal keys, SMS (or softer wording), and approval of the draft legal
+into Supabase Auth), live PayPal keys, and approval of the draft legal
 pages.
 
 **January 1, later: site-wide sections for trust and search (the owner's gift to Derion).**
@@ -353,6 +353,13 @@ priorities and the blog; `/llms.txt` and `/llms-full.txt` are built from live da
 guides. Owner: verify Search Console and Bing (env `GOOGLE_SITE_VERIFICATION`,
 `BING_SITE_VERIFICATION`), submit the sitemap, set up a Google Business Profile.
 
+**January 2: family updates by WhatsApp, not SMS** (owner's call). Every page now says the
+family gets a WhatsApp message when the driver sets off and when it is delivered (or a call if
+they have no WhatsApp); no Twilio. There is no WhatsApp API: the admin order page shows
+"Message the family on WhatsApp" at the shopped, on-the-way and delivered steps, which opens
+WhatsApp with the message written (`src/lib/admin/family-whatsapp.ts`); Derion presses send from
+ShipEast's number.
+
 **Done before this** (details in `docs/HANDOFF.md` and `docs/DESIGN-DECISIONS.md`): design
 system (#20), brain and skills (#21, #22), earlier home, header and footer (#23), `/shop`,
 `/baskets`, `/how-it-works`, `/about` (#24), light header, heroes and the shop listing
@@ -366,8 +373,8 @@ admin panel (Phase 7) are not started.
   setting). The same-day wording on the other pages still needs the softer line when each
   page is redone.
 - Derion: final prices and markup, exchange rate, delivery fees and cut-off times, basket
-  contents, bank transfer details, TRN and registered address, business hours, real SMS
-  wording, a consented driver photo.
+  contents, bank transfer details, TRN and registered address, business hours, WhatsApp
+  message wording, a consented driver photo.
 
 **How to resume:**
 

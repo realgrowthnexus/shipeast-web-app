@@ -74,7 +74,7 @@ export function HomeProof() {
               <SmsPreview
                 className="mt-6"
                 messages={texts}
-                label="Examples of the text messages your family gets"
+                label="Examples of the WhatsApp messages your family gets"
               />
               <p className="mt-4 text-small text-on-oxblood-muted">
                 Examples. Your messages show your own order, names and times.

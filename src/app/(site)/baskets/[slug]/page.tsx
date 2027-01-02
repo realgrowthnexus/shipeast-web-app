@@ -84,7 +84,7 @@ export default async function BasketPage({ params }: PageProps<'/baskets/[slug]'
     },
     {
       icon: MessageSquareText,
-      text: 'Your family gets a text when it’s on the way. They don’t need to install anything.',
+      text: 'Your family gets a WhatsApp message when it’s on the way. No account, nothing to sign up for.',
     },
   ]
 

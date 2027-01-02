@@ -102,7 +102,7 @@ export default async function DeliveryPage() {
     {
       icon: Truck,
       title: 'On the way',
-      body: 'Your family gets a text with the driver’s name, so someone is ready to meet them.',
+      body: 'Your family gets a WhatsApp message with the driver’s name, so someone is ready to meet them.',
     },
     {
       icon: Camera,
@@ -319,7 +319,7 @@ export default async function DeliveryPage() {
           <ul className="mt-8 flex flex-col gap-2 border-t border-line pt-6">
             {[
               'Every delivery ends with a photo at the door and the name of who received it.',
-              'Your family gets a text when the driver sets off, and another when it is delivered.',
+              'Your family gets a WhatsApp message when the driver sets off, and another when it is delivered.',
             ].map((t) => (
               <li key={t} className="flex gap-3 text-ink-body">
                 <Check className="mt-0.5 size-5 shrink-0 text-crimson" aria-hidden />

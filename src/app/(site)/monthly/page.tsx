@@ -43,7 +43,7 @@ const benefits = [
   {
     icon: MessageSquareText,
     title: 'Nothing for them to install',
-    body: 'Your family gets a text when the order is on its way. That’s all they need.',
+    body: 'Your family gets a WhatsApp message when the order is on its way. That’s all they need.',
   },
 ]
 

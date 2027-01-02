@@ -96,7 +96,7 @@ export const legalPages: LegalPage[] = [
       {
         heading: 'Why we use it',
         body: [
-          'To shop for and deliver your order, to send you receipts and updates, to text the recipient when the driver is on the way and when the order is delivered, and to answer your questions.',
+          'To shop for and deliver your order, to send you receipts and updates, to message the recipient on WhatsApp (or call them) when the driver is on the way and when the order is delivered, and to answer your questions.',
         ],
       },
       {
@@ -107,9 +107,9 @@ export const legalPages: LegalPage[] = [
         ],
       },
       {
-        heading: 'Text messages to the recipient',
+        heading: 'WhatsApp messages to the recipient',
         body: [
-          'By giving us the recipient’s phone number, you confirm they are happy to receive delivery texts about this order.',
+          'By giving us the recipient’s phone number, you confirm they are happy to receive WhatsApp messages or a call about this order. Messages are sent from ShipEast’s own WhatsApp number through WhatsApp, which has its own privacy policy.',
         ],
       },
       {
@@ -210,7 +210,7 @@ export const legalPages: LegalPage[] = [
       {
         heading: 'Finding the recipient',
         body: [
-          'Please give the street, community, parish and a nearby landmark, plus a phone number the driver can call. The recipient gets a text when the driver is on the way.',
+          'Please give the street, community, parish and a nearby landmark, plus a phone number the driver can call. The recipient gets a WhatsApp message (or a call) when the driver is on the way.',
         ],
       },
       {

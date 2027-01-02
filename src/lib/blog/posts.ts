@@ -38,7 +38,7 @@ export const POSTS: Post[] = [
           '**You choose the items.** Rice, flour, chicken, cooking oil, tissue, baby formula: you pick them, not a cash budget that gets spent elsewhere.',
           '**It arrives in days, not weeks.** Same-day delivery is possible when you order before the cut-off.',
           '**You get proof.** A photo of the store’s till receipt and a photo at the door.',
-          '**Your family installs nothing.** They just open the door.',
+          '**Your family signs up for nothing.** They get a WhatsApp message, then open the door.',
         ],
       },
       { type: 'h2', id: 'step-by-step', text: 'Step by step with ShipEast' },

@@ -46,7 +46,7 @@ async function Confirmed({ params, searchParams }: PageProps<'/order/[orderRef]/
     ['The driver shops', 'and sends a photo of the store receipt.'],
     [
       'Delivered on ' + day,
-      `to ${order.recipientName}, with a photo at the door. They get a text before the driver arrives.`,
+      `to ${order.recipientName}, with a photo at the door. They get a WhatsApp message before the driver arrives.`,
     ],
   ]
 
