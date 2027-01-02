@@ -182,7 +182,7 @@ export default async function DeliveryPage() {
         <div className="px-5 pb-5 sm:px-10 sm:pb-10 lg:col-span-5 lg:py-10 lg:pr-10 lg:pl-0">
           <div className="h-full animate-settle [animation-delay:140ms] motion-reduce:animate-none">
             <StockPhoto
-              name="jmKingstonHills"
+              name="companyCountryRoad"
               preload
               sizes="(min-width: 1024px) 480px, 92vw"
               className="photo-loading aspect-[4/3] rounded-xl sm:aspect-[16/9] lg:aspect-auto lg:h-full lg:min-h-[20rem]"

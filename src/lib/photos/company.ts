@@ -10,7 +10,7 @@ export const companyPhotos = {
     alt: 'A two-lane country road in Jamaica, lined with palms and trees',
     photographer: 'Kern Morris',
     username: 'kernsway',
-    usedOn: 'About, Delivery',
+    usedOn: 'Delivery (hero), blog',
   }),
   // Photos v2. Download registered through the Unsplash API on November 14, 2026.
   companyGiftHands: photo({
