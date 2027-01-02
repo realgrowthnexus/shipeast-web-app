@@ -6,7 +6,7 @@ import { productPhotos } from '@/lib/photos/products'
 import type { Product } from '@/lib/types'
 
 /**
- * The product page's stage (docs/product-v2/PLAN.md §2.B): a grey square (4:3 on phones) that
+ * The product page's stage and opening (docs/pages-v4/PLAN-A-shop.md §4): a grey square (4:3 on phones) that
  * shows the store's pack shot whole, a stock photo of the item filling the frame, or, with
  * neither, a designed shelf label. The pack shots are 640px at most, so they are never shown
  * wider than 440 CSS px, and there is no zoom.
@@ -23,7 +23,7 @@ export function ProductStage({ product }: { product: Product }) {
   return (
     <div
       className={cn(
-        'relative mx-auto aspect-[4/3] w-full overflow-hidden rounded-2xl bg-surface-muted md:aspect-square md:max-w-[34rem] lg:max-w-none',
+        'relative mx-auto aspect-[4/3] w-full overflow-hidden rounded-2xl bg-surface-muted md:aspect-square md:max-w-[34rem] lg:aspect-[6/5] lg:max-w-none',
         (packShot || stock) && 'photo-loading',
       )}
     >
@@ -31,7 +31,7 @@ export function ProductStage({ product }: { product: Product }) {
         <>
           <div
             className={cn(
-              'absolute inset-[12%] m-auto lg:inset-[14%]',
+              'absolute inset-[12%] m-auto animate-settle motion-reduce:animate-none lg:inset-[14%]',
               // Never wider than the file, so a small store photo stays sharp.
               remote ? 'max-h-[300px] max-w-[300px]' : 'max-h-[440px] max-w-[440px]',
             )}

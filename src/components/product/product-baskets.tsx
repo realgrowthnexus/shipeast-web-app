@@ -13,16 +13,16 @@ import { basketPhotos } from '@/lib/stock-photos'
 export function ProductBaskets({ baskets, name }: { baskets: BasketWith[]; name: string }) {
   if (!baskets.length) return null
   return (
-    <section aria-labelledby="baskets-title" className="pt-10 lg:pt-12">
+    <section aria-labelledby="baskets-title" className="pt-12 md:pt-16">
       <h2 id="baskets-title" className="font-display text-title font-semibold text-ink">
         In a ready-made basket
       </h2>
-      <p className="mt-1 text-small text-ink-body">
+      <p className="mt-1 text-small text-ink-muted">
         {name} comes in {baskets.length === 1 ? 'this basket' : 'these baskets'}. Add one in a tap.
       </p>
       <ul
         role="list"
-        className="bleed-gutter -my-1.5 mt-4 rail scroll-px-4 gap-3 py-1.5 md:gap-4 lg:m-0 lg:mt-4 lg:grid lg:grid-cols-3 lg:overflow-visible lg:p-0"
+        className="bleed-gutter -my-1.5 mt-6 rail scroll-px-4 gap-3 py-1.5 md:gap-4 lg:m-0 lg:mt-4 lg:grid lg:grid-cols-3 lg:overflow-visible lg:p-0"
       >
         {baskets.map(({ row, quantity }) => {
           const { basket, itemCount } = row.summary
@@ -54,7 +54,7 @@ export function ProductBaskets({ baskets, name }: { baskets: BasketWith[]; name:
                   <p className="mt-0.5 text-xs text-ink-muted">
                     {itemCount} items, with {quantity} × {name}
                   </p>
-                  <p className="mt-2 -rotate-2 self-start rounded-full bg-mango px-3 py-0.5 font-display text-small font-semibold text-ink tabular-nums transition-transform duration-250 group-hover:rotate-0 motion-reduce:transition-none">
+                  <p className="mt-2 self-start rounded-full bg-crimson px-3 py-0.5 text-small font-semibold text-on-dark tabular-nums">
                     {formatUsd(basket.priceCents)}
                   </p>
                   <HomeAddButton
@@ -62,6 +62,7 @@ export function ProductBaskets({ baskets, name }: { baskets: BasketWith[]; name:
                     id={basket.id}
                     name={basket.name}
                     label="Add basket"
+                    variant="soft"
                     className="relative z-raised mt-auto pt-2"
                   />
                 </div>

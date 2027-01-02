@@ -1,8 +1,7 @@
 import type { Metadata } from 'next'
 import { fitDescription, pageMetadata } from '@/lib/seo'
 import { notFound } from 'next/navigation'
-import { TrustStrip } from '@/components/sections/trust-strip'
-import { ShopListing } from '@/components/shop/listing/shop-listing'
+import { ShopListing } from '@/components/pages/shop/listing/shop-listing'
 import { getCategory } from '@/lib/data/catalogue'
 import { getCategories } from '@/lib/data/site'
 import { atLeastOne } from '@/lib/static-params'
@@ -36,8 +35,8 @@ export async function generateMetadata({
 }
 
 /**
- * One store (`/shop/pricesmart`, `/shop/gibbo`) or one department in the same listing as
- * `/shop`, the department with its aisles as a filter.
+ * One store (`/shop/pricesmart`, `/shop/gibbo`) or one department, in the listing of pages v4
+ * (docs/pages-v4/PLAN-A-shop.md §2-3), the department with its aisles as a filter.
  */
 export default async function CategoryPage({
   params,
@@ -45,18 +44,8 @@ export default async function CategoryPage({
 }: PageProps<'/shop/[category]'>) {
   const slug = (await params).category
   if (isStore(slug))
-    return (
-      <>
-        <ShopListing scope={{ kind: 'store', store: slug }} searchParams={searchParams} />
-        <TrustStrip title="Shop with confidence" />
-      </>
-    )
+    return <ShopListing scope={{ kind: 'store', store: slug }} searchParams={searchParams} />
   const category = await getCategory(slug)
   if (!category) notFound()
-  return (
-    <>
-      <ShopListing scope={{ kind: 'department', category }} searchParams={searchParams} />
-      <TrustStrip title="Shop with confidence" />
-    </>
-  )
+  return <ShopListing scope={{ kind: 'department', category }} searchParams={searchParams} />
 }

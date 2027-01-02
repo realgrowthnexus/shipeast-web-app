@@ -3,9 +3,10 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
-import { Container } from '@/components/site/page-intro'
-import { ButtonLink } from '@/components/ui/button'
+import { FlowColumn, flowCard } from '@/components/account/flow'
+import { KitLink, kitButton } from '@/components/account/kit-button'
 import { Skeleton } from '@/components/ui/card'
+import { PageEnd } from '@/components/ui/page-section'
 import { getSettings } from '@/lib/data/site'
 import { formatUsd } from '@/lib/format'
 import { orderForPage } from '@/lib/orders/page-order'
@@ -28,11 +29,14 @@ const REASONS: Record<string, string> = {
 
 export default function PaymentFailedPage(props: PageProps<'/order/[orderRef]/payment-failed'>) {
   return (
-    <Container className="max-w-2xl section-sm">
-      <Suspense fallback={<Skeleton className="h-96" />}>
-        <Failed {...props} />
-      </Suspense>
-    </Container>
+    <>
+      <FlowColumn narrow="sm">
+        <Suspense fallback={<Skeleton className="h-96 rounded-xl" />}>
+          <Failed {...props} />
+        </Suspense>
+      </FlowColumn>
+      <PageEnd />
+    </>
   )
 }
 
@@ -51,22 +55,29 @@ async function Failed({ params, searchParams }: PageProps<'/order/[orderRef]/pay
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <span className="grid size-14 place-items-center rounded-full bg-danger-tint text-danger">
+    <div
+      className={`${flowCard} flex animate-rise flex-col items-center gap-5 text-center sm:p-10`}
+    >
+      <span className="grid size-14 animate-settle place-items-center rounded-full bg-danger-tint text-danger [animation-delay:120ms]">
         <CircleAlert className="size-7" aria-hidden />
       </span>
-      <h1 className="text-h1 text-balance text-ink">Your payment didn’t go through</h1>
-      <p className="text-lead text-ink">
-        {reason ?? 'The payment wasn’t completed.'} Nothing was charged. Order{' '}
-        <strong>{order.orderNo}</strong> is saved, so you can try again without filling anything in.
-      </p>
+      <div className="flex flex-col gap-2">
+        <h1 className="font-display text-h1 font-semibold text-balance text-ink">
+          Your payment didn’t go through
+        </h1>
+        <p className="text-body text-pretty text-ink-muted">
+          {reason ?? 'The payment wasn’t completed.'} Nothing was charged. Order{' '}
+          <strong className="font-semibold text-ink">{order.orderNo}</strong> is saved, so you can
+          try again without filling anything in.
+        </p>
+      </div>
 
-      <div className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-card">
-        <ButtonLink href={payPath(order)} size="lg" block>
+      <div className="flex w-full max-w-sm flex-col gap-3">
+        <KitLink href={payPath(order)} lg block>
           Try again, {formatUsd(order.totalCents)}
-        </ButtonLink>
+        </KitLink>
         {methods.length > 0 && (
-          <form action={changePaymentMethodAction} className="flex flex-col gap-2">
+          <form action={changePaymentMethodAction} className="flex flex-col gap-3">
             <input type="hidden" name="token" value={order.token} />
             {methods.map((m) => (
               <button
@@ -74,7 +85,7 @@ async function Failed({ params, searchParams }: PageProps<'/order/[orderRef]/pay
                 type="submit"
                 name="method"
                 value={m}
-                className="min-h-12 rounded-md border-control border-crimson font-semibold text-crimson hover:bg-surface-selected"
+                className={kitButton({ variant: 'outline', block: true })}
               >
                 {label[m]} instead
               </button>
@@ -82,9 +93,12 @@ async function Failed({ params, searchParams }: PageProps<'/order/[orderRef]/pay
           </form>
         )}
       </div>
-      <p className="text-small text-ink-muted">
+      <p className="border-t border-line pt-5 text-small text-ink-muted">
         Still stuck?{' '}
-        <Link href="/contact" className="font-semibold text-crimson underline underline-offset-2">
+        <Link
+          href="/contact"
+          className="font-semibold text-crimson underline-offset-2 hover:underline"
+        >
           Message us
         </Link>{' '}
         with your order number and we’ll help.

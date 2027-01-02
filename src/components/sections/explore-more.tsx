@@ -71,7 +71,7 @@ const GUIDES: Guide[] = [
 export function ExploreMore({ current, count = 4 }: { current: string; count?: number }) {
   const guides = GUIDES.filter((g) => g.href !== current).slice(0, count)
   return (
-    <section aria-labelledby="explore-more" className="mx-auto max-w-wide gutter py-10 md:py-12">
+    <section aria-labelledby="explore-more" className="mx-auto max-w-wide gutter py-12 md:py-16">
       <Reveal y={0}>
         <h2 id="explore-more" className="font-display text-title font-semibold">
           Keep exploring
@@ -82,7 +82,7 @@ export function ExploreMore({ current, count = 4 }: { current: string; count?: n
           <Reveal as="li" key={g.href} delay={i * 0.06}>
             <Link
               href={g.href}
-              className="group flex h-full soft-lift flex-col overflow-hidden rounded-2xl border border-line bg-surface"
+              className="group flex h-full card-rise flex-col overflow-hidden rounded-xl border border-line bg-surface hover:border-line-hover"
             >
               <StockPhoto
                 name={g.photo}

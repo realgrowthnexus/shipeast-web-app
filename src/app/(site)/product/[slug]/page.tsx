@@ -1,4 +1,3 @@
-import { TrustStrip } from '@/components/sections/trust-strip'
 import { ChevronLeft, ShoppingBasket } from 'lucide-react'
 import type { Metadata } from 'next'
 import { fitDescription, pageMetadata } from '@/lib/seo'
@@ -16,9 +15,9 @@ import { RailSkeleton } from '@/components/product/product-skeleton'
 import { ProductStage } from '@/components/product/product-stage'
 import { JsonLd } from '@/components/sections/json-ld'
 import { Breadcrumb } from '@/components/shop/breadcrumb'
-import { ListingHelpRow } from '@/components/shop/listing/listing-help-row'
-import { ListingNavProvider } from '@/components/shop/listing/listing-nav'
-import { MoreFromShop } from '@/components/shop/listing/more-from-shop'
+import { ListingNavProvider } from '@/components/pages/shop/listing/listing-nav'
+import { RelatedRail as Rail } from '@/components/product/related-rail'
+import { PageEnd } from '@/components/ui/page-section'
 import { departmentIcons } from '@/components/shop/product-image'
 import { readBasket } from '@/lib/basket/cookie'
 import { getAisles, getProduct, getProducts } from '@/lib/data/catalogue'
@@ -71,9 +70,10 @@ async function basketQuantity(productId: string) {
 }
 
 /**
- * The product page, v2 (docs/product-v2/PLAN.md): a slim trail, the stage beside a sticky buy
- * box that answers "sold out? when? where? how will I know?" next to the button, the details,
- * the baskets that hold the item, more from its aisle, the help strip, and a buy bar on phones.
+ * The product page, pages v4 (docs/pages-v4/PLAN-A-shop.md §4): the stage is the opening, no
+ * frame. A slim trail, the pack shot on a grey well beside a sticky white buy box that answers
+ * "sold out? when? how will I know? where?" next to the button, the details, the baskets that
+ * hold the item, more from its aisle on the home's rail, and a buy bar on phones.
  */
 export default async function ProductPage({ params }: PageProps<'/product/[slug]'>) {
   const product = await getProduct((await params).slug)
@@ -183,7 +183,7 @@ export default async function ProductPage({ params }: PageProps<'/product/[slug]
               </div>
 
               <div className="lg:grid lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-8">
-                <div className="lg:col-span-6">
+                <div className="lg:col-span-7">
                   <ProductStage product={product} />
                 </div>
                 <div className="lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1">
@@ -211,35 +211,30 @@ export default async function ProductPage({ params }: PageProps<'/product/[slug]
                     }
                   />
                 </div>
-                <div className="lg:col-span-6 lg:row-start-2 lg:self-start">
+                <div className="lg:col-span-7 lg:row-start-2 lg:self-start">
                   <ProductDetails product={product} aisle={aisleLink} unitPrice={unitPrice} />
                 </div>
               </div>
 
               <ProductBaskets baskets={baskets} name={product.name} />
-
-              {related.products.length > 0 && (
-                <Suspense fallback={<RailSkeleton />}>
-                  <RelatedRail
-                    products={related.products}
-                    jmdPerUsd={settings.jmdPerUsd}
-                    {...(aisleLink && related.fromAisle * 2 >= related.products.length
-                      ? { title: `More from ${aisleLink.name}`, href: aisleLink.href }
-                      : {
-                          title: `More from ${category?.name ?? 'the shop'}`,
-                          href: departmentHref,
-                        })}
-                  />
-                </Suspense>
-              )}
-
-              <div className="pb-12 lg:pb-16">
-                <ListingHelpRow
-                  itemRequests={settings.features.item_requests}
-                  whatsapp={settings.whatsapp}
-                />
-              </div>
             </div>
+
+            {related.products.length > 0 && (
+              <Suspense fallback={<RailSkeleton />}>
+                <RelatedRail
+                  products={related.products}
+                  jmdPerUsd={settings.jmdPerUsd}
+                  {...(aisleLink && related.fromAisle * 2 >= related.products.length
+                    ? { title: `More from ${aisleLink.name}`, href: aisleLink.href }
+                    : {
+                        title: `More from ${category?.name ?? 'the shop'}`,
+                        href: departmentHref,
+                      })}
+                />
+              </Suspense>
+            )}
+
+            <PageEnd />
 
             {inStock && (
               <ProductDock>
@@ -249,7 +244,6 @@ export default async function ProductPage({ params }: PageProps<'/product/[slug]
           </div>
         </ProductBuyProvider>
       </ListingNavProvider>
-      <TrustStrip title="Why families buy through ShipEast" />
     </>
   )
 }
@@ -274,14 +268,12 @@ async function RelatedRail({
     ]),
   )
   return (
-    <MoreFromShop
+    <Rail
       products={products}
       jmdPerUsd={jmdPerUsd}
       quantities={quantities}
       title={title}
       href={href}
-      linkLabel="See all"
-      headingId="more-from-aisle"
     />
   )
 }

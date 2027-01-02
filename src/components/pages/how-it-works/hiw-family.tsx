@@ -1,67 +1,68 @@
 import { Gift, MapPin, Phone } from 'lucide-react'
+import { Reveal } from '@/components/motion/reveal'
 import { SmsPreview } from '@/components/order/sms-preview'
 import { StockPhoto } from '@/components/site/stock-photo'
+import { iconDisc } from '@/components/ui/kit'
 import { exampleTexts } from './example-texts'
 
 const tips = [
-  {
-    icon: Phone,
-    text: 'The driver calls the number you give when they are close. Write it like 1-876-123-1234.',
-  },
-  {
-    icon: MapPin,
-    text: 'Add a landmark, like “blue gate opposite the church”, so the driver finds the house first time.',
-  },
-  { icon: Gift, text: 'Add a gift message at checkout and we hand it over with the order.' },
+  { icon: Phone, text: 'A number they answer: the driver calls when close.' },
+  { icon: MapPin, text: 'A landmark, like “blue gate opposite the church”.' },
+  { icon: Gift, text: 'A gift note, if you like. We hand it over with the bags.' },
 ]
 
 /**
- * S5: the person at the other end, then exactly what reaches her phone. One DOM order for
- * phones (title, photo, texts, tips); grid placement puts the photo left from 1024px.
+ * Your family installs nothing (PLAN-B §1 row 5): one white card, like the home delivery card.
+ * The two WhatsApp messages they get and three tips on the left, the family at home on the right.
  */
 export function HiwFamily() {
   return (
-    <section aria-labelledby="family-h" className="bg-surface section">
-      <div className="mx-auto max-w-page gutter lg:grid lg:grid-cols-12 lg:items-center lg:gap-x-12">
-        <div className="lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:self-end">
-          <h2 id="family-h" className="scroll-mt-header text-h2 text-balance text-ink">
-            Your family signs up for nothing
+    <section
+      id="family"
+      aria-labelledby="family-title"
+      className="mx-auto w-full max-w-wide scroll-mt-header gutter pt-12 md:pt-16"
+    >
+      <Reveal
+        y={0}
+        className="grid overflow-hidden rounded-2xl border border-line bg-surface lg:grid-cols-12"
+      >
+        <div className="p-5 sm:p-8 lg:col-span-7 lg:p-12">
+          <h2 id="family-title" className="font-display text-title font-semibold text-balance">
+            Your family installs nothing
           </h2>
-          <p className="mt-3 max-w-2xl text-lead text-ink-body">
-            No account and no new app. They get a WhatsApp message when the driver sets off and
-            another when the order is delivered. No WhatsApp? The driver calls them instead.
+          <p className="mt-1 max-w-md text-small text-ink-muted">
+            No account and no app. A WhatsApp message when the driver sets off, and one when it is
+            delivered. No WhatsApp? The driver calls.
           </p>
+          <div className="mt-6 grid gap-6 md:grid-cols-2 md:items-start">
+            <div>
+              <SmsPreview
+                className="border border-line bg-page"
+                messages={exampleTexts}
+                label="Examples of the two WhatsApp messages your family gets"
+              />
+              <p className="mt-2 text-xs text-ink-muted">
+                Examples. The real messages use your names.
+              </p>
+            </div>
+            <ul className="space-y-4">
+              {tips.map(({ icon: Icon, text }) => (
+                <li key={text} className="flex items-center gap-3 text-small text-ink-body">
+                  <span className={iconDisc}>
+                    <Icon aria-hidden />
+                  </span>
+                  {text}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
-
-        <div className="mt-8 lg:col-span-5 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:mt-0">
-          {/* The couple stand left of centre in a tall frame; the registry crop (40% 35%) keeps
-              both faces in the 4:5 crop and the wide phone crops. */}
-          <StockPhoto
-            name="hiwFamilyDoor"
-            sizes="(min-width: 1024px) 460px, 100vw"
-            className="aspect-4/3 rounded-xl md:aspect-16/9 lg:aspect-4/5 lg:rounded-2xl"
-          />
-        </div>
-
-        <div className="lg:col-span-7 lg:col-start-6 lg:row-start-2 lg:self-start">
-          <SmsPreview
-            className="mt-8 max-w-md border border-line bg-page"
-            messages={exampleTexts}
-            label="Examples of the two WhatsApp messages your family gets"
-          />
-          <p className="mt-3 text-small text-ink-muted">
-            Examples. The real messages use your names and times.
-          </p>
-          <ul className="mt-8 grid gap-4 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
-            {tips.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex gap-3 text-small text-ink-body">
-                <Icon className="mt-0.5 size-icon shrink-0 text-crimson" aria-hidden />
-                {text}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
+        <StockPhoto
+          name="hiwFamilyDoor"
+          sizes="(min-width: 1024px) 500px, 100vw"
+          className="photo-loading aspect-[16/10] rounded-none lg:col-span-5 lg:aspect-auto lg:h-full"
+        />
+      </Reveal>
     </section>
   )
 }

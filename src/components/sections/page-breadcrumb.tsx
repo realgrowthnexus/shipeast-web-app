@@ -12,8 +12,9 @@ type Crumb = { href?: string; label: string }
 export function PageBreadcrumb({ items }: { items: Crumb[] }) {
   const trail: Crumb[] = [{ href: '/', label: 'Home' }, ...items]
   return (
-    <div className="border-b border-line bg-surface">
-      <div className="mx-auto flex min-h-11 max-w-wide items-center gutter py-2">
+    // A small line above the page's opening, never a band (docs/PAGE-RULES.md §10).
+    <div>
+      <div className="mx-auto flex max-w-wide items-center gutter pt-3 md:pt-4">
         <Breadcrumb items={trail} />
       </div>
       <JsonLd

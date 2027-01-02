@@ -1,24 +1,28 @@
 import { Repeat } from 'lucide-react'
 import { reorderAction } from '@/app/(site)/account/actions'
-import { Button } from '@/components/ui/button'
-import type { ComponentProps } from 'react'
+import { KitButton, type KitVariant } from '@/components/account/kit-button'
 
-/** "Send this again": puts an earlier order's items back in the basket. Works without JS. */
+/** Puts a past order's items back in the basket at today's prices. */
 export function ReorderButton({
   orderNo,
   label = 'Send this again',
-  ...props
-}: { orderNo: string; label?: string } & Pick<
-  ComponentProps<typeof Button>,
-  'variant' | 'size' | 'block' | 'className'
->) {
+  variant = 'primary',
+  block,
+  className,
+}: {
+  orderNo: string
+  label?: string
+  variant?: KitVariant
+  block?: boolean
+  className?: string
+}) {
   return (
     <form action={reorderAction}>
       <input type="hidden" name="orderNo" value={orderNo} />
-      <Button type="submit" {...props}>
+      <KitButton type="submit" variant={variant} block={block} className={className}>
         <Repeat aria-hidden />
         {label}
-      </Button>
+      </KitButton>
     </form>
   )
 }

@@ -1,22 +1,26 @@
-import { CalendarClock } from 'lucide-react'
+import {
+  ArrowRight,
+  Baby,
+  Cake,
+  Gift,
+  PenLine,
+  School,
+  TreePine,
+  type LucideIcon,
+} from 'lucide-react'
 import type { Metadata } from 'next'
-import { pageMetadata } from '@/lib/seo'
 import Link from 'next/link'
-import { Stagger, StaggerItem } from '@/components/motion/reveal'
-import { PhotoHero } from '@/components/pages/company/photo-hero'
-import { Steps } from '@/components/pages/company/steps'
-import { BasketCard } from '@/components/shop/product-card'
-import { CtaBand } from '@/components/site/cta-band'
-import { PhotoFeature } from '@/components/site/photo-feature'
-import { Section, SectionHeader } from '@/components/site/section'
-import { StockPhoto } from '@/components/site/stock-photo'
-import { ButtonLink } from '@/components/ui/button'
-import { getBaskets, getSettings } from '@/lib/data/site'
-import type { StockPhotoKey } from '@/lib/stock-photos'
-import { JamaicaFlag } from '@/components/site/jamaica'
-import { TrustStrip } from '@/components/sections/trust-strip'
+import { Reveal, Stagger, StaggerItem } from '@/components/motion/reveal'
+import { BasketCards } from '@/components/pages/guide/basket-cards'
 import { PageBreadcrumb } from '@/components/sections/page-breadcrumb'
-import { ExploreMore } from '@/components/sections/explore-more'
+import { StockPhoto } from '@/components/site/stock-photo'
+import { arrow, btn, iconDisc, linkCard } from '@/components/ui/kit'
+import { HeroFrame, PageEnd, PageSection } from '@/components/ui/page-section'
+import { buildBasketRows } from '@/lib/baskets'
+import { getProducts } from '@/lib/data/catalogue'
+import { getBaskets, getCategories, getSettings } from '@/lib/data/site'
+import { pageMetadata } from '@/lib/seo'
+import type { StockPhotoKey } from '@/lib/stock-photos'
 
 export const metadata: Metadata = pageMetadata({
   title: 'Send Gift Baskets to Family in Jamaica',
@@ -25,197 +29,254 @@ export const metadata: Metadata = pageMetadata({
     'Send a birthday, Christmas, back-to-school or new baby basket to family in Jamaica. We shop locally, add your printed gift message and deliver to their door.',
 })
 
-const occasions: { photo: StockPhotoKey; title: string; body: string }[] = [
-  {
-    photo: 'giftChristmas',
-    title: 'Christmas',
-    body: 'Hampers with festive staples. Order early for the week before Christmas.',
-  },
-  {
-    photo: 'giftBirthday',
-    title: 'Birthdays',
-    body: 'Add their favourites and a gift message for the day.',
-  },
-  {
-    photo: 'giftSchool',
-    title: 'Back to school',
-    body: 'Lunch-box snacks and household basics for the new term.',
-  },
-  {
-    photo: 'catBaby',
-    title: 'New baby',
-    body: 'Diapers, wipes and formula, so the new parents can rest.',
-  },
+/** Basket occasions that make a gift. */
+const GIFT_OCCASIONS: string[] = ['christmas', 'baby', 'school']
+
+const tiles: { photo: StockPhotoKey; label: string }[] = [
+  { photo: 'giftChristmas', label: 'Christmas' },
+  { photo: 'giftBirthday', label: 'Birthdays' },
+  { photo: 'giftSchool', label: 'Back to school' },
+  { photo: 'catBaby', label: 'New baby' },
 ]
 
-const messageSteps = [
+const noteSteps = [
   {
-    title: 'Add a message at checkout',
-    body: 'Write a few lines in the gift message box when you pay. Sign it however they know you.',
+    title: 'Write it at checkout',
+    line: 'A few lines in the gift message box. Sign it the way they know you.',
   },
   {
-    title: 'We print it and hand it over',
-    body: 'Your message is printed and handed over at the door, with the order.',
+    title: 'We hand it over',
+    line: 'Your message is printed and handed over at the door, with the order.',
   },
-  {
-    title: 'You get the door photo',
-    body: 'The photo at the door goes on your tracking link, so you see the moment it arrived.',
-  },
+  { title: 'You see the moment', line: 'The photo at the door lands on your tracking link.' },
 ]
 
+/**
+ * Gifts and occasions, pages v4 (docs/pages-v4/PLAN-B-guides.md §5): a crimson opening with
+ * the four occasions as photo tiles, the occasions as links, the gift baskets in the home look,
+ * the gift note, and the page's own next step.
+ */
 export default async function GiftsPage() {
-  const [settings, baskets] = await Promise.all([
+  const [settings, baskets, categories, products] = await Promise.all([
     getSettings(),
-    getBaskets({ occasion: ['christmas', 'baby', 'school'] }),
+    getBaskets(),
+    getCategories(),
+    getProducts(),
   ])
+  const unavailable = new Set(
+    buildBasketRows(baskets, products)
+      .filter((r) => r.unavailable.length > 0)
+      .map((r) => r.summary.basket.id),
+  )
+  // Occasion baskets first, topped up with the featured ones, so the row is never one card.
+  const buyable = baskets
+    .filter((b) => !unavailable.has(b.basket.id))
+    .map((b) => ({
+      b,
+      rank: GIFT_OCCASIONS.includes(b.basket.occasion) ? 0 : b.basket.featured ? 1 : 2,
+    }))
+    .sort((x, y) => x.rank - y.rank)
+    .map(({ b }) => b)
+    .slice(0, 3)
+  const dept = (slug: string) =>
+    categories.some((c) => c.slug === slug && c.count > 0) ? `/shop/${slug}` : '/shop'
+  const hasChristmas = buyable.some((b) => b.basket.occasion === 'christmas')
+
+  const occasions: { icon: LucideIcon; title: string; line: string; href: string }[] = [
+    {
+      icon: TreePine,
+      title: 'Christmas',
+      line: 'Festive staples. Order a few days ahead in Christmas week.',
+      href: hasChristmas ? '#gift-baskets' : '/baskets',
+    },
+    {
+      icon: Cake,
+      title: 'Birthdays',
+      line: 'Their favourite treats, with a message for the day.',
+      href: dept('gibbo-snacks-and-sweets'),
+    },
+    {
+      icon: School,
+      title: 'Back to school',
+      line: 'Breakfast and lunch-box basics for the new term.',
+      href: dept('gibbo-breakfast-and-cereals'),
+    },
+    {
+      icon: Baby,
+      title: 'New baby',
+      line: 'Diapers, wipes and formula, so the new parents can rest.',
+      href: dept('gibbo-baby-and-child-care'),
+    },
+  ]
 
   return (
     <>
       <PageBreadcrumb items={[{ label: 'Gifts and occasions' }]} />
-      <PhotoHero
-        eyebrow="Gifts"
-        title="Gifts and occasions"
-        photo="companyGiftHands"
-        lead="A basket at the door, with your own message printed and handed over."
-        actions={
-          <>
-            <ButtonLink href="/shop" variant="onDark" size="lg">
-              Start shopping
-            </ButtonLink>
-            {baskets.length > 0 && (
-              <ButtonLink
-                href="#gift-baskets"
-                variant="ghost"
-                size="lg"
-                className="text-on-dark [--slide:var(--color-crimson-deep)]"
-              >
-                See gift baskets
-              </ButtonLink>
-            )}
-          </>
-        }
-      />
 
-      <Section aria-labelledby="occasions-h" wide>
-        <SectionHeader
-          eyebrow="Occasions"
-          id="occasions-h"
-          title="For the days you wish you were home"
-        />
-        <Stagger className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2">
-          {occasions.map(({ photo, title, body }) => (
-            <StaggerItem key={title} className="flex flex-col gap-4">
+      <HeroFrame id="gifts-title" tone="crimson" className="lg:min-h-[26rem]">
+        <div className="flex animate-rise flex-col gap-6 px-6 pt-8 sm:px-10 sm:pt-10 lg:flex-row lg:items-end lg:justify-between lg:px-14 lg:pt-12">
+          <div>
+            <h1
+              id="gifts-title"
+              className="max-w-[18ch] font-display text-h1 font-semibold text-balance"
+            >
+              Gifts for the days you can&rsquo;t be there
+            </h1>
+            <p className="mt-4 max-w-md text-body text-on-crimson-muted">
+              A basket at their door, with your own message handed over with it.
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
+            <a
+              href={buyable.length ? '#gift-baskets' : '/baskets'}
+              className={`group ${btn.onDark} ${btn.lg}`}
+            >
+              See gift baskets
+              <ArrowRight className={arrow} aria-hidden />
+            </a>
+            <Link href="/shop" className={`${btn.outlineOnDark} ${btn.lg}`}>
+              Start shopping
+            </Link>
+          </div>
+        </div>
+        <ul className="grid grid-cols-2 gap-3 px-6 pt-8 pb-6 sm:px-10 sm:pb-10 md:grid-cols-4 md:gap-4 lg:px-14 lg:pb-12">
+          {tiles.map((t, i) => (
+            <li
+              key={t.label}
+              className="animate-settle rounded-xl bg-surface p-1.5 shadow-lift motion-reduce:animate-none"
+              style={{ animationDelay: `${140 + i * 60}ms` }}
+            >
               <StockPhoto
-                name={photo}
-                sizes="(min-width: 1280px) 616px, (min-width: 640px) 50vw, 100vw"
-                className="aspect-4/3 rounded-2xl"
+                name={t.photo}
+                alt=""
+                preload={i < 2}
+                sizes="(min-width: 1280px) 280px, (min-width: 768px) 22vw, 44vw"
+                className="photo-loading aspect-[4/3] rounded-lg"
               />
-              <div>
-                <h3 className="text-h2 text-ink">{title}</h3>
-                <p className="mt-2 max-w-md text-lead text-ink-body">{body}</p>
-              </div>
+              <p className="px-2 pt-2 pb-1 text-small font-semibold text-ink">{t.label}</p>
+            </li>
+          ))}
+        </ul>
+      </HeroFrame>
+
+      <PageSection
+        id="occasions"
+        title="Pick the occasion"
+        sub="Each one opens the right aisle or basket."
+      >
+        <Stagger className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+          {occasions.map(({ icon: Icon, title, line, href }) => (
+            <StaggerItem key={title}>
+              <Link
+                href={href}
+                className={`${linkCard} h-full flex-row gap-4 p-5 sm:flex-col sm:gap-0 sm:p-6`}
+              >
+                <span className={iconDisc}>
+                  <Icon aria-hidden />
+                </span>
+                <div className="sm:mt-4">
+                  <h3 className="flex items-center gap-1 text-body font-semibold text-ink transition-colors duration-200 group-hover:text-crimson">
+                    {title}
+                    <ArrowRight className={`${arrow} text-crimson`} aria-hidden />
+                  </h3>
+                  <p className="mt-1 text-small text-ink-body">{line}</p>
+                </div>
+              </Link>
             </StaggerItem>
           ))}
         </Stagger>
-      </Section>
+      </PageSection>
 
-      {baskets.length > 0 && (
-        <Section tone="surface" wide id="gift-baskets" aria-labelledby="gift-baskets-h">
-          <SectionHeader
-            eyebrow="Ready-made"
-            id="gift-baskets-h"
-            title="Baskets for the occasion"
-            lead="Put together for you. Open one to see every item, then add your message at checkout."
-            action={
-              <Link
-                href="/baskets"
-                className="inline-flex min-h-control items-center font-semibold text-crimson hover:underline"
-              >
-                See all baskets
-              </Link>
-            }
-          />
-          <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {baskets.map(({ basket, itemCount, separateCents }) => (
-              <BasketCard
-                key={basket.id}
-                basket={basket}
-                jmdPerUsd={settings.jmdPerUsd}
-                itemCount={itemCount}
-                separateCents={separateCents}
-              />
-            ))}
-          </div>
-        </Section>
+      {buyable.length > 0 && (
+        <BasketCards
+          id="gift-baskets"
+          title="Baskets for the occasion"
+          sub="One price, added in a tap. Add your message at checkout."
+          baskets={buyable}
+          jmdPerUsd={settings.jmdPerUsd}
+        />
       )}
 
-      <Section tone={baskets.length > 0 ? 'page' : 'muted'} wide aria-labelledby="message-h">
-        <PhotoFeature photo="companyGiftCard" side="end">
-          <p className="mb-3 eyebrow text-crimson">Gift message</p>
-          <h2 id="message-h" className="text-h2 text-balance text-ink">
-            Your words, at their door
-          </h2>
-          <p className="mt-3 mb-8 text-lead text-ink-body">
-            Any order can carry a gift message, not only baskets.
-          </p>
-          <Steps steps={messageSteps} compact />
-        </PhotoFeature>
-      </Section>
-
-      <Section tone="muted" wide aria-labelledby="taste-h">
-        <PhotoFeature photo="jmEasterBun">
-          <p className="mb-3 flex items-center gap-3 eyebrow text-crimson">
-            <JamaicaFlag className="w-7" />A taste of home
-          </p>
-          <h2 id="taste-h" className="text-h2 text-balance text-ink">
-            Bun and cheese at Easter. Their favourites all year.
-          </h2>
-          <p className="mt-3 text-lead text-ink-body">
-            Holidays at home have their own tastes. If what they love isn’t in the shop yet, ask us
-            and we’ll look for it at the store.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink href={settings.features.item_requests ? '/request' : '/contact'}>
-              Ask us to find an item
-            </ButtonLink>
-            <ButtonLink href="/shop" variant="outline">
-              Browse the shop
-            </ButtonLink>
-          </div>
-        </PhotoFeature>
-      </Section>
-
-      <Section tone="oxblood" size="sm" aria-labelledby="christmas-h">
-        <div className="flex flex-col items-start gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-start gap-5">
-            <span className="grid size-14 shrink-0 place-items-center rounded-full bg-crimson-deep text-blush">
-              <CalendarClock className="size-7" aria-hidden />
-            </span>
-            <div className="max-w-2xl">
-              <h2 id="christmas-h" className="text-h3 text-on-dark">
-                Sending for Christmas? Order early.
-              </h2>
-              <p className="mt-2 text-on-crimson-muted">
-                Stores in Jamaica get busy in the week before Christmas. Order a few days ahead so
-                the hamper is there in good time.
-              </p>
-            </div>
-          </div>
-          <ButtonLink href="/baskets" variant="onDark">
-            See the baskets
-          </ButtonLink>
-        </div>
-      </Section>
-
-      <TrustStrip />
-      <ExploreMore current="/gifts" />
-      <CtaBand
-        title="Make their day from wherever you are"
-        photo="basketChristmas"
-        secondary={{ href: '/how-it-works', label: 'How it works' }}
+      <section
+        aria-labelledby="note-title"
+        className="mx-auto w-full max-w-wide gutter pt-12 md:pt-16"
       >
-        Fill a basket in US dollars, add your message, and we deliver it in St. Thomas or Kingston.
-      </CtaBand>
+        <Reveal
+          y={0}
+          className="grid overflow-hidden rounded-2xl border border-line bg-surface lg:grid-cols-12"
+        >
+          <div className="p-5 sm:p-8 lg:col-span-6 lg:p-12">
+            <h2 id="note-title" className="font-display text-title font-semibold text-balance">
+              Your words, at their door
+            </h2>
+            <p className="mt-1 text-small text-ink-muted">
+              Any order can carry a gift message, not only baskets.
+            </p>
+            <ol className="mt-6 space-y-4">
+              {noteSteps.map((s, i) => (
+                <li key={s.title} className="flex gap-3">
+                  <span
+                    aria-hidden
+                    className="grid size-8 shrink-0 place-items-center rounded-full bg-surface-muted text-xs font-semibold text-crimson tabular-nums"
+                  >
+                    {i + 1}
+                  </span>
+                  <span>
+                    <span className="block text-small font-semibold text-ink">{s.title}</span>
+                    <span className="block text-small text-ink-body">{s.line}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div className="grid place-items-center bg-surface-muted p-8 lg:col-span-6 lg:p-12">
+            <figure className="w-full max-w-xs rounded-lg bg-surface p-6 shadow-lift">
+              <p className="flex items-center gap-2 text-xs font-semibold text-ink-muted">
+                <Gift className="size-icon-sm text-crimson" aria-hidden />
+                Gift message, example
+              </p>
+              <blockquote className="mt-4 border-t border-dashed border-line-strong pt-4 text-body text-ink">
+                Happy birthday, Mama. Wish I was there to cook with you. Love, Andre
+              </blockquote>
+              <figcaption className="mt-4 flex items-center gap-1.5 text-xs text-ink-muted">
+                <PenLine className="size-icon-sm" aria-hidden />
+                Printed and handed over with the order
+              </figcaption>
+            </figure>
+          </div>
+        </Reveal>
+      </section>
+
+      <section
+        aria-labelledby="ask-title"
+        className="mx-auto w-full max-w-wide gutter pt-12 md:pt-16"
+      >
+        <Reveal
+          y={0}
+          className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-5 sm:p-8 lg:flex-row lg:items-center lg:justify-between lg:p-10"
+        >
+          <div>
+            <h2 id="ask-title" className="font-display text-title font-semibold text-balance">
+              Something they love that isn&rsquo;t in the shop?
+            </h2>
+            <p className="mt-1 max-w-md text-small text-ink-muted">
+              Tell us what it is and we&rsquo;ll look for it at the store.
+            </p>
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Link
+              href={settings.features.item_requests ? '/request' : '/contact'}
+              className={btn.primary}
+            >
+              Ask us to find an item
+            </Link>
+            <Link href="/shop" className={btn.outline}>
+              Browse the shop
+            </Link>
+          </div>
+        </Reveal>
+      </section>
+      <PageEnd />
     </>
   )
 }

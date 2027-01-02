@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, type ReactNode } from 'react'
-import { Button } from '@/components/ui/button'
+import { KitButton } from '@/components/account/kit-button'
 
 /**
  * A destructive button that asks once more before it submits its form, without a pop-up:
@@ -21,21 +21,26 @@ export function ConfirmSubmit({
   const [asking, setAsking] = useState(false)
   if (!asking) {
     return (
-      <Button type="button" variant="ghost" className="text-danger" onClick={() => setAsking(true)}>
+      <KitButton
+        type="button"
+        variant="quiet"
+        className="text-danger hover:text-danger"
+        onClick={() => setAsking(true)}
+      >
         {icon}
         {label}
-      </Button>
+      </KitButton>
     )
   }
   return (
     <div role="group" aria-label={question} className="flex flex-wrap items-center gap-3">
-      <p className="font-semibold text-ink">{question}</p>
-      <Button type="submit" variant="destructive" autoFocus>
+      <p className="text-small font-semibold text-ink">{question}</p>
+      <KitButton type="submit" variant="danger" autoFocus>
         {confirmLabel}
-      </Button>
-      <Button type="button" variant="ghost" onClick={() => setAsking(false)}>
+      </KitButton>
+      <KitButton type="button" variant="quiet" onClick={() => setAsking(false)}>
         Keep it
-      </Button>
+      </KitButton>
     </div>
   )
 }

@@ -1,19 +1,28 @@
-import { ArrowRight, Mail, MessageCircle } from 'lucide-react'
+import {
+  ArrowRight,
+  CreditCard,
+  Mail,
+  Replace,
+  RotateCcw,
+  ShoppingBasket,
+  Truck,
+  UserRound,
+  type LucideIcon,
+} from 'lucide-react'
 import type { Metadata } from 'next'
-import { pageMetadata } from '@/lib/seo'
 import Link from 'next/link'
+import { WhatsAppLogo } from '@/components/brand/whatsapp-logo'
 import { Reveal } from '@/components/motion/reveal'
 import { FaqList } from '@/components/pages/guide/faq-list'
-import { GuideHero } from '@/components/pages/guide/guide-hero'
-import { Section } from '@/components/site/section'
-import { StockPhoto } from '@/components/site/stock-photo'
+import { ExploreMore } from '@/components/sections/explore-more'
+import { JsonLd } from '@/components/sections/json-ld'
+import { PageBreadcrumb } from '@/components/sections/page-breadcrumb'
+import { actionLink, arrow, btn, iconDisc } from '@/components/ui/kit'
+import { HeroFrame } from '@/components/ui/page-section'
 import { getFaqs, getSettings } from '@/lib/data/site'
 import { formatJamaicanPhone } from '@/lib/format'
-import { site } from '@/lib/site'
+import { pageMetadata } from '@/lib/seo'
 import type { Faq } from '@/lib/types'
-import { TrustStrip } from '@/components/sections/trust-strip'
-import { PageBreadcrumb } from '@/components/sections/page-breadcrumb'
-import { ExploreMore } from '@/components/sections/explore-more'
 
 export const metadata: Metadata = pageMetadata({
   title: 'Sending Groceries to Jamaica: Questions Answered',
@@ -22,153 +31,157 @@ export const metadata: Metadata = pageMetadata({
     'Answers about sending groceries to family in Jamaica: how to order and pay in USD, out-of-stock items, delivery areas and times, refunds and your account.',
 })
 
-const groups: Faq['group'][] = [
-  'Ordering',
-  'Payment',
-  'Substitutions',
-  'Delivery',
-  'Refunds',
-  'Account',
+const groups: { name: Faq['group']; icon: LucideIcon }[] = [
+  { name: 'Ordering', icon: ShoppingBasket },
+  { name: 'Payment', icon: CreditCard },
+  { name: 'Substitutions', icon: Replace },
+  { name: 'Delivery', icon: Truck },
+  { name: 'Refunds', icon: RotateCcw },
+  { name: 'Account', icon: UserRound },
 ]
 
+const count = (n: number) => `${n} ${n === 1 ? 'question' : 'questions'}`
+
+/**
+ * Questions and answers, pages v4 (docs/pages-v4/PLAN-B-guides.md §3): a white centred opening
+ * whose topic chips jump to each group, the groups as the home page's gliding accordion, and a
+ * person to ask at the end.
+ */
 export default async function FaqPage() {
   const [faqs, settings] = await Promise.all([getFaqs(), getSettings()])
-  const present = groups.filter((g) => faqs.some((f) => f.group === g))
+  const present = groups
+    .map((g) => ({ ...g, items: faqs.filter((f) => f.group === g.name) }))
+    .filter((g) => g.items.length > 0)
   const wa = settings.whatsapp.replace(/\D/g, '')
-
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faqs.map((f) => ({
-      '@type': 'Question',
-      name: f.question,
-      acceptedAnswer: { '@type': 'Answer', text: f.answer },
-    })),
-  }
+  const waLabel = formatJamaicanPhone(settings.whatsapp) ?? settings.whatsapp
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: faqs.map((f) => ({
+            '@type': 'Question',
+            name: f.question,
+            acceptedAnswer: { '@type': 'Answer', text: f.answer },
+          })),
+        }}
       />
       <PageBreadcrumb items={[{ label: 'Questions and answers' }]} />
-      <GuideHero
-        eyebrow="Help"
-        title="Questions and answers"
-        lead={
-          <>
-            Ordering, paying, out-of-stock items, delivery and refunds, answered plainly. Can’t find
-            what you need?{' '}
-            <Link href="/contact" className="font-semibold text-on-dark underline">
-              Contact us
-            </Link>{' '}
-            and we’ll answer.
-          </>
-        }
-      />
 
-      <div>
-        {present.length > 1 && (
-          <nav
-            aria-label="Topics"
-            className="sticky top-16 z-sticky border-b border-line bg-surface sm:top-18"
+      <HeroFrame
+        id="faq-title"
+        tone="surface"
+        className="flex flex-col items-center justify-center px-6 py-10 text-center sm:px-10 sm:py-12 lg:min-h-[22rem]"
+      >
+        <div className="flex animate-rise flex-col items-center">
+          <h1
+            id="faq-title"
+            className="max-w-[18ch] font-display text-h1 font-semibold text-balance text-ink"
           >
-            <ul className="mx-auto flex w-full max-w-page [scrollbar-width:none] gap-2 overflow-x-auto gutter py-3">
-              {present.map((g) => (
-                <li key={g} className="shrink-0">
+            Questions and answers
+          </h1>
+          <p className="mt-4 max-w-md text-body text-ink-body">
+            Ordering, paying, swaps, delivery and refunds, answered plainly.
+          </p>
+        </div>
+        {present.length > 1 && (
+          <nav aria-label="Topics" className="mt-8 w-full">
+            <ul className="flex flex-wrap justify-center gap-2">
+              {present.map((g, i) => (
+                <li
+                  key={g.name}
+                  className="animate-settle motion-reduce:animate-none"
+                  style={{ animationDelay: `${140 + i * 60}ms` }}
+                >
                   <a
-                    href={`#${g.toLowerCase()}`}
-                    className="inline-flex min-h-control items-center rounded-full border border-line bg-page px-4 font-semibold text-ink transition-colors duration-150 hover:border-crimson hover:bg-surface-muted"
+                    href={`#${g.name.toLowerCase()}`}
+                    className="inline-flex min-h-control items-center gap-2 rounded-full border border-line bg-surface px-4 text-small font-semibold text-ink transition-colors duration-200 ease-hover hover:border-crimson hover:text-crimson"
                   >
-                    {g}
+                    <g.icon className="size-icon-sm text-crimson" aria-hidden />
+                    {g.name}
+                    <span className="font-normal text-ink-muted tabular-nums">
+                      {g.items.length}
+                    </span>
                   </a>
                 </li>
               ))}
             </ul>
           </nav>
         )}
+      </HeroFrame>
 
-        <Section aria-label="All questions">
-          <div className="flex flex-col gap-16 lg:gap-20">
-            {present.map((g) => {
-              const items = faqs.filter((f) => f.group === g)
-              return (
-                <section
-                  key={g}
-                  id={g.toLowerCase()}
-                  aria-labelledby={`${g}-h`}
-                  className="grid scroll-mt-40 gap-6 lg:grid-cols-12 lg:gap-16"
+      {present.map((g) => (
+        <section
+          key={g.name}
+          id={g.name.toLowerCase()}
+          aria-labelledby={`${g.name.toLowerCase()}-title`}
+          className="mx-auto w-full max-w-wide scroll-mt-header gutter pt-12 md:pt-16"
+        >
+          <div className="grid gap-4 lg:grid-cols-12 lg:gap-12">
+            <Reveal y={0} className="flex items-center gap-3 lg:col-span-4 lg:items-start">
+              <span className={iconDisc}>
+                <g.icon aria-hidden />
+              </span>
+              <div>
+                <h2
+                  id={`${g.name.toLowerCase()}-title`}
+                  className="font-display text-title font-semibold text-ink"
                 >
-                  <Reveal className="lg:col-span-4">
-                    <p className="mb-2 eyebrow text-crimson">
-                      {items.length} {items.length === 1 ? 'question' : 'questions'}
-                    </p>
-                    <h2 id={`${g}-h`} className="text-h2 text-ink">
-                      {g}
-                    </h2>
-                  </Reveal>
-                  <Reveal className="lg:col-span-8" delay={0.05}>
-                    <FaqList faqs={items} />
-                  </Reveal>
-                </section>
-              )
-            })}
+                  {g.name}
+                </h2>
+                <p className="text-small text-ink-muted">{count(g.items.length)}</p>
+              </div>
+            </Reveal>
+            <div className="lg:col-span-8">
+              <FaqList faqs={g.items} />
+            </div>
           </div>
-        </Section>
-      </div>
+        </section>
+      ))}
 
-      <Section tone="muted" wide aria-labelledby="help-h">
-        <Reveal className="grid overflow-hidden rounded-2xl border border-line bg-surface lg:grid-cols-12">
-          <StockPhoto
-            name="faqHelp"
-            sizes="(min-width: 1024px) 500px, 100vw"
-            className="aspect-video rounded-none lg:col-span-5 lg:aspect-auto lg:min-h-full"
-          />
-          <div className="flex flex-col items-start gap-6 p-card-lg sm:p-12 lg:col-span-7">
+      <section
+        aria-labelledby="help-title"
+        className="mx-auto w-full max-w-wide gutter pt-12 md:pt-16"
+      >
+        <Reveal
+          y={0}
+          className="flex flex-col gap-6 rounded-2xl border border-line bg-surface p-5 sm:p-8 lg:flex-row lg:items-center lg:justify-between lg:p-10"
+        >
+          <div className="flex gap-4">
+            <span className={iconDisc}>
+              <Mail aria-hidden />
+            </span>
             <div>
-              <p className="mb-3 eyebrow text-crimson">Still need help?</p>
-              <h2 id="help-h" className="text-h2 text-balance text-ink">
-                Ask us, and we’ll get back to you
+              <h2 id="help-title" className="font-display text-title font-semibold text-ink">
+                Still stuck? Ask a person
               </h2>
-              <p className="mt-3 max-w-xl text-lead text-ink-body">
-                Questions about an order, your parish or paying
-                {wa ? '? WhatsApp is quickest.' : '? Email us and we’ll reply.'}
+              <p className="mt-1 max-w-md text-small text-ink-muted">
+                About an order, a parish or paying.{' '}
+                {wa ? 'WhatsApp is quickest.' : 'Email us and we’ll reply.'}
               </p>
             </div>
-            <div className="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap">
-              {wa && (
-                <a
-                  href={`https://wa.me/${wa}`}
-                  className="btn-slide inline-flex min-h-control-lg items-center gap-3 rounded-md bg-crimson px-6 font-semibold text-on-dark [--slide:var(--color-crimson-deep)] hover:shadow-lift"
-                >
-                  <MessageCircle className="size-5 shrink-0" aria-hidden />
-                  WhatsApp {formatJamaicanPhone(settings.whatsapp) ?? settings.whatsapp}
-                </a>
-              )}
-              <a
-                href={`mailto:${site.email}`}
-                className={
-                  wa
-                    ? 'inline-flex min-h-control-lg items-center gap-3 rounded-md border-control border-crimson px-6 font-semibold text-crimson transition-colors duration-150 hover:bg-surface-muted'
-                    : 'btn-slide inline-flex min-h-control-lg items-center gap-3 rounded-md bg-crimson px-6 font-semibold text-on-dark [--slide:var(--color-crimson-deep)] hover:shadow-lift'
-                }
-              >
-                <Mail className="size-5 shrink-0" aria-hidden />
-                {site.email}
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            {wa && (
+              <a href={`https://wa.me/${wa}`} className={btn.primary}>
+                <WhatsAppLogo className="size-icon" />
+                WhatsApp {waLabel}
               </a>
-            </div>
-            <Link
-              href="/contact"
-              className="inline-flex min-h-control items-center gap-2 font-semibold text-crimson hover:underline"
-            >
+            )}
+            <a href={`mailto:${settings.email}`} className={wa ? btn.outline : btn.primary}>
+              <Mail className="size-icon" aria-hidden />
+              {settings.email}
+            </a>
+            <Link href="/contact" className={actionLink}>
               All the ways to reach us
-              <ArrowRight className="size-4" aria-hidden />
+              <ArrowRight className={arrow} aria-hidden />
             </Link>
           </div>
         </Reveal>
-      </Section>
-      <TrustStrip />
+      </section>
+
       <ExploreMore current="/faq" />
     </>
   )

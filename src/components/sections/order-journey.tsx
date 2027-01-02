@@ -82,7 +82,7 @@ export function OrderJourney({
                 <span
                   className={
                     last
-                      ? 'z-raised grid size-11 shrink-0 place-items-center rounded-full bg-leaf text-on-dark'
+                      ? 'z-raised grid size-11 shrink-0 place-items-center rounded-full bg-crimson text-on-dark'
                       : 'z-raised grid size-11 shrink-0 place-items-center rounded-full border-2 border-crimson bg-surface text-crimson'
                   }
                 >
@@ -95,7 +95,7 @@ export function OrderJourney({
                   </h3>
                   <p className="mt-1 text-small text-ink-body">{MEANS[s.key]}</p>
                   {proof && (
-                    <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-leaf-soft px-3 py-1 text-xs font-semibold text-leaf-deep">
+                    <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-3 py-1 text-xs font-semibold text-ink">
                       <Camera className="size-icon-sm" aria-hidden />
                       {proof}
                     </p>

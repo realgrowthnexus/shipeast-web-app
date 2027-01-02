@@ -4,7 +4,7 @@ import { Building2, CreditCard, Wallet } from 'lucide-react'
 import Link from 'next/link'
 import { useActionState, useState, type ReactNode } from 'react'
 import { Alert } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
+import { KitButton } from '@/components/account/kit-button'
 import {
   Checkbox,
   ChoiceGroup,
@@ -28,17 +28,17 @@ const PAYMENT_OPTIONS: Record<
   paypal: {
     title: 'PayPal',
     description: 'Pay with your PayPal account.',
-    icon: <Wallet className="size-4 text-crimson" aria-hidden />,
+    icon: <Wallet className="size-icon text-crimson" aria-hidden />,
   },
   card: {
     title: 'Debit or credit card',
     description: 'Processed securely by PayPal. No PayPal account needed.',
-    icon: <CreditCard className="size-4 text-crimson" aria-hidden />,
+    icon: <CreditCard className="size-icon text-crimson" aria-hidden />,
   },
   bank_transfer: {
     title: 'Bank transfer',
     description: 'We start shopping once the money arrives, usually within 1 to 2 working days.',
-    icon: <Building2 className="size-4 text-crimson" aria-hidden />,
+    icon: <Building2 className="size-icon text-crimson" aria-hidden />,
   },
 }
 
@@ -46,10 +46,10 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
   return (
     <section
       aria-labelledby={`step-${n}`}
-      className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-card-lg"
+      className="flex flex-col gap-5 rounded-xl border border-line bg-surface p-5 sm:p-7"
     >
-      <h2 id={`step-${n}`} className="flex items-center gap-3 text-h3 text-ink">
-        <span className="grid size-8 place-items-center rounded-full bg-crimson text-body text-on-dark">
+      <h2 id={`step-${n}`} className="flex items-center gap-3 text-h3 font-semibold text-ink">
+        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-surface-muted text-small font-semibold text-crimson tabular-nums">
           {n}
         </span>
         {title}
@@ -112,7 +112,7 @@ export function CheckoutForm({
     state.status === 'error' && !fresh ? v : fromAddress(addresses.find((a) => a.id === selected))
 
   return (
-    <form action={action} noValidate className="flex flex-col gap-6">
+    <form action={action} noValidate className="flex flex-col gap-3 sm:gap-4">
       {state.status === 'error' && state.message && (
         <Alert
           tone="danger"
@@ -396,10 +396,10 @@ export function CheckoutForm({
             </p>
           )}
         </div>
-        <Button type="submit" size="lg" block loading={pending} disabled={!paymentMethods.length}>
+        <KitButton type="submit" lg block loading={pending} disabled={!paymentMethods.length}>
           Place order, {totalLabel}
-        </Button>
-        <p className="text-center text-small text-ink-muted">
+        </KitButton>
+        <p className="-mt-2 text-center text-xs text-ink-muted">
           You pay on the next page. We start shopping once payment is confirmed.
         </p>
       </Step>
@@ -412,11 +412,11 @@ function FixedField({ label, children }: { label: string; children: ReactNode })
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-small font-semibold text-ink">{label}</span>
-      <p className="flex min-h-12 items-center justify-between gap-3 rounded-md border-2 border-line bg-page px-4 text-ink">
+      <p className="flex min-h-12 items-center justify-between gap-3 rounded-md bg-surface-muted pr-1 pl-4 text-body text-ink lg:text-small">
         <span>{children}</span>
         <Link
           href="/basket"
-          className="text-small font-semibold text-crimson underline-offset-2 hover:underline"
+          className="inline-flex min-h-control items-center rounded-md px-3 text-small font-semibold text-crimson underline-offset-2 hover:underline"
         >
           Change<span className="sr-only"> {label.toLowerCase()}</span>
         </Link>

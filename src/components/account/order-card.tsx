@@ -16,27 +16,29 @@ export function OrderCard({ order }: { order: AccountOrder }) {
     <li>
       <Link
         href={`/account/orders/${order.orderNo}`}
-        className="group flex hover-lift items-center gap-4 rounded-lg border border-line bg-surface p-card hover:border-line-hover"
+        className="group flex card-rise items-center gap-4 rounded-xl border border-line bg-surface px-5 py-4 hover:border-line-hover sm:px-7 sm:py-5"
       >
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <span className="font-bold text-ink">{order.orderNo}</span>
+            <span className="text-body font-semibold text-ink transition-colors duration-200 group-hover:text-crimson">
+              {order.orderNo}
+            </span>
             <StatusPill status={order.status} />
           </div>
-          <p className="text-ink">
+          <p className="text-small text-ink">
             For {order.recipientName}, {order.community},{' '}
             <span className="whitespace-nowrap">{order.parish}</span>
           </p>
           <p className="truncate text-small text-ink-muted">{itemsSummary(order.itemNames)}</p>
-          <p className="text-small text-ink-muted">
-            Placed {formatDate(order.createdAt)} ·{' '}
+          <p className="text-xs text-ink-muted">
+            Placed {formatDate(order.createdAt)},{' '}
             <span className="font-semibold text-ink tabular-nums">
               {formatUsd(order.totalCents)}
             </span>
           </p>
         </div>
         <ChevronRight
-          className="size-5 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-crimson"
+          className="size-icon shrink-0 text-ink-muted transition-[color,translate] duration-200 ease-hover group-hover:translate-x-0.5 group-hover:text-crimson motion-reduce:transition-none"
           aria-hidden
         />
       </Link>

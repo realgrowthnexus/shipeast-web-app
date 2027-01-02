@@ -1,6 +1,8 @@
 import { Building2, CreditCard, LockKeyhole, Wallet } from 'lucide-react'
 import type { Metadata } from 'next'
 import { AccountHeading } from '@/components/account/account-heading'
+import { Note } from '@/components/account/flow'
+import { iconDisc } from '@/components/ui/kit'
 
 export const metadata: Metadata = { title: 'Payment' }
 
@@ -32,24 +34,23 @@ export default function PaymentMethodsPage() {
       <AccountHeading title="Payment">
         ShipEast doesn’t store cards. You choose how to pay each time you check out.
       </AccountHeading>
-      <ul className="grid gap-4 md:grid-cols-3">
+      <ul className="grid animate-rise gap-3 [animation-delay:60ms] sm:gap-4 md:grid-cols-3">
         {methods.map(({ icon: Icon, title, body }) => (
           <li
             key={title}
-            className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-card"
+            className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-5 sm:p-6"
           >
-            <span className="grid size-control place-items-center rounded-md bg-surface-muted text-crimson">
-              <Icon className="size-6" aria-hidden />
+            <span className={iconDisc}>
+              <Icon aria-hidden />
             </span>
-            <h2 className="text-h3 text-ink">{title}</h2>
-            <p className="text-ink-body">{body}</p>
+            <h2 className="text-body font-semibold text-ink">{title}</h2>
+            <p className="text-small text-ink-body">{body}</p>
           </li>
         ))}
       </ul>
-      <p className="mt-6 flex gap-2 text-small text-ink-muted">
-        <LockKeyhole className="mt-0.5 size-4 shrink-0" aria-hidden />
+      <Note icon={<LockKeyhole aria-hidden />} className="mt-6">
         Payments are processed by PayPal or your bank. Card details never touch our servers.
-      </p>
+      </Note>
     </>
   )
 }

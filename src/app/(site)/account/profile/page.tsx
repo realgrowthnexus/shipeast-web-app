@@ -12,7 +12,7 @@ export default function ProfilePage() {
   return (
     <>
       <AccountHeading title="Profile">Your details, sign-in and messages from us.</AccountHeading>
-      <Suspense fallback={<Skeleton className="h-[40rem]" />}>
+      <Suspense fallback={<Skeleton className="h-[40rem] rounded-xl" />}>
         <Profile />
       </Suspense>
     </>
@@ -33,10 +33,10 @@ function Panel({
   return (
     <section
       aria-labelledby={id}
-      className="grid gap-5 border-t border-line pt-8 first:border-0 first:pt-0 lg:grid-cols-[16rem_1fr] lg:gap-10"
+      className="grid gap-5 rounded-xl border border-line bg-surface p-5 sm:p-7 xl:grid-cols-[14rem_1fr] xl:gap-10"
     >
       <div>
-        <h2 id={id} className="text-h3 text-ink">
+        <h2 id={id} className="text-h3 font-semibold text-ink">
           {title}
         </h2>
         {description && <p className="mt-1 text-small text-ink-muted">{description}</p>}
@@ -49,7 +49,7 @@ function Panel({
 async function Profile() {
   const account = await requireAccount('/account/profile')
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex animate-rise flex-col gap-3 [animation-delay:60ms] sm:gap-4">
       <Panel
         id="details-heading"
         title="Your details"

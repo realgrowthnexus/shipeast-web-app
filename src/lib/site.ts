@@ -15,4 +15,6 @@ export const site = {
   /** Registered office address, lines separated by newlines (Derion, December 8, 2026). */
   registeredAddress: 'Unit 40 Morant Bay Urban Centre\nMorant Bay, St. Thomas\nJamaica' as
     string | null,
+  /** Delivery and support hours, Jamaica time (Derion, December 8, 2026). */
+  hours: '9:00 AM to 5:00 PM, Monday to Saturday',
 } as const

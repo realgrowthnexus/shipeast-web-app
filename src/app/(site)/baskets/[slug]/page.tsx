@@ -1,36 +1,37 @@
 import {
+  ArrowRight,
   Camera,
   CalendarSync,
   Clock3,
   Gift,
+  type LucideIcon,
   MessageSquareText,
-  Receipt,
-  Repeat2,
+  ShoppingBasket,
 } from 'lucide-react'
 import type { Metadata } from 'next'
-import { fitDescription, pageMetadata } from '@/lib/seo'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { AddToBasket } from '@/components/shop/add-to-basket'
+import type { ReactNode } from 'react'
+import { Stagger, StaggerItem } from '@/components/motion/reveal'
+import { BasketCard } from '@/components/pages/baskets/basket-card'
 import { JsonLd } from '@/components/sections/json-ld'
-import { site } from '@/lib/site'
-import { Breadcrumb } from '@/components/shop/breadcrumb'
+import { AddToBasket } from '@/components/shop/add-to-basket'
+import { Breadcrumb, deliveryPromise } from '@/components/shop/breadcrumb'
 import { ProductImage } from '@/components/shop/product-image'
-import { Reveal, Stagger, StaggerItem } from '@/components/motion/reveal'
-import { deliveryPromise } from '@/components/shop/breadcrumb'
-import { BasketCard } from '@/components/shop/product-card'
-import { Container } from '@/components/site/page-intro'
-import { Section, SectionHeader } from '@/components/site/section'
 import { StockPhoto } from '@/components/site/stock-photo'
 import { Badge } from '@/components/ui/badge'
-import { ButtonLink } from '@/components/ui/button'
-import { Price } from '@/components/ui/price'
-import { getBasket } from '@/lib/data/catalogue'
+import { actionLink, arrow, btn, chip, iconDisc } from '@/components/ui/kit'
+import { PageEnd, PageSection } from '@/components/ui/page-section'
+import { buildBasketRows } from '@/lib/baskets'
+import { cn } from '@/lib/cn'
+import { getBasket, getProducts } from '@/lib/data/catalogue'
 import { getActiveZones, getBaskets, getSettings } from '@/lib/data/site'
+import { formatClockTime, formatJmd, formatUsd, usdCentsToJmd } from '@/lib/format'
+import { earliestCutoff } from '@/lib/home'
+import { fitDescription, pageMetadata } from '@/lib/seo'
+import { site } from '@/lib/site'
 import { atLeastOne } from '@/lib/static-params'
-import { formatClockTime, formatUsd } from '@/lib/format'
 import { basketPhotos } from '@/lib/stock-photos'
-import { TrustStrip } from '@/components/sections/trust-strip'
 
 export async function generateStaticParams() {
   return atLeastOne(
@@ -53,40 +54,66 @@ export async function generateMetadata({
   })
 }
 
+/**
+ * One ready-made basket, pages v4 (docs/pages-v4/PLAN-A-shop.md §7): like a product page. The
+ * photo is the opening, beside a sticky white buy box (price, saving, add, the facts with icon
+ * discs); what's inside as a white card under the photo; then the other baskets.
+ */
 export default async function BasketPage({ params }: PageProps<'/baskets/[slug]'>) {
   const found = await getBasket((await params).slug)
   if (!found) notFound()
-  const [settings, zones, allBaskets] = await Promise.all([
+  const [settings, zones, allBaskets, products] = await Promise.all([
     getSettings(),
     getActiveZones(),
     getBaskets(),
+    getProducts(),
   ])
   const { basket, contents, itemCount, separateCents } = found
   const missing = contents.filter((c) => c.product.status !== 'visible')
   const saving = separateCents - basket.priceCents
   const photo = basketPhotos[basket.slug]
   const others = allBaskets.filter((b) => b.basket.id !== basket.id).slice(0, 3)
-  const facts = [
+  const cutoff = earliestCutoff(zones)
+  const facts: { icon: LucideIcon; text: ReactNode }[] = [
+    {
+      icon: Gift,
+      text: 'Add a gift message at checkout. We print it and hand it over with the basket.',
+    },
     {
       icon: Clock3,
-      text: zones.length
-        ? deliveryPromise(zones, formatClockTime(zones[0]?.cutoffTime ?? '13:00'))
+      text: cutoff
+        ? `${deliveryPromise(zones, formatClockTime(cutoff))} Delivery times are estimates.`
         : 'Delivery is paused for now. Check back soon.',
     },
-    {
-      icon: Receipt,
-      text: 'Our driver buys every item fresh and sends you a photo of the store receipt.',
-    },
-    { icon: Camera, text: 'You get a photo at the door when the basket is handed over.' },
-    {
-      icon: Repeat2,
-      text: 'If the store has run out of something, you choose at checkout: a similar item, a message to you first, or leave it out and get that amount back.',
-    },
+    { icon: Camera, text: 'You get a photo of the till receipt, and one at the door.' },
     {
       icon: MessageSquareText,
-      text: 'Your family gets a WhatsApp message when it’s on the way. No account, nothing to sign up for.',
+      text: 'Your family gets a WhatsApp message when it’s on the way. Nothing to install.',
     },
+    ...(settings.features.monthly_orders
+      ? [
+          {
+            icon: CalendarSync,
+            text: (
+              <>
+                Want this every month?{' '}
+                <Link
+                  href="/monthly"
+                  className="font-semibold text-crimson underline underline-offset-2"
+                >
+                  Set up a monthly order
+                </Link>
+              </>
+            ),
+          },
+        ]
+      : []),
   ]
+  const unavailableIds = new Set(
+    buildBasketRows(allBaskets, products)
+      .filter((r) => r.unavailable.length > 0)
+      .map((r) => r.summary.basket.id),
+  )
 
   return (
     <>
@@ -119,193 +146,150 @@ export default async function BasketPage({ params }: PageProps<'/baskets/[slug]'
           ],
         }}
       />
-      <Container className="flex flex-col gap-8 section-sm">
-        <Breadcrumb items={[{ href: '/baskets', label: 'Baskets' }, { label: basket.name }]} />
+      <div className="mx-auto w-full max-w-wide gutter">
+        <div className="flex min-h-control items-center pt-2 lg:pt-5 lg:pb-2">
+          <Breadcrumb items={[{ href: '/baskets', label: 'Baskets' }, { label: basket.name }]} />
+        </div>
 
-        <div className="grid gap-8 lg:grid-cols-[1fr_24rem] lg:gap-x-12">
-          <div className="flex flex-col gap-6 lg:col-start-1 lg:row-start-1">
-            <div className="flex animate-rise flex-col gap-3">
-              <p className="eyebrow text-crimson">{itemCount} items in one basket</p>
-              <h1 className="text-h1 text-balance text-ink">{basket.name}</h1>
-              <p className="text-lead text-ink-body">{basket.description}</p>
-            </div>
-
-            {photo && (
+        <div className="lg:grid lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-8">
+          <div className="lg:col-span-7">
+            {photo ? (
               <StockPhoto
                 name={photo}
-                sizes="(min-width: 1024px) 640px, 100vw"
-                className="aspect-video rounded-2xl"
+                alt=""
+                preload
+                sizes="(min-width: 1024px) 720px, 100vw"
+                className="photo-loading aspect-[4/3] animate-settle rounded-2xl motion-reduce:animate-none"
               />
+            ) : (
+              <div className="grid aspect-[4/3] place-items-center rounded-2xl bg-surface-muted">
+                <ShoppingBasket className="size-12 text-crimson" aria-hidden />
+              </div>
             )}
-
-            <section aria-labelledby="inside">
-              <h2 id="inside" className="mb-3 text-h3 text-ink">
-                What’s inside ({itemCount} items)
-              </h2>
-              <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
-                {contents.map(({ product, quantity }) => (
-                  <li key={product.id} className="flex items-center gap-4 p-3">
-                    <ProductImage
-                      src={product.imagePath}
-                      alt=""
-                      categoryId={product.categoryId}
-                      slug={product.slug}
-                      sizes="64px"
-                      className="w-16 shrink-0"
-                    />
-                    <div className="flex min-w-0 flex-1 flex-col">
-                      <Link
-                        href={`/product/${product.slug}`}
-                        className="font-semibold text-ink hover:text-crimson"
-                      >
-                        {product.name}
-                      </Link>
-                      <span className="text-small text-ink-muted">{product.size}</span>
-                    </div>
-                    {product.status !== 'visible' && <Badge tone="warn">Out of stock</Badge>}
-                    <span className="font-bold whitespace-nowrap text-ink tabular-nums">
-                      × {quantity}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
           </div>
 
-          <aside className="flex flex-col gap-5 self-start rounded-xl bg-crimson p-card text-on-dark lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-            <Price
-              cents={basket.priceCents}
-              jmdPerUsd={settings.jmdPerUsd}
-              was={separateCents}
-              size="lg"
-              className="[&_*]:text-on-dark [&_s]:text-on-crimson-muted [&>span:last-child]:text-blush"
-            />
-            {saving > 0 && (
-              <p className="text-small text-blush">
-                You save {formatUsd(saving)} compared with buying the items one by one.
+          <aside
+            aria-label="Buy this basket"
+            className="mt-4 flex flex-col rounded-xl border border-line bg-surface p-5 sm:p-7 lg:sticky lg:top-[calc(var(--header-height)+1.5rem)] lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:self-start"
+          >
+            <p className={cn(chip, 'self-start')}>{itemCount} items in one basket</p>
+            <h1 className="mt-3 animate-rise font-display text-h2 font-semibold text-balance text-ink motion-reduce:animate-none">
+              {basket.name}
+            </h1>
+            <p className="mt-1 text-small text-ink-body">{basket.description}</p>
+            <div className="mt-5 flex animate-rise flex-wrap items-baseline gap-x-3 gap-y-0.5 [animation-delay:60ms] motion-reduce:animate-none">
+              <p className="font-display text-title font-semibold text-ink tabular-nums">
+                {formatUsd(basket.priceCents)}
               </p>
-            )}
-
-            {missing.length ? (
-              <div className="rounded-md bg-surface p-4 text-small text-ink">
-                <p className="font-semibold">Not available right now</p>
-                <p className="mt-1">
-                  {missing.map((m) => m.product.name).join(', ')}{' '}
-                  {missing.length === 1 ? 'is' : 'are'} out of stock, so this basket can’t be
-                  ordered today. You can add the other items one by one from the shop.
+              {saving > 0 && (
+                <p className="text-small text-ink-muted tabular-nums">
+                  <s>{formatUsd(separateCents)}</s>
                 </p>
-                <ButtonLink href="/shop" variant="outline" size="sm" className="mt-3">
-                  Go to the shop
-                </ButtonLink>
-              </div>
-            ) : (
-              <div className="rounded-md bg-surface p-4 text-ink">
-                <AddToBasket kind="basket" id={basket.id} name={basket.name} variant="full" />
-              </div>
-            )}
-
-            <p className="flex gap-3 text-small text-on-crimson-muted">
-              <Gift className="mt-0.5 size-5 shrink-0 text-blush" aria-hidden />
-              Add a gift message at checkout and we’ll print it and hand it over with the basket.
-            </p>
-            {settings.features.monthly_orders && (
-              <p className="flex gap-3 text-small text-on-crimson-muted">
-                <CalendarSync className="mt-0.5 size-5 shrink-0 text-blush" aria-hidden />
-                <span>
-                  Want this every month?{' '}
-                  <Link
-                    href="/monthly"
-                    className="font-semibold text-on-dark underline underline-offset-2"
-                  >
-                    Set up a monthly order
-                  </Link>
-                </span>
+              )}
+              <p className="text-small font-medium text-ink-muted tabular-nums">
+                about {formatJmd(usdCentsToJmd(basket.priceCents, settings.jmdPerUsd))}
               </p>
-            )}
+              {saving > 0 && (
+                <p className="w-full text-small font-semibold text-ok tabular-nums">
+                  You save {formatUsd(saving)} against buying the items one by one.
+                </p>
+              )}
+            </div>
+
+            <div className="mt-5 animate-rise [animation-delay:120ms] motion-reduce:animate-none">
+              {missing.length ? (
+                <div className="rounded-lg bg-surface-muted p-4 text-small text-ink">
+                  <p className="font-semibold">Not available right now</p>
+                  <p className="mt-1 text-ink-body">
+                    {missing.map((m) => m.product.name).join(', ')}{' '}
+                    {missing.length === 1 ? 'is' : 'are'} out of stock, so this basket can’t be
+                    ordered today. You can add the other items one by one.
+                  </p>
+                  <Link href="/shop" className={cn(btn.outline, 'mt-3')}>
+                    Go to the shop
+                  </Link>
+                </div>
+              ) : (
+                <AddToBasket kind="basket" id={basket.id} name={basket.name} variant="full" />
+              )}
+            </div>
+
+            <ul role="list" className="mt-6 flex flex-col gap-4 border-t border-line pt-6">
+              {facts.map(({ icon: Icon, text }, i) => (
+                <li key={i} className="flex items-start gap-3">
+                  <span className={iconDisc}>
+                    <Icon aria-hidden />
+                  </span>
+                  <p className="text-small text-ink-body">{text}</p>
+                </li>
+              ))}
+            </ul>
           </aside>
 
-          <div className="flex flex-col gap-6 lg:col-start-1 lg:row-start-2">
-            {saving > 0 && (
-              <section aria-labelledby="compare">
-                <Reveal className="flex flex-col gap-3">
-                  <h2 id="compare" className="text-h3 text-ink">
-                    Basket price compared with buying separately
-                  </h2>
-                  <dl className="grid grid-cols-3 overflow-hidden rounded-lg border border-line bg-surface">
-                    <div className="flex flex-col gap-1 p-4">
-                      <dt className="text-small text-ink-muted">One by one</dt>
-                      <dd className="text-body font-bold text-ink-body tabular-nums sm:text-lead">
-                        <s>{formatUsd(separateCents)}</s>
-                      </dd>
-                    </div>
-                    <div className="flex flex-col gap-1 border-l border-line p-4">
-                      <dt className="text-small text-ink-muted">This basket</dt>
-                      <dd className="text-body font-semibold text-ink tabular-nums sm:text-lead">
-                        {formatUsd(basket.priceCents)}
-                      </dd>
-                    </div>
-                    <div className="flex flex-col gap-1 border-l border-line bg-surface-muted p-4">
-                      <dt className="text-small text-ink-muted">You save</dt>
-                      <dd className="text-body font-semibold text-crimson tabular-nums sm:text-lead">
-                        {formatUsd(saving)}
-                      </dd>
-                    </div>
-                  </dl>
-                  <p className="text-small text-ink-muted">
-                    “One by one” is today’s shop price for the same items and quantities.
-                  </p>
-                </Reveal>
-              </section>
-            )}
-
-            <section aria-labelledby="delivery-facts" className="flex flex-col gap-3">
-              <h2 id="delivery-facts" className="text-h3 text-ink">
-                Delivery and proof
-              </h2>
-              <Stagger className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-card">
-                {facts.map(({ icon: Icon, text }) => (
-                  <StaggerItem key={text} className="flex gap-3 text-ink-body">
-                    <Icon className="mt-0.5 size-5 shrink-0 text-crimson" aria-hidden />
-                    {text}
-                  </StaggerItem>
-                ))}
-              </Stagger>
-            </section>
-          </div>
+          <section
+            aria-labelledby="inside"
+            className="mt-4 rounded-xl border border-line bg-surface p-5 sm:p-7 lg:col-span-7 lg:row-start-2 lg:self-start"
+          >
+            <h2 id="inside" className="font-display text-h3 font-semibold text-ink">
+              What’s inside
+            </h2>
+            <ul className="mt-4 divide-y divide-line">
+              {contents.map(({ product, quantity }) => (
+                <li key={product.id} className="flex items-center gap-4 py-3">
+                  <ProductImage
+                    src={product.imagePath}
+                    alt=""
+                    categoryId={product.categoryId}
+                    slug={product.slug}
+                    sizes="56px"
+                    className="w-14 shrink-0 rounded-lg bg-surface-muted"
+                    imgClassName="object-contain p-1.5 mix-blend-multiply"
+                  />
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <Link
+                      href={`/product/${product.slug}`}
+                      className="text-small font-semibold text-ink underline-offset-4 hover:text-crimson hover:underline"
+                    >
+                      {product.name}
+                    </Link>
+                    <span className="text-xs text-ink-muted">{product.size}</span>
+                  </div>
+                  {product.status !== 'visible' && <Badge tone="warn">Out of stock</Badge>}
+                  <span className="text-small font-semibold whitespace-nowrap text-ink tabular-nums">
+                    × {quantity}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
-      </Container>
+      </div>
 
       {others.length > 0 && (
-        <Section tone="surface" size="sm" aria-labelledby="other-baskets">
-          <SectionHeader
-            id="other-baskets"
-            eyebrow="More baskets"
-            title="Other ready-made baskets"
-            className="mb-8"
-            action={
-              <Link
-                href="/baskets"
-                className="inline-flex min-h-control items-center font-semibold text-crimson underline-offset-4 hover:underline"
-              >
-                All baskets
-              </Link>
-            }
-          />
-          <Stagger className="grid gap-4 md:grid-cols-3">
+        <PageSection
+          id="other-baskets"
+          title="Other ready-made baskets"
+          action={
+            <Link href="/baskets" className={actionLink}>
+              All baskets
+              <ArrowRight className={arrow} aria-hidden />
+            </Link>
+          }
+        >
+          <Stagger className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
             {others.map((b) => (
-              <StaggerItem key={b.basket.id} className="flex [&>article]:flex-1">
+              <StaggerItem key={b.basket.id}>
                 <BasketCard
-                  basket={b.basket}
+                  summary={b}
                   jmdPerUsd={settings.jmdPerUsd}
-                  itemCount={b.itemCount}
-                  separateCents={b.separateCents}
+                  unavailable={unavailableIds.has(b.basket.id)}
                 />
               </StaggerItem>
             ))}
           </Stagger>
-        </Section>
+        </PageSection>
       )}
-      <TrustStrip />
+      <PageEnd />
     </>
   )
 }

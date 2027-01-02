@@ -1,11 +1,13 @@
 import { Clock, Landmark } from 'lucide-react'
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
+import { CheckoutSteps, FlowColumn, FlowTitle, Note, flowCard } from '@/components/account/flow'
+import { KitLink } from '@/components/account/kit-button'
 import { OrderSummary } from '@/components/order/order-summary'
-import { Container } from '@/components/site/page-intro'
 import { Alert } from '@/components/ui/alert'
-import { ButtonLink } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/card'
+import { iconDisc } from '@/components/ui/kit'
+import { PageEnd } from '@/components/ui/page-section'
 import { CopyButton } from '@/components/ui/copy-button'
 import { getSettings } from '@/lib/data/site'
 import { formatDateTime, formatJmd, formatUsd, usdCentsToJmd } from '@/lib/format'
@@ -19,11 +21,14 @@ export const metadata: Metadata = {
 
 export default function BankTransferPage(props: PageProps<'/checkout/bank-transfer/[orderRef]'>) {
   return (
-    <Container className="max-w-4xl section-sm">
-      <Suspense fallback={<Skeleton className="h-[36rem]" />}>
-        <BankTransfer {...props} />
-      </Suspense>
-    </Container>
+    <>
+      <FlowColumn>
+        <Suspense fallback={<Skeleton className="h-[36rem] rounded-xl" />}>
+          <BankTransfer {...props} />
+        </Suspense>
+      </FlowColumn>
+      <PageEnd />
+    </>
   )
 }
 
@@ -52,32 +57,32 @@ async function BankTransfer({
   ]
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-3">
-        <p className="font-semibold text-crimson">Order {order.orderNo} is saved</p>
-        <h1 className="text-h1 text-balance text-ink">
-          {paid ? 'Your transfer has arrived' : 'Now send the bank transfer'}
-        </h1>
-        <p className="max-w-2xl text-lead text-ink-body">
-          {paid
-            ? 'Thank you. We’re getting your order ready.'
-            : 'We start shopping as soon as the money lands in our account. Use your order number as the reference so we can match it.'}
-        </p>
-      </div>
+    <>
+      <FlowTitle
+        title={paid ? 'Your transfer has arrived' : 'Now send the bank transfer'}
+        kicker={`Order ${order.orderNo} is saved`}
+      >
+        {paid
+          ? 'Thank you. We’re getting your order ready.'
+          : 'We start shopping as soon as the money lands in our account. Use your order number as the reference so we can match it.'}
+      </FlowTitle>
+      <CheckoutSteps current={paid ? 5 : 3} className="mt-5 max-w-xl" />
 
       {order.preview && (
-        <Alert tone="info" title="Preview only">
+        <Alert tone="info" title="Preview only" className="mt-6">
           This is a sample order on the preview site. Don’t send any money.
         </Alert>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <section
           aria-labelledby="bank-details"
-          className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-card-lg"
+          className={`${flowCard} flex animate-rise flex-col gap-4 [animation-delay:120ms]`}
         >
-          <h2 id="bank-details" className="flex items-center gap-2 text-h3 text-ink">
-            <Landmark className="size-5 text-crimson" aria-hidden />
+          <h2 id="bank-details" className="flex items-center gap-3 text-h3 font-semibold text-ink">
+            <span className={iconDisc}>
+              <Landmark aria-hidden />
+            </span>
             Transfer details
           </h2>
           {ready ? (
@@ -90,7 +95,7 @@ async function BankTransfer({
                     className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3"
                   >
                     <dt className="text-small text-ink-muted">{label}</dt>
-                    <dd className="flex items-center gap-2 font-bold text-ink tabular-nums">
+                    <dd className="flex items-center gap-2 text-body font-semibold text-ink tabular-nums">
                       {value}
                       {copy && <CopyButton value={value} label={label} />}
                     </dd>
@@ -103,47 +108,54 @@ async function BankTransfer({
               sent.
             </Alert>
           )}
-          {bank.notes && <p className="text-small text-ink">{bank.notes}</p>}
+          {bank.notes && <p className="text-small text-ink-body">{bank.notes}</p>}
           <p className="text-small text-ink-muted">
             That is about {formatJmd(usdCentsToJmd(order.totalCents, order.jmdPerUsd))}. Send the
             exact US dollar amount; bank fees on your side are yours to cover.
           </p>
         </section>
 
-        <div className="flex flex-col gap-4">
-          <div className="flex gap-3 rounded-xl bg-crimson p-card text-on-dark">
-            <Clock className="mt-0.5 size-5 shrink-0 text-blush" aria-hidden />
-            <p>
-              Please pay by <strong>{formatDateTime(deadline)}</strong>, Jamaica time. After that
-              the order is cancelled and nothing is owed.
-            </p>
-          </div>
-          <p className="text-small text-ink-muted">
-            Keep your order number, {order.orderNo}. The tracking page shows when your transfer has
-            arrived.
-          </p>
-          <ButtonLink href={trackingPath(order)} variant="outline" block>
-            Track this order
-          </ButtonLink>
+        <div className="flex animate-rise flex-col gap-4 [animation-delay:180ms]">
+          {!paid && (
+            <div className={`${flowCard} flex flex-col gap-4`}>
+              <Note
+                icon={<Clock aria-hidden />}
+                title={`Please pay by ${formatDateTime(deadline)}`}
+              >
+                Jamaica time. After that the order is cancelled and nothing is owed.
+              </Note>
+              <p className="text-small text-ink-muted">
+                Keep your order number, {order.orderNo}. The tracking page shows when your transfer
+                has arrived.
+              </p>
+              <KitLink href={trackingPath(order)} variant="outline" block>
+                Track this order
+              </KitLink>
+            </div>
+          )}
+          {paid && (
+            <KitLink href={trackingPath(order)} block lg>
+              Track this order
+            </KitLink>
+          )}
+          <OrderSummary
+            lines={order.items.map((i, n) => ({
+              key: String(n),
+              name: i.name,
+              quantity: i.quantity,
+              totalCents: i.unitPriceCents * i.quantity,
+            }))}
+            subtotalCents={order.subtotalCents}
+            discountCents={order.discountCents}
+            taxCents={order.taxCents}
+            taxPercent={order.taxPercent}
+            deliveryCents={order.deliveryFeeCents}
+            totalCents={order.totalCents}
+            jmdPerUsd={order.jmdPerUsd}
+            parish={order.parish}
+          />
         </div>
       </div>
-
-      <OrderSummary
-        lines={order.items.map((i, n) => ({
-          key: String(n),
-          name: i.name,
-          quantity: i.quantity,
-          totalCents: i.unitPriceCents * i.quantity,
-        }))}
-        subtotalCents={order.subtotalCents}
-        discountCents={order.discountCents}
-        taxCents={order.taxCents}
-        taxPercent={order.taxPercent}
-        deliveryCents={order.deliveryFeeCents}
-        totalCents={order.totalCents}
-        jmdPerUsd={order.jmdPerUsd}
-        parish={order.parish}
-      />
-    </div>
+    </>
   )
 }

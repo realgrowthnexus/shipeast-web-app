@@ -2,27 +2,24 @@ import type { Metadata } from 'next'
 import { JsonLd } from '@/components/sections/json-ld'
 import { site } from '@/lib/site'
 import { pageMetadata } from '@/lib/seo'
-import { HomeClosing } from '@/components/pages/home/closing'
-import { HomeQuestions } from '@/components/pages/home/questions'
+import { HomeQuestions } from '@/components/home/questions'
 import { HiwFamily } from '@/components/pages/how-it-works/hiw-family'
 import { HiwHero } from '@/components/pages/how-it-works/hiw-hero'
-import { HiwJourney } from '@/components/pages/how-it-works/hiw-journey'
 import { HiwProof } from '@/components/pages/how-it-works/hiw-proof'
 import { HiwSubstitutions } from '@/components/pages/how-it-works/hiw-substitutions'
 import { HiwTiming } from '@/components/pages/how-it-works/hiw-timing'
+import { ExploreMore } from '@/components/sections/explore-more'
+import { OrderJourney } from '@/components/sections/order-journey'
+import { PageBreadcrumb } from '@/components/sections/page-breadcrumb'
 import { getProducts } from '@/lib/data/catalogue'
 import { getActiveZones, getBaskets, getFaqs, getSettings } from '@/lib/data/site'
-import { buildReceipt, earliestCutoff, joinParishes, pickHomeFaqs } from '@/lib/home'
+import { earliestCutoff, pickHomeFaqs } from '@/lib/home'
 import {
   buildExampleOrder,
   EXAMPLE_BASKET,
   HOW_IT_WORKS_FAQ_IDS,
   shoppedItems,
 } from '@/lib/how-it-works'
-import { StoresWeShop } from '@/components/sections/stores-we-shop'
-import { PageBreadcrumb } from '@/components/sections/page-breadcrumb'
-import { ExploreMore } from '@/components/sections/explore-more'
-import { AtAGlance } from '@/components/sections/at-a-glance'
 
 export const metadata: Metadata = pageMetadata({
   title: 'How to Send Groceries to Family in Jamaica',
@@ -35,9 +32,9 @@ export const metadata: Metadata = pageMetadata({
 const PROOF_LINES = 3
 
 /**
- * One example order told in time order, with every proof and every choice placed at the moment
- * it happens. Every loader is cached, so the page prerenders; the cut-off countdown is the only
- * runtime part.
+ * How it works, pages v4 (docs/pages-v4/PLAN-B-guides.md §1): the oxblood opening, the tracker
+ * stages, the two photos, the swap rules, the family's side, timing and questions. Every loader
+ * is cached, so the page prerenders; the cut-off countdown is the only runtime part.
  */
 export default async function HowItWorksPage() {
   const [settings, zones, allBaskets, products, faqs] = await Promise.all([
@@ -48,7 +45,6 @@ export default async function HowItWorksPage() {
     getFaqs(),
   ])
   const cutoff = earliestCutoff(zones)
-  const parishList = joinParishes(zones.map((z) => z.parish))
   const bankTransfer = Boolean(settings.bankTransfer.bankName)
   const basket =
     allBaskets.find((b) => b.basket.slug === EXAMPLE_BASKET)?.basket ??
@@ -58,9 +54,8 @@ export default async function HowItWorksPage() {
   const bought = basket
     ? { ...basket, items: shoppedItems(basket.items, order?.missing ?? null) }
     : null
-  const receipt = bought ? buildReceipt(bought, products, settings.jmdPerUsd) : null
 
-  // The proof pair's lines, quantity applied, so it agrees with the mini receipt in S2.
+  // The proof pair's lines, quantity applied: what the driver really bought.
   const byId = new Map(products.map((p) => [p.id, p]))
   const proofLines = (bought?.items ?? [])
     .flatMap((item) => {
@@ -122,10 +117,15 @@ export default async function HowItWorksPage() {
         }}
       />
       <PageBreadcrumb items={[{ label: 'How it works' }]} />
-      <HiwHero parishList={parishList} earliestCutoff={cutoff} />
-      <HiwJourney order={order} receipt={receipt} bankTransfer={bankTransfer} />
+      <HiwHero earliestCutoff={cutoff} />
+      {/* The tracker's stages, shown as a white card in the column. */}
+      <div className="mx-auto w-full max-w-wide gutter pt-12 md:pt-16">
+        <div className="overflow-hidden rounded-2xl border border-line [&>section]:border-0">
+          <OrderJourney />
+        </div>
+      </div>
       <HiwProof lines={proofLines} jmdPerUsd={settings.jmdPerUsd} />
-      <HiwSubstitutions missing={order?.missing ?? null} />
+      <HiwSubstitutions />
       <HiwFamily />
       <HiwTiming
         zones={zones}
@@ -133,8 +133,6 @@ export default async function HowItWorksPage() {
         bankTransfer={bankTransfer}
         hoursToPay={settings.bankTransferHoursToPay}
       />
-      <StoresWeShop />
-      <AtAGlance />
       {pageFaqs.length >= 3 && (
         <HomeQuestions
           faqs={pageFaqs}
@@ -143,7 +141,6 @@ export default async function HowItWorksPage() {
         />
       )}
       <ExploreMore current="/how-it-works" />
-      <HomeClosing parishList={parishList} earliestCutoff={cutoff} />
     </>
   )
 }

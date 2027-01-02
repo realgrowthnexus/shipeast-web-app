@@ -4,7 +4,7 @@ import { Trash2 } from 'lucide-react'
 import { useActionState } from 'react'
 import { FormStatus, stateFields } from '@/components/account/form-status'
 import { PasswordInput } from '@/components/account/password-input'
-import { Button } from '@/components/ui/button'
+import { KitButton } from '@/components/account/kit-button'
 import { Checkbox, describedBy, Field, Input } from '@/components/ui/field'
 import { idle } from '@/lib/account/schemas'
 import type { Account } from '@/lib/account/types'
@@ -61,9 +61,9 @@ export function ProfileForm({ account }: { account: Account }) {
           Receipts and payment emails always come, whatever you choose here.
         </p>
       </fieldset>
-      <Button type="submit" loading={pending} className="self-start">
+      <KitButton type="submit" loading={pending} className="self-start">
         Save details
-      </Button>
+      </KitButton>
     </form>
   )
 }
@@ -89,9 +89,9 @@ export function EmailForm({ email }: { email: string }) {
           required
         />
       </Field>
-      <Button type="submit" variant="secondary" loading={pending} className="self-start">
+      <KitButton type="submit" variant="soft" loading={pending} className="self-start">
         Change email
-      </Button>
+      </KitButton>
     </form>
   )
 }
@@ -132,9 +132,9 @@ export function PasswordForm() {
           required
         />
       </Field>
-      <Button type="submit" variant="secondary" loading={pending} className="self-start">
+      <KitButton type="submit" variant="soft" loading={pending} className="self-start">
         Change password
-      </Button>
+      </KitButton>
     </form>
   )
 }
@@ -145,7 +145,7 @@ export function DeleteAccountForm() {
   return (
     <form action={action} noValidate className={form}>
       <FormStatus state={state} />
-      <p className="text-ink-body">
+      <p className="text-small text-ink-body">
         Past orders stay in our records for accounting, but are no longer linked to you. You can
         still check out as a guest any time.
       </p>
@@ -162,10 +162,10 @@ export function DeleteAccountForm() {
           </p>
         )}
       </div>
-      <Button type="submit" variant="destructive" loading={pending} className="self-start">
+      <KitButton type="submit" variant="danger" loading={pending} className="self-start">
         <Trash2 aria-hidden />
         Delete my account
-      </Button>
+      </KitButton>
     </form>
   )
 }

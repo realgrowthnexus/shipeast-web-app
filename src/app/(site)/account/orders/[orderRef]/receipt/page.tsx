@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 import { Wordmark } from '@/components/site/wordmark'
 import { Skeleton } from '@/components/ui/card'
+import { actionLink } from '@/components/ui/kit'
 import { PrintButton } from '@/components/ui/print-button'
 import { accountOrder } from '@/lib/account/order'
 import { formatDate, formatJmd, formatUsd, usdCentsToJmd } from '@/lib/format'
@@ -43,17 +44,17 @@ async function Receipt({ params }: PageProps<'/account/orders/[orderRef]/receipt
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <Link
-          href={`/account/orders/${order.orderNo}`}
-          className="inline-flex min-h-control items-center gap-1.5 font-semibold text-crimson underline-offset-2 hover:underline"
-        >
-          <ArrowLeft className="size-4" aria-hidden />
+        <Link href={`/account/orders/${order.orderNo}`} className={actionLink}>
+          <ArrowLeft
+            className="size-icon transition-transform duration-200 ease-hover group-hover:-translate-x-0.5 motion-reduce:transition-none"
+            aria-hidden
+          />
           Back to order
         </Link>
         <PrintButton />
       </div>
 
-      <article className="flex flex-col gap-8 rounded-lg border border-line bg-surface p-card-lg sm:p-10 print:border-0 print:p-0">
+      <article className="flex animate-rise flex-col gap-8 rounded-2xl border border-line bg-surface p-5 sm:p-10 print:animate-none print:border-0 print:p-0">
         <header className="flex flex-wrap items-start justify-between gap-6 border-b border-line pb-6">
           <div className="flex flex-col gap-2">
             <Wordmark />
@@ -64,7 +65,7 @@ async function Receipt({ params }: PageProps<'/account/orders/[orderRef]/receipt
             </p>
           </div>
           <div className="text-right">
-            <h1 className="text-h2 text-ink">Receipt</h1>
+            <h1 className="font-display text-h2 font-semibold text-ink">Receipt</h1>
             <p className="text-ink-body">Order {order.orderNo}</p>
             {order.paidAt && <p className="text-ink-body">Paid {formatDate(order.paidAt)}</p>}
           </div>
@@ -164,7 +165,7 @@ async function Receipt({ params }: PageProps<'/account/orders/[orderRef]/receipt
             </dt>
             <dd className="tabular-nums">{formatUsd(order.deliveryFeeCents)}</dd>
           </div>
-          <div className={`${row} border-t border-line pt-2 text-lead font-bold`}>
+          <div className={`${row} border-t border-line pt-2 text-lead font-semibold`}>
             <dt>Total paid</dt>
             <dd className="tabular-nums">{formatUsd(order.totalCents)}</dd>
           </div>

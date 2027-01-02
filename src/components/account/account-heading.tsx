@@ -11,10 +11,10 @@ export function AccountHeading({
   action?: ReactNode
 }) {
   return (
-    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-6 flex animate-rise flex-wrap items-end justify-between gap-4">
       <div className="max-w-2xl">
-        <h1 className="text-h1 text-balance text-ink">{title}</h1>
-        {children && <div className="mt-2 text-lead text-ink-body">{children}</div>}
+        <h1 className="font-display text-h1 font-semibold text-balance text-ink">{title}</h1>
+        {children && <div className="mt-2 text-body text-ink-muted">{children}</div>}
       </div>
       {action}
     </div>

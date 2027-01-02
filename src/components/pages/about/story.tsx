@@ -1,70 +1,86 @@
-import { MapPin, ReceiptText, Truck } from 'lucide-react'
-import { StockPhoto } from '@/components/site/stock-photo'
+import { Check, X } from 'lucide-react'
+import { Reveal, Stagger, StaggerItem } from '@/components/motion/reveal'
+import { card } from '@/components/ui/kit'
+import { cn } from '@/lib/cn'
 
 /**
- * S2: a grocer fetching fresh goods beside a short, provable story, closed by a three-row fact strip
- * for the skimmer. One DOM order for every width (title, photo, text); grid placement puts the
- * photo on the left from 1024px.
+ * Our story (PLAN-B §4 row 2): an editorial split. The short story on the left; on the right
+ * what we do and what we never do, as two white cards, since the fears ruled out (cash going
+ * astray, barrels, surprise swaps) matter as much as the promises.
  */
 export function AboutStory({ parishList }: { parishList: string }) {
-  const facts = [
-    { icon: MapPin, term: 'Based in', value: 'St. Thomas, Jamaica' },
-    ...(parishList ? [{ icon: Truck, term: 'Delivering in', value: parishList }] : []),
+  const lists = [
     {
-      icon: ReceiptText,
-      term: 'On every order',
-      value: 'A photo of the till receipt and a photo at the door',
+      title: 'What we do',
+      tone: 'do' as const,
+      items: [
+        'Buy the items you chose, at a local store',
+        'Photograph the till receipt',
+        'Deliver to the door, with a photo there',
+        'Follow your rule if an item is out of stock',
+      ],
+    },
+    {
+      title: 'What we never do',
+      tone: 'dont' as const,
+      items: [
+        'Ship anything: no barrels, customs or freight',
+        'Send cash: your money buys your list',
+        'Ask your family for an app or a payment',
+        parishList ? `Promise places beyond ${parishList}` : 'Promise places we can’t reach',
+      ],
     },
   ]
   return (
-    <section aria-labelledby="story-title" className="section">
-      <div className="mx-auto max-w-page gutter lg:grid lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-8 xl:gap-x-12">
-        <h2
-          id="story-title"
-          className="text-h2 text-balance text-ink lg:col-span-7 lg:col-start-6 lg:row-start-1"
-        >
-          Errands are what we do
-        </h2>
-        <StockPhoto
-          name="companyGrocer"
-          sizes="(min-width: 1024px) 460px, 100vw"
-          className="mt-8 aspect-4/3 rounded-xl md:aspect-16/9 lg:col-span-5 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:aspect-4/5"
-        />
-        <div className="lg:col-span-7 lg:col-start-6 lg:row-start-2">
-          <div className="mt-6 flex max-w-prose flex-col gap-4 text-body text-ink-body lg:text-lead">
+    <section
+      id="story"
+      aria-labelledby="story-title"
+      className="mx-auto w-full max-w-wide gutter pt-12 md:pt-16"
+    >
+      <div className="grid gap-6 lg:grid-cols-12 lg:gap-12">
+        <Reveal y={0} className="lg:col-span-5">
+          <h2 id="story-title" className="font-display text-title font-semibold text-balance">
+            Errands are what we do
+          </h2>
+          <div className="mt-3 max-w-prose space-y-3 text-body text-ink-body">
             <p>
-              ShipEast is a courier and bearer service in St. Thomas. Picking things up, dropping
-              them off and running errands for people who can&apos;t be there themselves is our
-              everyday work.
+              ShipEast is a courier and bearer service in Morant Bay, St. Thomas. Picking up,
+              dropping off and running errands for people who can&rsquo;t be there is our everyday
+              work.
             </p>
             <p>
-              Our driver already shops at local stores for customers who live overseas. Shop &amp;
-              Send puts that on a proper website: you fill the basket and pay in US dollars, and we
-              do the shopping and the delivery.
-            </p>
-            <p>
-              Nothing is shipped, so there are no barrels, customs or freight. Only the money
-              crosses the border. Your family sign up for nothing; they get a WhatsApp message when
-              it&apos;s on the way.
+              Shop &amp; Send puts that online. You fill the basket and pay in US dollars; we do the
+              shopping and the delivery. Only the money crosses the border.
             </p>
           </div>
-          <dl className="mt-8 max-w-prose">
-            {facts.map(({ icon: Icon, term, value }) => (
-              <div
-                key={term}
-                className="grid gap-x-3 border-t border-line py-4 last:border-b sm:grid-cols-[13rem_1fr] sm:items-center"
-              >
-                <dt className="flex items-center gap-3 text-small text-ink-muted">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-muted">
-                    <Icon className="size-icon text-crimson" aria-hidden />
-                  </span>
-                  {term}
-                </dt>
-                <dd className="pl-13 text-body font-semibold text-ink sm:pl-0">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        </Reveal>
+        <Stagger className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:col-span-7">
+          {lists.map((list) => {
+            const Icon = list.tone === 'do' ? Check : X
+            return (
+              <StaggerItem key={list.title} className={`${card} p-5 sm:p-6`}>
+                <h3 className="text-body font-semibold text-ink">{list.title}</h3>
+                <ul className="mt-3 divide-y divide-line">
+                  {list.items.map((item) => (
+                    <li key={item} className="flex gap-3 py-2.5 text-small text-ink-body">
+                      <span
+                        className={cn(
+                          'mt-0.5 grid size-5 shrink-0 place-items-center rounded-full',
+                          list.tone === 'do'
+                            ? 'bg-surface-muted text-crimson'
+                            : 'bg-surface-muted text-ink-muted',
+                        )}
+                      >
+                        <Icon className="size-3" aria-hidden />
+                      </span>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </StaggerItem>
+            )
+          })}
+        </Stagger>
       </div>
     </section>
   )

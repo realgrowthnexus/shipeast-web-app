@@ -2,7 +2,7 @@
 
 import { useActionState } from 'react'
 import { FormStatus, stateFields } from '@/components/account/form-status'
-import { Button } from '@/components/ui/button'
+import { KitButton } from '@/components/account/kit-button'
 import { describedBy, Field, Input } from '@/components/ui/field'
 import { idle } from '@/lib/account/schemas'
 import { forgotPasswordAction } from '@/lib/auth/actions'
@@ -23,9 +23,9 @@ export function ForgotPasswordForm() {
           required
         />
       </Field>
-      <Button type="submit" size="lg" loading={pending}>
+      <KitButton type="submit" lg block loading={pending}>
         Send reset link
-      </Button>
+      </KitButton>
     </form>
   )
 }

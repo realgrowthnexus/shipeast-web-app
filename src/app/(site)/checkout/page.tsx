@@ -4,9 +4,10 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { connection } from 'next/server'
 import { Suspense } from 'react'
+import { CheckoutSteps, FlowColumn, FlowTitle, Note } from '@/components/account/flow'
 import { OrderSummary } from '@/components/order/order-summary'
-import { Container } from '@/components/site/page-intro'
 import { Skeleton } from '@/components/ui/card'
+import { PageEnd } from '@/components/ui/page-section'
 import { listAddresses } from '@/lib/account/store'
 import { getAccount } from '@/lib/auth/session'
 import { readBasket } from '@/lib/basket/cookie'
@@ -25,12 +26,20 @@ export const metadata: Metadata = {
 
 export default function CheckoutPage() {
   return (
-    <Container className="section-sm">
-      <h1 className="mb-8 text-h1 text-ink">Checkout</h1>
-      <Suspense fallback={<CheckoutSkeleton />}>
-        <CheckoutView />
-      </Suspense>
-    </Container>
+    <>
+      <FlowColumn>
+        <FlowTitle title="Checkout" back={{ href: '/basket', label: 'Basket' }}>
+          Who receives it, when, and how you pay.
+        </FlowTitle>
+        <CheckoutSteps current={2} className="mt-5 max-w-xl" />
+        <div className="mt-6">
+          <Suspense fallback={<CheckoutSkeleton />}>
+            <CheckoutView />
+          </Suspense>
+        </div>
+      </FlowColumn>
+      <PageEnd />
+    </>
   )
 }
 
@@ -49,20 +58,22 @@ async function CheckoutView() {
   const parish = priced.zone.parish
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_24rem] lg:gap-12">
-      <CheckoutForm
-        parish={priced.zone.parish}
-        community={priced.area?.name ?? null}
-        deliveryDays={deliveryOptions(priced.zone, new Date())}
-        paymentMethods={availablePaymentMethods(settings)}
-        totalLabel={formatUsd(priced.totalCents)}
-        sender={
-          account && { fullName: account.fullName, email: account.email, phone: account.phone }
-        }
-        addresses={saved.filter((a) => a.parish === parish)}
-        otherParishAddresses={saved.filter((a) => a.parish !== parish).length}
-      />
-      <div className="flex flex-col gap-4 self-start lg:sticky lg:top-24">
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="animate-rise [animation-delay:120ms]">
+        <CheckoutForm
+          parish={priced.zone.parish}
+          community={priced.area?.name ?? null}
+          deliveryDays={deliveryOptions(priced.zone, new Date())}
+          paymentMethods={availablePaymentMethods(settings)}
+          totalLabel={formatUsd(priced.totalCents)}
+          sender={
+            account && { fullName: account.fullName, email: account.email, phone: account.phone }
+          }
+          addresses={saved.filter((a) => a.parish === parish)}
+          otherParishAddresses={saved.filter((a) => a.parish !== parish).length}
+        />
+      </div>
+      <div className="flex animate-rise flex-col gap-4 [animation-delay:180ms] lg:sticky lg:top-28">
         <OrderSummary
           lines={priced.lines.map((l) => ({
             key: `${l.kind}-${l.id}`,
@@ -87,10 +98,9 @@ async function CheckoutView() {
             </Link>
           }
         />
-        <p className="flex gap-2 text-small text-ink-muted">
-          <LockKeyhole className="mt-0.5 size-4 shrink-0" aria-hidden />
+        <Note icon={<LockKeyhole aria-hidden />} className="px-1">
           Payments are handled by PayPal or your bank. We never see or store your card details.
-        </p>
+        </Note>
       </div>
     </div>
   )
@@ -98,9 +108,9 @@ async function CheckoutView() {
 
 function CheckoutSkeleton() {
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_24rem]" aria-hidden>
-      <Skeleton className="h-[40rem]" />
-      <Skeleton className="h-80" />
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]" aria-hidden>
+      <Skeleton className="h-[40rem] rounded-xl" />
+      <Skeleton className="h-80 rounded-xl" />
     </div>
   )
 }

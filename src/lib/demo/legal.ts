@@ -102,7 +102,7 @@ export const legalPages: LegalPage[] = [
       {
         heading: 'Who we share it with',
         body: [
-          'Our driver sees the recipient’s name, phone and address for the order they deliver. We use trusted service providers to run the site: PayPal for payments, Supabase for our database and photo storage, Resend for email and Twilio for text messages. They process data only to provide their service to us.',
+          'Our driver sees the recipient’s name, phone and address for the order they deliver. We use trusted service providers to run the site: PayPal for payments, Supabase for our database and photo storage and Resend for email. Family updates go by WhatsApp from ShipEast’s own number. They process data only to provide their service to us.',
           'We never sell your information.',
         ],
       },

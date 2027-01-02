@@ -1,20 +1,19 @@
 import type { ReactNode } from 'react'
 
-/** Title block for the sign-in pages. */
+/** Title block for the sign-in pages: the h1 and one line, no eyebrow (PAGE-RULES §5). */
 export function AuthHeading({
-  eyebrow,
   title,
   children,
 }: {
-  eyebrow: string
+  /** Kept for callers; the sign-in pages no longer show an eyebrow. */
+  eyebrow?: string
   title: string
   children?: ReactNode
 }) {
   return (
     <div className="mb-8">
-      <p className="mb-3 eyebrow text-crimson">{eyebrow}</p>
-      <h1 className="text-h1 text-balance text-ink">{title}</h1>
-      {children && <div className="mt-3 text-lead text-ink-body">{children}</div>}
+      <h1 className="font-display text-h1 font-semibold text-balance text-ink">{title}</h1>
+      {children && <div className="mt-2 text-body text-ink-muted">{children}</div>}
     </div>
   )
 }

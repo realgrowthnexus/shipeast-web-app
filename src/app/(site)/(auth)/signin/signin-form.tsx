@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useActionState } from 'react'
 import { FormStatus, stateFields } from '@/components/account/form-status'
 import { PasswordInput } from '@/components/account/password-input'
-import { Button } from '@/components/ui/button'
+import { KitButton } from '@/components/account/kit-button'
 import { describedBy, Field, Input } from '@/components/ui/field'
 import { idle } from '@/lib/account/schemas'
 import { signInAction } from '@/lib/auth/actions'
@@ -47,10 +47,10 @@ export function SignInForm({ next, email }: { next: string; email?: string }) {
           required
         />
       </Field>
-      <Button type="submit" size="lg" loading={pending}>
+      <KitButton type="submit" lg block loading={pending}>
         Sign in
-      </Button>
-      <p className="text-ink-body">
+      </KitButton>
+      <p className="text-small text-ink-body">
         New to ShipEast?{' '}
         <Link
           href={withNext('/signup', next)}
