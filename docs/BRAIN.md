@@ -320,7 +320,7 @@ live). It sends through Resend (`RESEND_API_KEY`) or any SMTP mailbox (`SMTP_*`)
 neither set, nothing is sent and orders still work. **Not sending on the live site until the
 owner adds one of those in hPanel** (plus `EMAIL_FROM`, `ORDER_ALERT_EMAIL`). Still missing
 before launch: that mailbox or key, our own sender for sign-up emails (the same SMTP details go
-into Supabase Auth), live PayPal keys, SMS (or softer wording), and approval of the draft legal
+into Supabase Auth), live PayPal keys, and approval of the draft legal
 pages.
 
 **January 1, later: site-wide sections for trust and search (the owner's gift to Derion).**
@@ -332,6 +332,33 @@ cut-off, rate, GCT), "The stores we shop at for you" (PriceSmart and Gibbo with 
 to the next guide pages). The footer gained "Pay in US dollars" badges, a secure-checkout line and
 a WhatsApp link; the support button now uses the official WhatsApp logo and colours. Search data
 added: FAQPage on the question blocks, WebSite with a site search box.
+
+**January 1, later: polish v1 (softness, smoothness, liveness).** Corners one step rounder
+(buttons and inputs 12px, cards 16px, panels 20px); every button's hover colour slides in, with a
+soft shadow and a gentle press; inputs get a soft focus glow; link cards lift (`soft-lift`).
+In-page links scroll smoothly (`data-scroll-behavior="smooth"`). The FAQ lists on /faq and
+/delivery glide open and shut like the home one, and every native `<details>` glides where the
+browser can. Moving between pages shows a thin signal-red loading line at the top and the new
+page fades up into place (`src/components/motion/route-motion.tsx`). Guide-page sections rise in
+as they scroll into view (CSS scroll-driven `scroll-reveal`), a back-to-top button appears on long
+pages, and the top strip shows a live "Same-day orders open, 2h 10m left" chip in Jamaica time.
+Section spacing is tighter (48-64px) and every page column lines up with the header edge
+(`--container-page` is now 80rem).
+
+**January 1, later: SEO, AEO and GEO** (`docs/seo/PLAN.md`). Keyword-led titles, 140-160
+character descriptions, canonicals and share cards on every page (`src/lib/seo.ts`); one business
+entity in the schema (address, phone, TRN, hours, payment), HowTo, Service, Product, Blog and
+BlogPosting data; robots.txt welcomes the AI crawlers and blocks private pages; the sitemap has
+priorities and the blog; `/llms.txt` and `/llms-full.txt` are built from live data; `/blog` has six
+guides. Owner: verify Search Console and Bing (env `GOOGLE_SITE_VERIFICATION`,
+`BING_SITE_VERIFICATION`), submit the sitemap, set up a Google Business Profile.
+
+**January 2: family updates by WhatsApp, not SMS** (owner's call). Every page now says the
+family gets a WhatsApp message when the driver sets off and when it is delivered (or a call if
+they have no WhatsApp); no Twilio. There is no WhatsApp API: the admin order page shows
+"Message the family on WhatsApp" at the shopped, on-the-way and delivered steps, which opens
+WhatsApp with the message written (`src/lib/admin/family-whatsapp.ts`); Derion presses send from
+ShipEast's number.
 
 **Done before this** (details in `docs/HANDOFF.md` and `docs/DESIGN-DECISIONS.md`): design
 system (#20), brain and skills (#21, #22), earlier home, header and footer (#23), `/shop`,
@@ -346,8 +373,8 @@ admin panel (Phase 7) are not started.
   setting). The same-day wording on the other pages still needs the softer line when each
   page is redone.
 - Derion: final prices and markup, exchange rate, delivery fees and cut-off times, basket
-  contents, bank transfer details, TRN and registered address, business hours, real SMS
-  wording, a consented driver photo.
+  contents, bank transfer details, TRN and registered address, business hours, WhatsApp
+  message wording, a consented driver photo.
 
 **How to resume:**
 

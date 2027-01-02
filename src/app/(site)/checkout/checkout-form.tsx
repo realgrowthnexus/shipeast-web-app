@@ -186,7 +186,7 @@ export function CheckoutForm({
           <Field
             id="recipientPhone"
             label="Their phone in Jamaica"
-            help="We text them when the driver is on the way."
+            help="Their WhatsApp number, if they have one. We message them when the driver is on the way."
             error={errors.recipientPhone}
           >
             <PhoneInput

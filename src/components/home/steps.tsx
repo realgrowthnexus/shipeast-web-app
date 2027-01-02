@@ -33,7 +33,7 @@ const lanes: { label: string; tone: 'you' | 'us'; steps: Step[] }[] = [
       {
         icon: Camera,
         title: 'Delivered, with proof',
-        body: 'Your family gets a text, then the bags. You get the photo at the door by email.',
+        body: 'Your family gets a WhatsApp message, then the bags. You get the photo at the door by email.',
       },
     ],
   },

@@ -1,3 +1,5 @@
+import { pageMetadata } from '@/lib/seo'
+import { site } from '@/lib/site'
 import { HomeBaskets } from '@/components/home/baskets'
 import { HomeClosing } from '@/components/home/closing'
 import { HomeDepartments } from '@/components/home/departments'
@@ -23,6 +25,13 @@ import {
   pickHomeFaqs,
   pickShelf,
 } from '@/lib/home'
+
+export const metadata = pageMetadata({
+  title: 'Send Groceries to Family in Jamaica | ShipEast Shop & Send',
+  absolute: true,
+  path: '/',
+  description: site.description,
+})
 
 /** The basket printed on the example receipt; the first featured basket if it is gone. */
 const RECEIPT_BASKET = 'family-food-basket'

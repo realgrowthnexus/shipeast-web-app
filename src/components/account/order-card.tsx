@@ -16,7 +16,7 @@ export function OrderCard({ order }: { order: AccountOrder }) {
     <li>
       <Link
         href={`/account/orders/${order.orderNo}`}
-        className="group flex items-center gap-4 rounded-lg border border-line bg-surface p-card transition-colors hover:border-line-hover"
+        className="group flex hover-lift items-center gap-4 rounded-lg border border-line bg-surface p-card hover:border-line-hover"
       >
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">

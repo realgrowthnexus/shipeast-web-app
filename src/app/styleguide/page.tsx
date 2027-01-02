@@ -427,7 +427,7 @@ export default function StyleguidePage() {
             <Field
               id="sg-phone"
               label="Recipient's phone"
-              help="We text them when the driver is on the way."
+              help="Their WhatsApp number, if they have one. We message them when the driver is on the way."
             >
               <PhoneInput {...describedBy('sg-phone')} />
             </Field>

@@ -1,13 +1,16 @@
 import { ExternalLink } from 'lucide-react'
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
 import { Container, PageIntro } from '@/components/site/page-intro'
 import { productPhotos } from '@/lib/photos/products'
 import { photoPageUrl, photographerUrl, stockPhotos, unsplashUrl } from '@/lib/stock-photos'
 
-export const metadata: Metadata = {
-  title: 'Photo credits',
-  description: 'The photographers whose work appears on the ShipEast website.',
-}
+export const metadata: Metadata = pageMetadata({
+  title: 'Photo Credits',
+  path: '/photo-credits',
+  description:
+    'The photographers whose work appears on the ShipEast Shop & Send website, with links to their Unsplash pages.',
+})
 
 export default function PhotoCreditsPage() {
   // The same photo can be registered under two names; credit it once.

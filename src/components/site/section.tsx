@@ -41,7 +41,11 @@ export function Section({
       {...props}
     >
       <div
-        className={cn('mx-auto w-full gutter', wide ? 'max-w-wide' : 'max-w-page', innerClassName)}
+        className={cn(
+          'mx-auto w-full scroll-reveal gutter',
+          wide ? 'max-w-wide' : 'max-w-page',
+          innerClassName,
+        )}
       >
         {children}
       </div>

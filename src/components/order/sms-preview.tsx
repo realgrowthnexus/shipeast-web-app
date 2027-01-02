@@ -1,8 +1,9 @@
+import { WhatsAppLogo } from '@/components/brand/whatsapp-logo'
 import { cn } from '@/lib/cn'
 
 /**
- * What the family sees on their phone: plain text messages from "ShipEast". Works on any
- * phone, so the panel is drawn as simple bubbles, not a smartphone mock-up.
+ * What the family sees on their phone: WhatsApp messages from ShipEast's own number, drawn as
+ * simple bubbles under a WhatsApp header, not a smartphone mock-up.
  */
 export function SmsPreview({
   messages,
@@ -11,7 +12,7 @@ export function SmsPreview({
   className,
 }: {
   messages: string[]
-  /** The figure caption, e.g. "Examples of the text messages your family gets". */
+  /** The figure caption, e.g. "Examples of the WhatsApp messages your family gets". */
   label: string
   sender?: string
   className?: string
@@ -19,8 +20,11 @@ export function SmsPreview({
   return (
     <figure className={cn('rounded-xl bg-surface p-card text-ink', className)}>
       <figcaption className="sr-only">{label}</figcaption>
-      <p className="text-small font-semibold text-ink-muted" aria-hidden>
-        {sender}
+      <p className="flex items-center gap-2 text-small font-semibold text-ink" aria-hidden>
+        <span className="grid size-7 place-items-center rounded-full bg-whatsapp text-on-dark">
+          <WhatsAppLogo className="size-4" />
+        </span>
+        {sender} on WhatsApp
       </p>
       <div className="mt-3 flex flex-col gap-3">
         {messages.map((m) => (

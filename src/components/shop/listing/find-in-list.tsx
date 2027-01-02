@@ -93,7 +93,7 @@ export function FindInList({
           />
           <button
             type="submit"
-            className="grid size-control shrink-0 cursor-pointer place-items-center rounded-r-md bg-crimson text-on-dark transition-colors duration-150 hover:bg-crimson-deep"
+            className="btn-slide grid size-control shrink-0 cursor-pointer place-items-center rounded-r-md bg-crimson text-on-dark [--slide:var(--color-crimson-deep)]"
           >
             <Search className="size-5" aria-hidden />
             <span className="sr-only">Find</span>

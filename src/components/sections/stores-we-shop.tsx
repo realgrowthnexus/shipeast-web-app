@@ -45,7 +45,7 @@ export async function StoresWeShop({
             <Reveal as="li" key={s.id} delay={i * 0.08}>
               <Link
                 href={storePath(s.store)}
-                className="group grid h-full overflow-hidden rounded-2xl border border-line bg-surface transition-colors duration-150 hover:border-line-hover sm:grid-cols-5"
+                className="group grid h-full soft-lift overflow-hidden rounded-2xl border border-line bg-surface sm:grid-cols-5"
               >
                 <StockPhoto
                   name={PHOTO[s.store]}

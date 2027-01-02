@@ -82,7 +82,7 @@ export const ORDER_STATUS: Record<OrderStatus, StatusInfo> = {
   },
   out_for_delivery: {
     label: 'Out for delivery',
-    senderText: 'On the way to the door. Your family gets a text too.',
+    senderText: 'On the way to the door. Your family gets a WhatsApp message too.',
     tone: 'progress',
     stage: 'out_for_delivery',
   },

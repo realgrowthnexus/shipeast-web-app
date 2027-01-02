@@ -44,8 +44,8 @@ export function AboutStory({ parishList }: { parishList: string }) {
             </p>
             <p>
               Nothing is shipped, so there are no barrels, customs or freight. Only the money
-              crosses the border. Your family installs nothing; they get a text when it&apos;s on
-              the way.
+              crosses the border. Your family sign up for nothing; they get a WhatsApp message when
+              it&apos;s on the way.
             </p>
           </div>
           <dl className="mt-8 max-w-prose">

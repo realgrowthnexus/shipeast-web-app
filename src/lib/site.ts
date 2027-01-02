@@ -9,7 +9,7 @@ export const site = {
   url: (process.env.NEXT_PUBLIC_SITE_URL || 'https://shipeastja.com').replace(/\/+$/, ''),
   email: 'info@shipeastja.com',
   description:
-    'Buy groceries, household, pharmacy and baby items for family in Jamaica. We shop locally and deliver the same day when you order before the cut-off, with a photo of the receipt and a photo at the door.',
+    'Send groceries to family in Jamaica. Shop online, pay in US dollars, and we buy it locally and deliver in St. Thomas and Kingston with receipt and door photos.',
   /** Tax registration number (Derion, December 8, 2026). */
   trn: '003-270-998' as string | null,
   /** Registered office address, lines separated by newlines (Derion, December 8, 2026). */

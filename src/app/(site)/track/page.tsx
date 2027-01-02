@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
 import Link from 'next/link'
 import { Container, PageIntro } from '@/components/site/page-intro'
 import { Card } from '@/components/ui/card'
@@ -11,11 +12,12 @@ import { PageBreadcrumb } from '@/components/sections/page-breadcrumb'
 import { OrderJourney } from '@/components/sections/order-journey'
 import { ExploreMore } from '@/components/sections/explore-more'
 
-export const metadata: Metadata = {
-  title: 'Track an order',
+export const metadata: Metadata = pageMetadata({
+  title: 'Track Your Grocery Order in Jamaica',
+  path: '/track',
   description:
-    'Follow your Shop & Send order: shopping, the receipt photo, delivery and the door photo.',
-}
+    'Track a ShipEast order with your order number and email: see each step from shopping to the door, the till receipt photo and the photo at the door.',
+})
 
 export default function TrackPage() {
   return (

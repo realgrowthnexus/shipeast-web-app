@@ -12,6 +12,9 @@ import {
   Truck,
 } from 'lucide-react'
 import type { Metadata } from 'next'
+import { JsonLd } from '@/components/sections/json-ld'
+import { site } from '@/lib/site'
+import { pageMetadata } from '@/lib/seo'
 import Link from 'next/link'
 import { Reveal, Stagger, StaggerItem } from '@/components/motion/reveal'
 import { FaqList } from '@/components/pages/guide/faq-list'
@@ -29,11 +32,12 @@ import { PageBreadcrumb } from '@/components/sections/page-breadcrumb'
 import { OrderJourney } from '@/components/sections/order-journey'
 import { ExploreMore } from '@/components/sections/explore-more'
 
-export const metadata: Metadata = {
-  title: 'Delivery areas and fees',
+export const metadata: Metadata = pageMetadata({
+  title: 'Grocery Delivery in St. Thomas and Kingston',
+  path: '/delivery',
   description:
-    'Where ShipEast delivers in Jamaica, the delivery fee for each parish and same-day cut-off times.',
-}
+    'ShipEast delivery areas, fees and cut-off times: every St. Thomas community and Kingston, same-day delivery when you order by the cut-off, Jamaica time.',
+})
 
 const speedLabel: Record<DeliveryZone['speed'], string> = {
   same_day: 'Same day',
@@ -98,7 +102,7 @@ export default async function DeliveryPage() {
     {
       icon: Truck,
       title: 'On the way',
-      body: 'Your family gets a text with the driver’s name, so someone is ready to meet them.',
+      body: 'Your family gets a WhatsApp message with the driver’s name, so someone is ready to meet them.',
     },
     {
       icon: Camera,
@@ -109,6 +113,34 @@ export default async function DeliveryPage() {
 
   return (
     <>
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'Service',
+          name: 'Grocery shopping and delivery in Jamaica',
+          serviceType: 'Grocery delivery',
+          provider: { '@id': `${site.url}/#business` },
+          areaServed: zones.map((z) => ({
+            '@type': 'AdministrativeArea',
+            name: `${z.parish}, Jamaica`,
+          })),
+          audience: {
+            '@type': 'Audience',
+            audienceType: 'Jamaicans living overseas and their families',
+          },
+          offers: zones.map((z) => ({
+            '@type': 'Offer',
+            name: `Delivery to ${z.parish}`,
+            priceCurrency: 'USD',
+            priceSpecification: {
+              '@type': 'PriceSpecification',
+              priceCurrency: 'USD',
+              minPrice: (z.feeCents / 100).toFixed(2),
+              maxPrice: ((z.feeMaxCents ?? z.feeCents) / 100).toFixed(2),
+            },
+          })),
+        }}
+      />
       <PageBreadcrumb items={[{ label: 'Delivery areas and fees' }]} />
       <GuideHero
         eyebrow="Delivery"
@@ -287,7 +319,7 @@ export default async function DeliveryPage() {
           <ul className="mt-8 flex flex-col gap-2 border-t border-line pt-6">
             {[
               'Every delivery ends with a photo at the door and the name of who received it.',
-              'Your family gets a text when the driver sets off, and another when it is delivered.',
+              'Your family gets a WhatsApp message when the driver sets off, and another when it is delivered.',
             ].map((t) => (
               <li key={t} className="flex gap-3 text-ink-body">
                 <Check className="mt-0.5 size-5 shrink-0 text-crimson" aria-hidden />

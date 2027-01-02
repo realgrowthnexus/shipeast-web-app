@@ -5,18 +5,20 @@ import type { ComponentProps } from 'react'
 import { cn } from '@/lib/cn'
 
 export const buttonStyles = cva(
-  'inline-flex shrink-0 items-center justify-center gap-2 rounded-md font-semibold whitespace-nowrap transition-[background-color,box-shadow,transform] duration-150 ease-out-soft select-none active:translate-y-px disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-[1.15em] [&_svg]:shrink-0',
+  'btn-slide inline-flex shrink-0 items-center justify-center gap-2 rounded-md font-semibold whitespace-nowrap transition-[box-shadow,transform,color] duration-250 ease-out-soft select-none active:scale-98 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-[1.15em] [&_svg]:shrink-0',
   {
     variants: {
       variant: {
-        primary: 'bg-crimson text-on-dark hover:bg-crimson-deep',
-        secondary: 'bg-surface-muted text-crimson-deep hover:bg-surface-strong',
+        // The hover colour slides in from the left (`btn-slide`); `--slide` sets it.
+        primary: 'bg-crimson text-on-dark [--slide:var(--color-crimson-deep)] hover:shadow-lift',
+        secondary: 'bg-surface-muted text-crimson-deep [--slide:var(--color-surface-strong)]',
         outline:
-          'border-control border-crimson bg-transparent text-crimson hover:bg-surface-selected',
-        ghost: 'text-ink hover:bg-surface-muted',
-        dark: 'bg-ink text-on-dark hover:bg-ink-body',
-        onDark: 'bg-surface text-crimson-deep hover:bg-surface-muted',
-        destructive: 'bg-danger text-on-dark hover:bg-danger-deep',
+          'border-control border-crimson bg-transparent text-crimson [--slide:var(--color-surface-selected)]',
+        ghost: 'text-ink [--slide:var(--color-surface-muted)]',
+        dark: 'bg-ink text-on-dark [--slide:var(--color-ink-body)] hover:shadow-lift',
+        onDark:
+          'bg-surface text-crimson-deep [--slide:var(--color-surface-muted)] hover:shadow-lift',
+        destructive: 'bg-danger text-on-dark [--slide:var(--color-danger-deep)]',
       },
       size: {
         sm: 'min-h-control px-4 text-small',

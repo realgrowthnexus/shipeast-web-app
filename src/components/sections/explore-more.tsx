@@ -26,6 +26,12 @@ const GUIDES: Guide[] = [
     photo: 'basketFood',
   },
   {
+    href: '/blog',
+    title: 'Guides for senders',
+    body: 'Plain answers on sending groceries home to Jamaica.',
+    photo: 'homeBasketBags',
+  },
+  {
     href: '/gifts',
     title: 'Gifts for family',
     body: 'Birthdays, Christmas and back to school.',
@@ -76,7 +82,7 @@ export function ExploreMore({ current, count = 4 }: { current: string; count?: n
           <Reveal as="li" key={g.href} delay={i * 0.06}>
             <Link
               href={g.href}
-              className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-colors duration-150 hover:border-line-hover"
+              className="group flex h-full soft-lift flex-col overflow-hidden rounded-2xl border border-line bg-surface"
             >
               <StockPhoto
                 name={g.photo}

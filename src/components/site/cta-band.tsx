@@ -42,7 +42,7 @@ export function CtaBand({
                   href={secondary.href}
                   size="lg"
                   variant="ghost"
-                  className="text-on-dark hover:bg-crimson-deep"
+                  className="text-on-dark [--slide:var(--color-crimson-deep)]"
                 >
                   {secondary.label}
                 </ButtonLink>

@@ -1,5 +1,6 @@
 import { ArrowRight, Mail, MessageCircle } from 'lucide-react'
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
 import Link from 'next/link'
 import { Reveal } from '@/components/motion/reveal'
 import { FaqList } from '@/components/pages/guide/faq-list'
@@ -14,10 +15,12 @@ import { TrustStrip } from '@/components/sections/trust-strip'
 import { PageBreadcrumb } from '@/components/sections/page-breadcrumb'
 import { ExploreMore } from '@/components/sections/explore-more'
 
-export const metadata: Metadata = {
-  title: 'Questions and answers',
-  description: 'Answers about ordering, paying, substitutions, delivery, refunds and accounts.',
-}
+export const metadata: Metadata = pageMetadata({
+  title: 'Sending Groceries to Jamaica: Questions Answered',
+  path: '/faq',
+  description:
+    'Answers about sending groceries to family in Jamaica: how to order and pay in USD, out-of-stock items, delivery areas and times, refunds and your account.',
+})
 
 const groups: Faq['group'][] = [
   'Ordering',
@@ -137,7 +140,7 @@ export default async function FaqPage() {
               {wa && (
                 <a
                   href={`https://wa.me/${wa}`}
-                  className="inline-flex min-h-control-lg items-center gap-3 rounded-md bg-crimson px-6 font-semibold text-on-dark transition-colors duration-150 hover:bg-crimson-deep"
+                  className="btn-slide inline-flex min-h-control-lg items-center gap-3 rounded-md bg-crimson px-6 font-semibold text-on-dark [--slide:var(--color-crimson-deep)] hover:shadow-lift"
                 >
                   <MessageCircle className="size-5 shrink-0" aria-hidden />
                   WhatsApp {formatJamaicanPhone(settings.whatsapp) ?? settings.whatsapp}
@@ -148,7 +151,7 @@ export default async function FaqPage() {
                 className={
                   wa
                     ? 'inline-flex min-h-control-lg items-center gap-3 rounded-md border-control border-crimson px-6 font-semibold text-crimson transition-colors duration-150 hover:bg-surface-muted'
-                    : 'inline-flex min-h-control-lg items-center gap-3 rounded-md bg-crimson px-6 font-semibold text-on-dark transition-colors duration-150 hover:bg-crimson-deep'
+                    : 'btn-slide inline-flex min-h-control-lg items-center gap-3 rounded-md bg-crimson px-6 font-semibold text-on-dark [--slide:var(--color-crimson-deep)] hover:shadow-lift'
                 }
               >
                 <Mail className="size-5 shrink-0" aria-hidden />

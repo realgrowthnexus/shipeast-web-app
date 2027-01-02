@@ -43,7 +43,7 @@ function ScreenCard({
 function TextBubble({ children }: { children: string }) {
   return (
     <p className="mt-3 max-w-[90%] rounded-lg rounded-bl-sm bg-surface px-4 py-3 text-small text-ink">
-      <span className="sr-only">Example text message: </span>
+      <span className="sr-only">Example WhatsApp message: </span>
       {children}
     </p>
   )
@@ -136,7 +136,7 @@ export function HiwJourney({
       screen: plain('Out for delivery'),
       jamaica: (
         <>
-          <p>Your family gets a text:</p>
+          <p>Your family gets a WhatsApp message:</p>
           <TextBubble>{exampleTexts[0]}</TextBubble>
         </>
       ),

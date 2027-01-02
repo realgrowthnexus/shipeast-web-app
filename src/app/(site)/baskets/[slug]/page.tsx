@@ -8,9 +8,12 @@ import {
   Repeat2,
 } from 'lucide-react'
 import type { Metadata } from 'next'
+import { fitDescription, pageMetadata } from '@/lib/seo'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { AddToBasket } from '@/components/shop/add-to-basket'
+import { JsonLd } from '@/components/sections/json-ld'
+import { site } from '@/lib/site'
 import { Breadcrumb } from '@/components/shop/breadcrumb'
 import { ProductImage } from '@/components/shop/product-image'
 import { Reveal, Stagger, StaggerItem } from '@/components/motion/reveal'
@@ -41,11 +44,13 @@ export async function generateMetadata({
 }: PageProps<'/baskets/[slug]'>): Promise<Metadata> {
   const found = await getBasket((await params).slug)
   if (!found) return {}
-  return {
-    title: found.basket.name,
-    description: `${found.basket.description} ${found.itemCount} items for one price, delivered in Jamaica.`,
-    alternates: { canonical: `/baskets/${found.basket.slug}` },
-  }
+  return pageMetadata({
+    title: `${found.basket.name}: Send It to Family in Jamaica`,
+    path: `/baskets/${found.basket.slug}`,
+    description: fitDescription(
+      `${found.basket.description} ${found.itemCount} items for one price in US dollars, bought and delivered in Jamaica.`,
+    ),
+  })
 }
 
 export default async function BasketPage({ params }: PageProps<'/baskets/[slug]'>) {
@@ -79,12 +84,41 @@ export default async function BasketPage({ params }: PageProps<'/baskets/[slug]'
     },
     {
       icon: MessageSquareText,
-      text: 'Your family gets a text when it’s on the way. They don’t need to install anything.',
+      text: 'Your family gets a WhatsApp message when it’s on the way. No account, nothing to sign up for.',
     },
   ]
 
   return (
     <>
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          name: basket.name,
+          description: basket.description,
+          category: 'Gift baskets and care packages',
+          offers: {
+            '@type': 'Offer',
+            url: `${site.url}/baskets/${basket.slug}`,
+            priceCurrency: 'USD',
+            price: (basket.priceCents / 100).toFixed(2),
+            availability: 'https://schema.org/InStock',
+            itemCondition: 'https://schema.org/NewCondition',
+            seller: { '@id': `${site.url}/#business` },
+          },
+        }}
+      />
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${site.url}/` },
+            { '@type': 'ListItem', position: 2, name: 'Baskets', item: `${site.url}/baskets` },
+            { '@type': 'ListItem', position: 3, name: basket.name },
+          ],
+        }}
+      />
       <Container className="flex flex-col gap-8 section-sm">
         <Breadcrumb items={[{ href: '/baskets', label: 'Baskets' }, { label: basket.name }]} />
 
